@@ -1,4 +1,4 @@
-# tests for the Pre-processing helpers in R/pre_processing/util.R
+# tests for the Pre-processing helpers in R/preprocessing/util.R
 assay <- SummarizedExperiment::assay
 
 lipids <- test_data("Lipidomics")            # 660 x 28, no NA

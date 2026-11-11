@@ -22,7 +22,7 @@ server <- function(input,output,session){
   DownloadReport_server("DownloadTestModule")
   
 # Layout upon Start ----
-  hideTab(inputId = "tabsetPanel1", target = "Pre-processing")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
   hideTab(inputId = "tabsetPanel1", target = "Sample Correlation")
   hideTab(inputId = "tabsetPanel1", target = "Differential Analysis")
   hideTab(inputId = "tabsetPanel1", target = "PCA")
@@ -205,13 +205,13 @@ server <- function(input,output,session){
   observeEvent(upload$done(), {
     shinyjs::showElement("selection-mainPanel_other")
     if(upload$source() != "testdata"){
-      showTab(inputId = "tabsetPanel1", target = "Pre-processing")
+      showTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
     }
   })
   observeEvent(upload$cleared(), {
     # as before the first Upload: no Selection controls, no Pre-processing tab
     shinyjs::hideElement("selection-mainPanel_other")
-    hideTab(inputId = "tabsetPanel1", target = "Pre-processing")
+    hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
   })
 
 # Selection ----
@@ -245,7 +245,7 @@ server <- function(input,output,session){
       organism = upload$organism()
     ))
     fun_LogIt(session, message = "<br>")
-    showTab(inputId = "tabsetPanel1",target = "Pre-processing",select = T)
+    showTab(inputId = "tabsetPanel1",target = module_tab_value("preprocessing"),select = T)
   })
   
 # Pre-processing ----

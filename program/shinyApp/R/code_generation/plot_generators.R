@@ -2,11 +2,11 @@
 # ATTENTION: The order of the functions in the pipeline is important!
 
 # --- Preprocessing ---
-VIOLIN_PLOT_PIPELINE <- list(
+PREPROCESSING_VIOLIN_PIPELINE <- list(
   violin_plot_info,
   violin_plot_raw_info
 )
-MEAN_SD_PLOT_PIPELINE <- list(
+PREPROCESSING_MEAN_SD_PIPELINE <- list(
   plot_mean_sd_plot_info
 )
 

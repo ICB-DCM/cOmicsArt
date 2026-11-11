@@ -85,7 +85,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
           div(style = "margin-left: 30px;",
             numericInput(
               inputId = ns("filter_threshold"),
-              label = "Specifcy the minimum sum of counts/concentration accross all samples for an entitie to be kept in the analysis.",
+              label = "Specifcy the minimum sum of counts/concentration across all samples for an entity to be kept in the analysis.",
               value = filter$threshold,
               min = 0
             )
@@ -96,7 +96,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
           div(style = "margin-left: 30px;",
           numericInput(
               inputId = ns("filter_threshold_samplewise"),
-              label = "Specifcy theFiltering threshold of counts/concentration for an entitie",
+              label = "Specifcy theFiltering threshold of counts/concentration for an entity",
               value = filter$threshold
             ),
           numericInput(
@@ -142,7 +142,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
             choices = design$choices,
             multiple = T,
             selected = design$selected
-          )) %>% helper(type = "markdown", content = "PreProcessing_DESeq")
+          )) %>% helper(type = "markdown", content = module_help("preprocessing", "deseq"))
       }else{
         div(style = "margin-left: 30px;",
           tagList(
@@ -161,7 +161,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
             choices = design$choices,
             multiple = T,
             selected = design$selected
-          ) %>% helper(type = "markdown", content = "PreProcessing_voom")
+          ) %>% helper(type = "markdown", content = module_help("preprocessing", "voom"))
           )
         )
       }
@@ -308,7 +308,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")
 
 ## Log preprocessing ----
-      fun_LogIt(session, "## Pre Processing {.tabset .tabset-fade}")
+      fun_LogIt(session, paste0("## ", module_title("preprocessing"), " {.tabset .tabset-fade}"))
       fun_LogIt(session, message = "### Info")
       for (line in preprocessing_log_lines(run$params, dim(data))) {
         fun_LogIt(session, message = line)
@@ -396,7 +396,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
         fun_LogIt(session, message = "### Info")
         fun_LogIt(session, message = info())
         fun_LogIt(session,
-          message = paste0("**PreProcess** - ![", title, "](",tmp_filename,")")
+          message = module_report_line("preprocessing", "![", title, "](",tmp_filename,")")
         )
         if(isTruthy(input$notes) & !(isEmpty(input$notes))){
           fun_LogIt(session, message = add_notes_report(shiny::markdown(input$notes)))
@@ -414,13 +414,13 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       item = "ViolinPlot",
       file_stem = "Preprocessing_ViolinPlot",
       plot = combined_violin_plot,
-      heading = "PreProcessing Violin Plot",
-      info = function() paste0("**PreProcess** - The Samples were plotted after: ", violin_color()),
+      heading = "Pre-processing Violin Plot",
+      info = function() module_report_line("preprocessing", "The Samples were plotted after: ", violin_color()),
       title = "Violin Plot"
     )
     output$rcode_violin <- rcode_download("preprocessing", "ViolinPlot", function(file) {
       rcode_zip(
-        file, code_context(result()), VIOLIN_PLOT_PIPELINE,
+        file, code_context(result()), PREPROCESSING_VIOLIN_PIPELINE,
         "ViolinPlot", list(violin_color = violin_color())
       )
     })
@@ -432,12 +432,12 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       item = "MeanSD",
       file_stem = "Preprocessing_mean_sd_plot",
       plot = react_mean_sd_plot,
-      heading = "PreProcessing Mean and SD Plot",
-      info = function() "The means of the preprocessed data are plotted agains their standard deviation to check for heteroskedasticity.",
+      heading = "Pre-processing Mean and SD Plot",
+      info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity.",
       title = "Mean and SD Plot"
     )
     output$rcode_mean_sd <- rcode_download("preprocessing", "MeanSD", function(file) {
-      rcode_zip(file, code_context(result()), MEAN_SD_PLOT_PIPELINE)
+      rcode_zip(file, code_context(result()), PREPROCESSING_MEAN_SD_PIPELINE)
     })
 
     list(

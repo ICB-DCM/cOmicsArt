@@ -544,7 +544,7 @@ preprocessing_log_lines <- function(params, data_dim){
   if (procedure == "vst_DESeq") {
     procedure <- paste0(procedure, " ~ ", paste(params$deseq_factors, collapse = " + "))
   }
-  paste0("**PreProcessing** - ", c(
+  module_report_line("preprocessing", c(
     "Always done: removal of all entities which are constant over all samples",
     paste0("Filtering: ", filtering),
     paste0("Procedure: ", procedure),

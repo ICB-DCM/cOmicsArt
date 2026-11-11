@@ -1,4 +1,4 @@
-# tests for the Pre-processing module in R/pre_processing/server.R
+# tests for the Pre-processing module in R/preprocessing/server.R
 lipids <- test_data("Lipidomics")
 
 # The module's arguments for all of `data` after an Upload
@@ -66,7 +66,7 @@ test_that("a log10 run returns the processed object and its parameters", {
     # the violin colour follows the control, it is not part of the run
     expect_null(params$violin_color)
     expect_null(run_deseq(result))
-    expect_match(report(), "**PreProcessing** - Procedure: log10", fixed = TRUE)
+    expect_match(report(), "**Pre-processing** - Procedure: log10", fixed = TRUE)
     expect_match(output$summary, "logX(data+1) is done", fixed = TRUE)
   })
 })
@@ -114,9 +114,9 @@ test_that("Send only to Report saves each plot and adds it to the report", {
   test_log10_run({
     session$setInputs(report_violin = 1)
     session$setInputs(report_mean_sd = 1)
-    expect_match(report(), "## PreProcessing Violin Plot{.tabset .tabset-fade}", fixed = TRUE)
+    expect_match(report(), "## Pre-processing Violin Plot{.tabset .tabset-fade}", fixed = TRUE)
     expect_match(report(), "The Samples were plotted after: diet", fixed = TRUE)
-    expect_match(report(), "## PreProcessing Mean and SD Plot{.tabset .tabset-fade}", fixed = TRUE)
+    expect_match(report(), "## Pre-processing Mean and SD Plot{.tabset .tabset-fade}", fixed = TRUE)
     plots <- regmatches(report(), gregexpr("(?<=\\]\\()[^)]+\\.png", report(), perl = TRUE))[[1]]
     expect_length(plots, 2)
     expect_true(all(file.exists(plots)))
