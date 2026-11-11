@@ -23,7 +23,7 @@ local({
     for (file in files) source(file)
   }
   core <- file.path("R", c(
-    "version.R", "util.R", "C.R", "C_strings.R", "Report_text_snippets.R",
+    "version.R", "modules.R", "util.R", "C.R", "C_strings.R", "Report_text_snippets.R",
     "fun_LogIt.R", "fun_readInSampleTable.R", "module_DownloadReport.R"
   ))
   loaded_first <- c("constants", "utils")

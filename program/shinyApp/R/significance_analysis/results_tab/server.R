@@ -83,12 +83,12 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
         )
       })
       output[[paste0("SavePlot_", item)]] <- plot_download(
-        "Differential", item, ext = function() input[[paste0("file_ext_", item)]],
+        "differential", item, ext = function() input[[paste0("file_ext_", item)]],
         save = function(file, device) ggsave(file, plot = item_plot(item), device = device),
         report_button = session$ns(report_button)
       )
       if (VOLCANO_ITEMS[[item]]$single) {
-        output[[paste0("getR_Code_", item)]] <- rcode_download("Differential", item, function(file) {
+        output[[paste0("getR_Code_", item)]] <- rcode_download("differential", item, function(file) {
           params <- item_params(item)
           rcode_zip(file, code_context(), VOLCANO_PIPELINE, "SigAna", params, params$data_stage)
         })
@@ -124,7 +124,7 @@ comparison_table <- function(result, alpha, deseq) {
   DT::renderDataTable({
     results_datatable(
       result,
-      download_name("Differential", NULL, "Table"),
+      download_name("differential", NULL, "Table"),
       options = list(
         fixedColumns = TRUE,
         order = sort_order,

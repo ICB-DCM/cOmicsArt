@@ -201,13 +201,13 @@ single_gene_visualisation_server <- function(id, dataset){
 
       ## Download R code and data
       output$getR_Code_SingleEntities <- dataset$rcode_download(
-        "SingleGene", NULL, SINGLE_GENE_VISUALISATION_PIPELINE, "SingleGeneVis",
+        "single_entity", NULL, SINGLE_GENE_VISUALISATION_PIPELINE, "SingleGeneVis",
         params = function() result$get()$params
       )
 
       ## Save plot
       output$SavePlot_singleGene <- plot_download(
-        "SingleGene", NULL,
+        "single_entity", NULL,
         ext = reactive(input$file_ext_singleGene),
         save = function(file, device){
           req(result$get())

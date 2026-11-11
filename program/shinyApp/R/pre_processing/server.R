@@ -360,7 +360,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       )
     }
     # "Save plot" (`save_id`) and "Send only to Report" (`report_id`) for
-    # `plot()`: downloaded as download_name("Preprocessing", <ext>, `item`)
+    # `plot()`: downloaded as download_name("preprocessing", <ext>, `item`)
     # with the extension chosen in `ext_id`; saving also sends it to the
     # Report, stored there as `file_stem`_<time>. The Report gets `heading`,
     # the line `info()` and the plot, titled `title`.
@@ -377,7 +377,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       }
       output[[save_id]] <- downloadHandler(
         filename = function() {
-          download_name("Preprocessing", input[[ext_id]], item)
+          download_name("preprocessing", input[[ext_id]], item)
         },
         content = function(file) {
           save_plot(file)
@@ -418,7 +418,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       info = function() paste0("**PreProcess** - The Samples were plotted after: ", violin_color()),
       title = "Violin Plot"
     )
-    output$rcode_violin <- rcode_download("Preprocessing", "ViolinPlot", function(file) {
+    output$rcode_violin <- rcode_download("preprocessing", "ViolinPlot", function(file) {
       rcode_zip(
         file, code_context(result()), VIOLIN_PLOT_PIPELINE,
         "ViolinPlot", list(violin_color = violin_color())
@@ -436,7 +436,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       info = function() "The means of the preprocessed data are plotted agains their standard deviation to check for heteroskedasticity.",
       title = "Mean and SD Plot"
     )
-    output$rcode_mean_sd <- rcode_download("Preprocessing", "MeanSD", function(file) {
+    output$rcode_mean_sd <- rcode_download("preprocessing", "MeanSD", function(file) {
       rcode_zip(file, code_context(result()), MEAN_SD_PLOT_PIPELINE)
     })
 

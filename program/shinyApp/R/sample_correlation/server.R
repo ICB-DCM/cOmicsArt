@@ -73,12 +73,12 @@ sample_correlation_server <- function(id, dataset){
 
       # Download Section ----
       output$getR_SampleCorrelation <- dataset$rcode_download(
-        "SampleCorrelation", NULL, SAMPLE_CORRELATION_PIPELINE, "SampleCorrelation",
+        "sample_correlation", NULL, SAMPLE_CORRELATION_PIPELINE, "SampleCorrelation",
         params = function() result$get()$params
       )
 
       output$SavePlot_SampleCorrelation <- plot_download(
-        "SampleCorrelation", NULL,
+        "sample_correlation", NULL,
         ext = reactive(input$file_ext_SampleCorrelation),
         save = function(file, device) save_complex_heatmap(figure(), filename = file, type = device),
         report_button = ns("only2Report_SampleCorrelation")

@@ -39,12 +39,12 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
       # result table, every row in the exports
       output$EnrichmentTable <- DT::renderDataTable({
         res <- req(result())
-        results_datatable(res@result, download_name("Enrichment", NULL, gsub("_", "", id)))
+        results_datatable(res@result, download_name("enrichment", NULL, gsub("_", "", id)))
       }, server = FALSE)
 
       # download R Code for further plotting
       output$getR_Code <- dataset$rcode_download(
-        "Enrichment", gsub("_", "", id),
+        "enrichment", gsub("_", "", id),
         pipeline = function() {
           if (params()$ora_or_gse == "GeneSetEnrichment") EA_PIPELINE else OA_PIPELINE
         },
@@ -57,7 +57,7 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
       # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
-          download_name("Enrichment", input$file_ext, gsub("_", "", id))
+          download_name("enrichment", input$file_ext, gsub("_", "", id))
         },
         content = function(file){
           ggsave(
