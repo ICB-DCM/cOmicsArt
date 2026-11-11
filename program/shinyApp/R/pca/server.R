@@ -245,11 +245,11 @@ pca_Server <- function(id, dataset){
     # lapply, not for: each download keeps its own plot
     lapply(plots, function(plot){
       output[[plot$code]] <- dataset$rcode_download(
-        "PCA", plot$item, plot$pipeline, "PCA",
+        "pca", plot$item, plot$pipeline, "PCA",
         params = function() result$get()$params
       )
       output[[plot$save]] <- plot_download(
-        "PCA", plot$item,
+        "pca", plot$item,
         ext = reactive(input[[plot$ext]]),
         save = function(file, device) ggsave(filename = file, plot = plot$plot(), device = device),
         report_button = ns(plot$report)

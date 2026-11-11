@@ -102,7 +102,7 @@ ml_classification_Server <- function(id, dataset){
       if (!is.null(run_overlay())) {
         cluster_df$Condition <- as.data.frame(colData(dataset$processed()))[[run_overlay()]]
       }
-      results_datatable(cluster_df, download_name("ML", NULL, "KMeansResults"))
+      results_datatable(cluster_df, download_name("ml", NULL, "KMeansResults"))
     }, server = FALSE)
 
     ## SVM Section ----
@@ -173,7 +173,7 @@ ml_classification_Server <- function(id, dataset){
         Predicted_Label = as.character(svm$predictions),
         Correct = svm$predictions == svm$truth
       )
-      results_datatable(predictions_df, download_name("ML", NULL, "SVMPredictions")) %>%
+      results_datatable(predictions_df, download_name("ml", NULL, "SVMPredictions")) %>%
         DT::formatStyle(
           'Correct',
           backgroundColor = DT::styleEqual(c(TRUE, FALSE), c('#d4edda', '#f8d7da'))
@@ -204,14 +204,14 @@ ml_classification_Server <- function(id, dataset){
     })
 
     output$SavePlot_cluster <- plot_download(
-      "ML", "KMeans",
+      "ml", "KMeans",
       ext = reactive(input$file_ext_cluster),
       save = function(file, device) ggsave(file, plot = cluster_plot(), device = device),
       report_button = ns("only2Report_cluster")
     )
 
     output$getR_Code_cluster <- dataset$rcode_download(
-      "ML", "KMeans", KMEANS_CLUSTERING_PIPELINE, "MLClassification",
+      "ml", "KMeans", KMEANS_CLUSTERING_PIPELINE, "MLClassification",
       params = function() kmeans_result$get()$params
     )
 
@@ -234,14 +234,14 @@ ml_classification_Server <- function(id, dataset){
     })
 
     output$SavePlot_svm <- plot_download(
-      "ML", "SVM",
+      "ml", "SVM",
       ext = reactive(input$file_ext_svm),
       save = function(file, device) ggsave(file, plot = svm_plot(), device = device),
       report_button = ns("only2Report_svm")
     )
 
     output$getR_Code_svm <- dataset$rcode_download(
-      "ML", "SVM", SVM_CLASSIFICATION_PIPELINE, "MLClassification",
+      "ml", "SVM", SVM_CLASSIFICATION_PIPELINE, "MLClassification",
       params = function() svm_result$get()$params
     )
 

@@ -109,7 +109,7 @@ test_that("every volcano plot can be saved", {
       do.call(session$setInputs, setNames(list(".png"), paste0("file_ext_", item)))
       saved <- output[[paste0("SavePlot_", item)]]
       expect_true(file.exists(saved), label = item)
-      expect_match(basename(saved), paste0("Differential_", item), fixed = TRUE)
+      expect_match(basename(saved), paste0("DifferentialAnalysis_", item), fixed = TRUE)
     }
   })
 })
@@ -156,6 +156,6 @@ test_that("the comparison table is rendered client side, so its exports have eve
     widget <- jsonlite::fromJSON(output$table)
     expect_true(nrow(data) %in% dim(widget$x$data))
     buttons <- widget$x$options$buttons
-    expect_match(paste(unlist(buttons), collapse = " "), "cOmicsArt_Differential_Table", fixed = TRUE)
+    expect_match(paste(unlist(buttons), collapse = " "), "cOmicsArt_DifferentialAnalysis_Table", fixed = TRUE)
   })
 })

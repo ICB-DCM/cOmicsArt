@@ -356,7 +356,7 @@ significance_analysis_server <- function(id, dataset){
       # download the intersect table
       output$downloadIntersections <- downloadHandler(
         filename = function(){
-          download_name("Differential", ".csv", "IntersectionsList")
+          download_name("differential", ".csv", "IntersectionsList")
         },
         content = function(file){
           req(input$intersection_high)
@@ -393,7 +393,7 @@ significance_analysis_server <- function(id, dataset){
         }
       )
       
-      output$getR_Code_Sig <- rcode_download("Differential", "Intersections", function(file) {
+      output$getR_Code_Sig <- rcode_download("differential", "Intersections", function(file) {
         params <- result$get()$params
         rcode_zip(
           file, dataset$code_context(), UPSET_PLOT_PIPELINE, "SigAna", params,
@@ -404,7 +404,7 @@ significance_analysis_server <- function(id, dataset){
       # Saving Plot
       output$SavePlot_Sig <- downloadHandler(
         filename = function() {
-          download_name("Differential", input$file_ext_Sig, "Intersections")
+          download_name("differential", input$file_ext_Sig, "Intersections")
         },
         content = function(file){
           ggsave(
