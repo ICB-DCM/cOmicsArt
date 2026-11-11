@@ -99,12 +99,12 @@ snippet_preprocessing <- function(
   return(snippet)
 }
   
-snippet_sampleCorr <- function(
+snippet_sample_correlation <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The correlation between samples was calculated using the ", params$SampleCorr$correlation_method, " method. ")
+  snippet <- paste0(snippet, "The correlation between samples was calculated using the ", params$sample_correlation$correlation_method, " method. ")
   snippet <- paste0(snippet, "The resulting correlation matrix was visualized using the pheatmap package", "(v. ",packageVersion("pheatmap"),") (",print(clean_citation(citation('pheatmap')), style = "text"),"). ")
   snippet <- paste0(snippet, "The correlation matrix was clustered with the complete linkage method using correlation distance. ")
   return(snippet)

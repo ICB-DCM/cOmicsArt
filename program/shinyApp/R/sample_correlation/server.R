@@ -4,7 +4,7 @@
 # otherwise list(cormat, params, version) with
 #   cormat: the sample x sample correlation matrix
 #   params: correlation_method, sample_annotations, data_stage, title (the R-code
-#     download reads them as parameters$SampleCorrelation)
+#     download reads them as parameters$sample_correlation)
 #   version: the Dataset version it was computed on
 sample_correlation_server <- function(id, dataset){
   moduleServer(
@@ -73,7 +73,7 @@ sample_correlation_server <- function(id, dataset){
 
       # Download Section ----
       output$getR_SampleCorrelation <- dataset$rcode_download(
-        "sample_correlation", NULL, SAMPLE_CORRELATION_PIPELINE, "SampleCorrelation",
+        "sample_correlation", NULL, SAMPLE_CORRELATION_PIPELINE, "sample_correlation",
         params = function() result$get()$params
       )
 
@@ -88,14 +88,14 @@ sample_correlation_server <- function(id, dataset){
       observeEvent(input$only2Report_SampleCorrelation,{
         params <- req(result$get())$params
         plot_report(
-          session, "Sample correlation", "SampleCorrelation_",
+          session, module_title("sample_correlation"), "SampleCorrelation_",
           save = function(file) save_complex_heatmap(figure(), filename = file, type = "png"),
           info = c(
-            paste0("**SampleCorrelation** - The correlation method used was: ", params$correlation_method),
-            paste0("**SampleCorrelation** - The heatmap samples were colored after ", paste(params$sample_annotations))
+            module_report_line("sample_correlation", "The correlation method used was: ", params$correlation_method),
+            module_report_line("sample_correlation", "The heatmap samples were colored after ", paste(params$sample_annotations))
           ),
           notes = input$NotesSampleCorrelation,
-          snippet = snippet_sampleCorr(data = NULL, params = list(SampleCorr = params))
+          snippet = snippet_sample_correlation(data = NULL, params = list(sample_correlation = params))
         )
       })
 

@@ -120,7 +120,7 @@ custom_sample_annotation_info <- list(
       data = "data"
   ),
   additional_foos = list(
-    "assign_colors_SampleCorr" = assign_colors_SampleCorr
+    "assign_colors_sample_correlation" = assign_colors_sample_correlation
   ),
   to_util = FALSE
 )

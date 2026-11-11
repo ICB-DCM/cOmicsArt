@@ -1,8 +1,8 @@
-sampleCorrelation_sidebar_panel <- function(ns){
+sample_correlation_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    class = "sidebar-sample-correlation",
-    h4("Sample Correlation") %>% helper(type = "markdown", content = "SampleCorr_Choices"),
+    class = module_sidebar_class("sample_correlation"),
+    h4("Sample Correlation") %>% helper(type = "markdown", content = module_help("sample_correlation", "choices")),
     uiOutput(outputId = ns("UseBatch_ui")),
     selectInput(
       inputId = ns("corrMethod"),
@@ -16,12 +16,12 @@ sampleCorrelation_sidebar_panel <- function(ns){
       icon("fas fa-mouse-pointer")
     ),
     hr(style = "border-top: 1px solid #000000;"),
-    uiOutput(outputId = ns("SampleAnnotationChoice_ui")) %>% helper(type = "markdown", content = "SampleCorr_Color"),
+    uiOutput(outputId = ns("SampleAnnotationChoice_ui")) %>% helper(type = "markdown", content = module_help("sample_correlation", "color")),
   )
 }
 
 
-sampleCorrelation_main_panel <- function(ns){
+sample_correlation_main_ui <- function(ns){
   mainPanel(
   id = ns("main_panel"),
   textOutput(outputId = ns("SampleCorr_Info"), container = pre),
@@ -99,16 +99,16 @@ sampleCorrelation_main_panel <- function(ns){
 }
 
 
-sampleCorrelation_UI <- function(id){
+sample_correlation_ui <- function(id){
   ns <- NS(id)
   
   tabPanel(
-    title = tagList(tags$span("3. Sample Correlation")),
-    value = "Sample Correlation",
+    title = tagList(tags$span(module_tab_title("sample_correlation"))),
+    value = module_tab_value("sample_correlation"),
     id = ns("tab"),
     fluid = T,
-    h4("Sample Correlation"),
-    sampleCorrelation_sidebar_panel(ns),
-    sampleCorrelation_main_panel(ns),
+    h4(module_title("sample_correlation")),
+    sample_correlation_sidebar_ui(ns),
+    sample_correlation_main_ui(ns),
   )
 }
