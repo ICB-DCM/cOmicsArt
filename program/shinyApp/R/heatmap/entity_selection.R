@@ -1,4 +1,4 @@
-entitieSelection <- function(
+entity_selection <- function(
   data,
   selection_type,
   n_top_k=NULL,

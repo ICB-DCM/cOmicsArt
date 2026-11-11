@@ -188,48 +188,48 @@ snippet_heatmap <- function(
 ){
   snippet <- c()
   # General heatmap construction details
-  if(params$Heatmap$selection_type == "all"){
+  if(params$heatmap$selection_type == "all"){
     snippet <- paste0(snippet, "All entities were used for the heatmap. ")
-  } else if (params$Heatmap$selection_type == "Select based on Annotation") {
+  } else if (params$heatmap$selection_type == "Select based on Annotation") {
     snippet <- paste0(snippet, "The heatmap shows all entities which ",
-                      params$Heatmap$select_by,
+                      params$heatmap$select_by,
                       " is part of the set of ",
-                      paste0(params$Heatmap$selection,
+                      paste0(params$heatmap$selection,
                              collapse = ","),
                       ". ")
-  } else if (!is.null(params$Heatmap$n_top_k)) {
+  } else if (!is.null(params$heatmap$n_top_k)) {
     snippet <- paste0(snippet, "The heatmap was constructed based on the top ", 
-                      params$Heatmap$n_top_k, " entities. ")
+                      params$heatmap$n_top_k, " entities. ")
     snippet <- paste0(snippet, "The order of the entities was determined by ", 
-                      params$Heatmap$top_k_type, ". ")
-    if (!is.null(params$Heatmap$comparison_method)) {
+                      params$heatmap$top_k_type, ". ")
+    if (!is.null(params$heatmap$comparison_method)) {
       snippet <- paste0(snippet, "Fold changes and p-values were computed with the ",
-                        params$Heatmap$comparison_method, ". ")
+                        params$heatmap$comparison_method, ". ")
     }
-    if(grepl("Significant",params$Heatmap$top_k_type)){
+    if(grepl("Significant",params$heatmap$top_k_type)){
       snippet <- paste0(snippet, 
                         "An entities was deemed significant with a significance level of",
-                        params$Heatmap$significance_level,
+                        params$heatmap$significance_level,
                         ". ")
     }
   }
   
   # Sample and entity coloring
-  if(any(params$Heatmap$col_annotations != "None")){
-    snippet <- paste0(snippet, "The heatmap samples were colored after ", paste0(params$Heatmap$col_annotations, collapse = ", "), ". ")
+  if(any(params$heatmap$col_annotations != "None")){
+    snippet <- paste0(snippet, "The heatmap samples were colored after ", paste0(params$heatmap$col_annotations, collapse = ", "), ". ")
   }
-  if(any(params$Heatmap$row_annotations != "None")){
-    snippet <- paste0(snippet, "The heatmap entities were colored after ", paste0(params$Heatmap$row_annotations, collapse = ", "), ". ")
+  if(any(params$heatmap$row_annotations != "None")){
+    snippet <- paste0(snippet, "The heatmap entities were colored after ", paste0(params$heatmap$row_annotations, collapse = ", "), ". ")
   }
   
   # Clustering details
-  if (params$Heatmap$cluster_cols == TRUE) {
+  if (params$heatmap$cluster_cols == TRUE) {
     snippet <- paste0(snippet, "The columns were clustered based on euclidean-distance with complete-linkage. ")
   }
-  if (params$Heatmap$cluster_rows == TRUE) {
+  if (params$heatmap$cluster_rows == TRUE) {
     snippet <- paste0(snippet, "The rows were clustered based on euclidean-distance with complete-linkage.  ")
   }
-  if(params$Heatmap$scale_rows ==TRUE ){
+  if(params$heatmap$scale_rows ==TRUE ){
     snippet <- paste0(snippet, "The rows were scaled to visualise relative difference. ")
   }
   snippet <- paste0(snippet, "The heatmap was created using the pheatmap package", "(v. ",packageVersion("pheatmap"),") (",print(clean_citation(citation('pheatmap')), style = "text"),"). ")

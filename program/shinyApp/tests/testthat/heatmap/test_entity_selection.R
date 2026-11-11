@@ -19,7 +19,7 @@ topk_data <- function(){
   )
 }
 select_top_k <- function(top_k_type, n_top_k = 10){
-  entitieSelection(
+  entity_selection(
     topk_data(), selection_type = "Top K", n_top_k = n_top_k, top_k_type = top_k_type,
     compare_within = "group", reference = "ctrl", treatment = "trt", significance_level = 0.05,
     preprocessing = "none"
@@ -58,7 +58,7 @@ test_that("Top K orders by compare_groups()'s fold change, which reads log10 dat
     assays = list(processed = values),
     colData = S4Vectors::DataFrame(group = rep(c("ctrl", "trt"), each = 3), row.names = colnames(values))
   )
-  selected <- entitieSelection(
+  selected <- entity_selection(
     data, selection_type = "Top K", n_top_k = 2, top_k_type = "LogFoldChange",
     compare_within = "group", reference = "ctrl", treatment = "trt", significance_level = 0.05,
     preprocessing = "log10"
@@ -67,7 +67,7 @@ test_that("Top K orders by compare_groups()'s fold change, which reads log10 dat
 })
 
 test_that("Top K without a treatment group (picker not rendered yet) gives NULL, no comparison", {
-  selected <- entitieSelection(
+  selected <- entity_selection(
     topk_data(), selection_type = "Top K", n_top_k = 2, top_k_type = "LogFoldChange",
     compare_within = "group", reference = "ctrl", treatment = NULL, significance_level = 0.05,
     preprocessing = "none"
@@ -79,7 +79,7 @@ test_that("with DESeq2, Top K orders only the stage's rows (batch correction dro
   deseq <- fake_dataset("Transcriptomics", "vst_DESeq")
   data <- shiny::isolate(deseq$processed())[1:50, ]
   groups <- as.character(unique(SummarizedExperiment::colData(data)$condition))
-  selected <- entitieSelection(
+  selected <- entity_selection(
     data, selection_type = "Top K", n_top_k = 100, top_k_type = "absolute LogFoldChange",
     compare_within = "condition", reference = groups[1], treatment = groups[2],
     significance_level = 0.05, preprocessing = "vst_DESeq", dds = shiny::isolate(deseq$deseq())

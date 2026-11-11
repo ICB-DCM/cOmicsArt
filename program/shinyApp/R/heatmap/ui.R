@@ -1,7 +1,7 @@
-heatmap_sidebar<- function(ns){
+heatmap_sidebar_ui<- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    class = "sidebar-heatmap",
+    class = module_sidebar_class("heatmap"),
     #########################################
     # Heatmap
     #########################################
@@ -12,10 +12,10 @@ heatmap_sidebar<- function(ns){
       choices = c("all", "Select based on Annotation", "Top K"),
       multiple = F,
       selected = "all"
-    ) %>% helper(type = "markdown", content = "Heatmap_Options"),
+    ) %>% helper(type = "markdown", content = module_help("heatmap", "options")),
     conditionalPanel(
       condition = "input.row_selection_options == 'Top K'",
-      h5("Further row selection (LFC based)") %>% helper(type = "markdown", content = "Heatmap_FurtherOptions"),
+      h5("Further row selection (LFC based)") %>% helper(type = "markdown", content = module_help("heatmap", "further_options")),
       selectInput(
         inputId = ns("TopK_order"),
         label = "Order based on",
@@ -37,7 +37,7 @@ heatmap_sidebar<- function(ns){
       uiOutput(outputId = ns("Groups2Compare_treat_heatmap_ui")),
       uiOutput(outputId = ns("comparison_hint_ui")),
       numericInput(
-        inputId = ns("psig_threhsold_heatmap"),
+        inputId = ns("psig_threshold_heatmap"),
         label = "adj. p-value threshold",
         min = 0,
         max = 0.1,
@@ -48,7 +48,7 @@ heatmap_sidebar<- function(ns){
     ),
     conditionalPanel(
       condition = "input.row_selection_options == 'Select based on Annotation'",
-      h5("Further row selection (annotation based)") %>% helper(type = "markdown", content = "Heatmap_RowAnnoBased"),
+      h5("Further row selection (annotation based)") %>% helper(type = "markdown", content = module_help("heatmap", "row_annotation")),
       uiOutput(outputId = ns("anno_options_heatmap_ui")),
       uiOutput(outputId = ns("row_anno_options_heatmap_ui")),
       ns = ns
@@ -59,7 +59,7 @@ heatmap_sidebar<- function(ns){
       icon(name = "fas fa-mouse-pointer")
     ),
     hr(style = "border-top: 1px solid #000000;"),
-    h5("Aesthetics") %>% helper(type = "markdown", content = "Heatmap_Aesthetics"),
+    h5("Aesthetics") %>% helper(type = "markdown", content = module_help("heatmap", "aesthetics")),
     switchInput(
       inputId = ns("Aesthetics_show"),
       label = "show options",
@@ -92,7 +92,7 @@ heatmap_sidebar<- function(ns){
   )
 }
 
-heatmap_main <- function(ns){
+heatmap_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
     textOutput(outputId = ns("Heatmap_Info"), container = pre),
@@ -184,15 +184,15 @@ heatmap_main <- function(ns){
   )
 }
  
-heatmap_UI <- function(id){
+heatmap_ui <- function(id){
   ns <- NS(id)
   heatmap_panel <- tabPanel(
-    title = tagList(tags$span("7. Heatmap")), 
-    value = "Heatmap",
+    title = tagList(tags$span(module_tab_title("heatmap"))), 
+    value = module_tab_value("heatmap"),
     id = ns("tab"),
     fluid = T,
-    h4("Heatmap"),
-    heatmap_sidebar(ns),
-    heatmap_main(ns)
+    h4(module_title("heatmap")),
+    heatmap_sidebar_ui(ns),
+    heatmap_main_ui(ns)
   )
 }

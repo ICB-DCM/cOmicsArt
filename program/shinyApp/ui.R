@@ -106,7 +106,7 @@ ui <- shiny::fluidPage(
     # inside Dataset 1 (dataset_server("dataset_1"))
     ml_ui(NS("dataset_1", "ml")),
     differential_ui(NS("dataset_1", "differential")),
-    heatmap_UI(NS("dataset_1", "heatmap")),
+    heatmap_ui(NS("dataset_1", "heatmap")),
     single_gene_visualisation_UI(NS("dataset_1", "single_gene_visualisation")),
     enrichment_analysis_UI(NS("dataset_1", "enrichment_analysis"))
   ),

@@ -9,7 +9,7 @@ top_k_inputs <- function(handle, column, k = 10){
     row_selection_options = "Top K", TopK = k, TopK_order = "LogFoldChange",
     sample_annotation_types_cmp_heatmap = column,
     Groups2Compare_ref_heatmap = groups[1], Groups2Compare_treat_heatmap = groups[2],
-    psig_threhsold_heatmap = 0.05
+    psig_threshold_heatmap = 0.05
   )
 }
 run_heatmap <- function(session, inputs, go = 1){
@@ -19,7 +19,7 @@ run_heatmap <- function(session, inputs, go = 1){
 expected_top_k <- function(handle, column, k = 10, stage = "processed"){
   data <- isolate(handle$data(stage))
   groups <- unique(colData(data)[[column]])
-  rownames(entitieSelection(
+  rownames(entity_selection(
     data, selection_type = "Top K", n_top_k = k, top_k_type = "LogFoldChange",
     compare_within = column, reference = groups[1], treatment = groups[2],
     significance_level = 0.05,
@@ -103,7 +103,7 @@ test_that("more than 100 rows wait for 'Continue'; 'Cancel' shows nothing", {
 test_that("fewer than two rows give the info text, no result", {
   ds <- changeable_dataset("Lipidomics")
   testServer(heatmap_server, args = list(dataset = ds$handle), {
-    # Top K without a comparison: entitieSelection() gives NULL
+    # Top K without a comparison: entity_selection() gives NULL
     run_heatmap(session, list(row_selection_options = "Top K", TopK = 10, TopK_order = "LogFoldChange"))
     expect_null(session$returned())
     expect_match(output$Heatmap_Info, "fewer than two rows", fixed = TRUE)
@@ -181,14 +181,14 @@ test_that("the R-code zip carries the Heatmap parameters under the template's na
       "selection_type", "n_top_k", "top_k_type", "compare_within", "reference",
       "treatment", "significance_level", "title", "cluster_rows", "cluster_cols",
       "scale_rows", "n_max_row_labels", "row_labels", "row_annotations", "col_annotations"
-    ) %in% names(par$Heatmap)))
-    expect_equal(par$Heatmap$compare_within, "diet")
+    ) %in% names(par$heatmap)))
+    expect_equal(par$heatmap$compare_within, "diet")
     expect_equal(par$preprocessing$preprocessing_procedure, "log10")
   })
 })
 
 test_that("the snippet names the annotations the samples and entities were coloured after", {
-  params <- list(Heatmap = list(
+  params <- list(heatmap = list(
     selection_type = "all", col_annotations = c("diet", "sex"), row_annotations = "class",
     cluster_rows = TRUE, cluster_cols = FALSE, scale_rows = FALSE
   ))

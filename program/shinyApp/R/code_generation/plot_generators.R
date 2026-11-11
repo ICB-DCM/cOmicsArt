@@ -25,7 +25,7 @@ SINGLE_GENE_VISUALISATION_PIPELINE <- list(
 
 # --- Heatmap ---
 HEATMAP_PIPELINE <- list(
-  entitieSelection_info,
+  entity_selection_info,
   custom_rowAnnotation_info,
   custom_colAnnotation_info,
   plot_heatmap_info
