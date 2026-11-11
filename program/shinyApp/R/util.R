@@ -250,7 +250,7 @@ hide_tabs <- function(){
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("differential"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
-  hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
   hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
 }
@@ -262,7 +262,7 @@ show_tabs <- function(omic_type){
   showTab(inputId = "tabsetPanel1", target = module_tab_value("differential"))
   showTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   showTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
-  showTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
+  showTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
   if (omic_type == "Transcriptomics") {
     showTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
   } else {

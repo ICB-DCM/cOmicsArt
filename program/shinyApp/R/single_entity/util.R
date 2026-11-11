@@ -1,4 +1,4 @@
-get_single_gene_data <- function(
+get_single_entity_data <- function(
   data, selected_type, selected_gene, group_by, post_selection_check
 ){
   # Function to get the visualization data for a single gene / group
@@ -14,15 +14,15 @@ get_single_gene_data <- function(
   if (!(selected_gene %in% rowData(data)[, selected_type])) {
     stop("Selected gene not found in the data")
   }
-  entitie_filter <- which(rowData(data)[, selected_type] == selected_gene)
+  entity_filter <- which(rowData(data)[, selected_type] == selected_gene)
   gene_data <- as.data.frame(t(
-    as.data.frame(assay(data))[entitie_filter,,drop=F]
+    as.data.frame(assay(data))[entity_filter,,drop=F]
   ))
   gene_data$annotation <- colData(data)[, group_by]
   gene_data <- subset(gene_data, annotation %in% post_selection_check)
 
   # if we selected more than one gene, we need use the median of the gene expressions
-  if (length(entitie_filter) > 1) {
+  if (length(entity_filter) > 1) {
     gene_data <- gene_data %>%
       dplyr::mutate(
         rowMedian = matrixStats::rowMedians(as.matrix(dplyr::select(., -annotation)))
@@ -111,7 +111,7 @@ ready_to_plot <- function(gene_data, add_testing, comparisons) {
   return(all(comps %in% gene_data$annotation))
 }
 
-single_gene_boxplot <- function(gene_data, add_testing, comparisons, selected_gene, data_stage, group_by) {
+single_entity_boxplot <- function(gene_data, add_testing, comparisons, selected_gene, data_stage, group_by) {
   # Function to create a boxplot for a single gene
   # Parameters:
   #   gene_data: data.frame, data to visualize

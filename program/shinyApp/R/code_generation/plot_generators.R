@@ -17,10 +17,10 @@ SAMPLE_CORRELATION_PIPELINE <- list(
   custom_heatmap_info
 )
 
-# --- Single Gene Visualisation ---
-SINGLE_GENE_VISUALISATION_PIPELINE <- list(
-  get_single_gene_data_info,
-  single_gene_boxplot_info
+# --- Single Entity ---
+SINGLE_ENTITY_PIPELINE <- list(
+  get_single_entity_data_info,
+  single_entity_boxplot_info
 )
 
 # --- Heatmap ---

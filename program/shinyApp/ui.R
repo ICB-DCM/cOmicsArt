@@ -107,7 +107,7 @@ ui <- shiny::fluidPage(
     ml_ui(NS("dataset_1", "ml")),
     differential_ui(NS("dataset_1", "differential")),
     heatmap_ui(NS("dataset_1", "heatmap")),
-    single_gene_visualisation_UI(NS("dataset_1", "single_gene_visualisation")),
+    single_entity_ui(NS("dataset_1", "single_entity")),
     enrichment_analysis_UI(NS("dataset_1", "enrichment_analysis"))
   ),
   hidden(selectInput(
