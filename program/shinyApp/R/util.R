@@ -246,7 +246,7 @@ check_and_install_packages <- function(package_names) {
 }
 
 hide_tabs <- function(){
-  hideTab(inputId = "tabsetPanel1", target = "Sample Correlation")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
   hideTab(inputId = "tabsetPanel1", target = "Differential Analysis")
   hideTab(inputId = "tabsetPanel1", target = "PCA")
   hideTab(inputId = "tabsetPanel1", target = "Heatmap")
@@ -258,7 +258,7 @@ hide_tabs <- function(){
 # The analysis tabs after a successful Pre-processing; Enrichment Analysis
 # only for Transcriptomics.
 show_tabs <- function(omic_type){
-  showTab(inputId = "tabsetPanel1", target = "Sample Correlation")
+  showTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
   showTab(inputId = "tabsetPanel1", target = "Differential Analysis")
   showTab(inputId = "tabsetPanel1", target = "PCA")
   showTab(inputId = "tabsetPanel1", target = "Heatmap")
