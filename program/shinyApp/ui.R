@@ -108,7 +108,7 @@ ui <- shiny::fluidPage(
     differential_ui(NS("dataset_1", "differential")),
     heatmap_ui(NS("dataset_1", "heatmap")),
     single_entity_ui(NS("dataset_1", "single_entity")),
-    enrichment_analysis_UI(NS("dataset_1", "enrichment_analysis"))
+    enrichment_ui(NS("dataset_1", "enrichment"))
   ),
   hidden(selectInput(
     "element_02",

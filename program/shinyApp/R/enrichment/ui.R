@@ -1,4 +1,4 @@
-geneset_panel_UI <- function(
+enrichment_geneset_ui <- function(
   id
 ){
   ns <- NS(id)
@@ -86,11 +86,11 @@ geneset_panel_UI <- function(
 }
 
 
-ea_sidebar <- function(ns){
+enrichment_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    class = "sidebar-enrichment",
-    uiOutput(outputId = ns("OrganismChoice_ui")) %>% helper(type = "markdown", content = "EA_Options"),
+    class = module_sidebar_class("enrichment"),
+    uiOutput(outputId = ns("OrganismChoice_ui")) %>% helper(type = "markdown", content = module_help("enrichment", "options")),
     radioButtons(
       inputId = ns("ORA_or_GSE"),
       label = "Choose type of Analysis",
@@ -151,7 +151,7 @@ ea_sidebar <- function(ns){
       selected = c(
         "KEGG", "Hallmarks", "GO_CC"
       )
-    ) %>% helper(type = "markdown", content = "EA_GeneSets"),
+    ) %>% helper(type = "markdown", content = module_help("enrichment", "gene_sets")),
     selectInput(
         inputId = ns("test_correction"),
         label = "Test correction",
@@ -170,7 +170,7 @@ ea_sidebar <- function(ns){
   )
 }
 
-ea_main <- function(ns){
+enrichment_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
     textOutput(outputId = ns("EnrichmentInfo"), container = pre),
@@ -178,24 +178,24 @@ ea_main <- function(ns){
       # one tab per gene set
       do.call(tabsetPanel, c(
         list(id = ns("EnrichmentTabs")),
-        lapply(ENRICHMENT_GENE_SETS, function(gene_set) geneset_panel_UI(ns(gene_set)))
+        lapply(ENRICHMENT_GENE_SETS, function(gene_set) enrichment_geneset_ui(ns(gene_set)))
       ))
     ))
   )
 }
 
-enrichment_analysis_UI <- function(id){
+enrichment_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span("9. Enrichment Analysis")), 
-    value = "Enrichment Analysis",
+    title = tagList(tags$span(module_tab_title("enrichment"))), 
+    value = module_tab_value("enrichment"),
     fluid = TRUE,
-    h4("Enrichment Analysis"),
+    h4(module_title("enrichment")),
     #########################################
     # Enrichment
     #########################################
-    ea_sidebar(ns),
-    ea_main(ns),
+    enrichment_sidebar_ui(ns),
+    enrichment_main_ui(ns),
   )
 }

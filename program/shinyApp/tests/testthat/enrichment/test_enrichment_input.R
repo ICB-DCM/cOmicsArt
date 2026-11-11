@@ -97,7 +97,7 @@ test_that("ORA names a failed translation", {
 ## GSEA
 
 test_that("GSEA ranks by the fold change; Entrez-annotated data starts without translation", {
-  translate <- local_app_function("translate_genes_ea", function(...) stop("not expected"))
+  translate <- local_app_function("translate_genes_enrichment", function(...) stop("not expected"))
   data <- transcriptomics()
   prepared <- prepare_gsea_input(data, gsea_params(), "TMM")
   expect_false(prepared$needs_annotation)
@@ -112,7 +112,7 @@ test_that("GSEA ranks by the fold change; Entrez-annotated data starts without t
 test_that("GSEA on data annotated by gene symbols translates them", {
   # three genes have no groups to compare: a fixed ranking
   local_app_function("gsea_ranking", function(...) c(ENSG1 = 1, ENSG2 = 2, ENSG3 = 3))
-  translate <- local_app_function("translate_genes_ea", function(data, annotation_results, organism){
+  translate <- local_app_function("translate_genes_enrichment", function(data, annotation_results, organism){
     rowData(data)$entrezgene_id <- c("1", "2", "3")
     data
   })
@@ -124,7 +124,7 @@ test_that("GSEA on data annotated by gene symbols translates them", {
 })
 
 test_that("GSEA on data without a known annotation needs the annotation; then it translates", {
-  translate <- local_app_function("translate_genes_ea", function(data, annotation_results, organism){
+  translate <- local_app_function("translate_genes_enrichment", function(data, annotation_results, organism){
     rowData(data)$entrezgene_id <- rownames(data)
     data
   })
@@ -143,7 +143,7 @@ test_that("GSEA on data without a known annotation needs the annotation; then it
 })
 
 test_that("GSEA names a failed translation and stops without a ranking type", {
-  local_app_function("translate_genes_ea", function(...) stop("biomaRt down"))
+  local_app_function("translate_genes_enrichment", function(...) stop("biomaRt down"))
   data <- transcriptomics()
   rowData(data) <- S4Vectors::DataFrame(external_gene_name = rownames(data), row.names = rownames(data))
   expect_error(prepare_gsea_input(data, gsea_params(), "TMM"), "wrong organism was selected")

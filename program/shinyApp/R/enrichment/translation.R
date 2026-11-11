@@ -6,7 +6,7 @@ ensembl_mart <- function(organism){
   loadedVersion[[slot]]$ensmbl
 }
 
-translate_genes_ea <- function(data, annotation_results, organism){
+translate_genes_enrichment <- function(data, annotation_results, organism){
   if(annotation_results$no_ann){
     # copy rownames with corresponding annotation as columnname
     rowData(data)[[annotation_results$base_annotation]] <- rownames(rowData(data))  # can this be just data?

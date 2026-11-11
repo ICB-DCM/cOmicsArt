@@ -232,9 +232,9 @@ gsea_ranking_info <- list(
       getLFC = getLFC
   )
 )
-check_annotation_enrichment_analysis_info <- list(
-  foo = check_annotation_enrichment_analysis,
-  name = "check_annotation_enrichment_analysis",
+check_annotation_enrichment_info <- list(
+  foo = check_annotation_enrichment,
+  name = "check_annotation_enrichment",
   input_mapping = list(
       data = "data"
   ),
@@ -244,9 +244,9 @@ check_annotation_enrichment_analysis_info <- list(
   output_name = "anno_results",
   to_util = TRUE
 )
-translate_genes_ea_info <- list(
-  foo = translate_genes_ea,
-  name = "translate_genes_ea",
+translate_genes_enrichment_info <- list(
+  foo = translate_genes_enrichment,
+  name = "translate_genes_enrichment",
   input_mapping = list(
       data = "data",
       annotation_results = "anno_results"

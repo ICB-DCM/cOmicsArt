@@ -2,7 +2,7 @@
 test_that("translation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
-    "the old translate_genes_ea() signature. Found by Phase 0a, see coupling-inventory"
+    "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
   ))
   # create test data
   data <- list(
@@ -43,7 +43,7 @@ test_that("translation works", {
   # run function for each annotation result
     for (i in 1:length(anno_res)){
       # run function
-      res <- translate_genes_ea(data, anno_res[[i]], input)
+      res <- translate_genes_enrichment(data, anno_res[[i]], input)
       names(res) <- c("1", "2")
       # check if output is as expected
       expect_equal(as.list(res), list("1" = "7105", "2" = "8813"))
@@ -55,7 +55,7 @@ test_that("translation works", {
 test_that("check annotation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
-    "the old translate_genes_ea() signature. Found by Phase 0a, see coupling-inventory"
+    "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
   ))
   # create test data
   data <- list(
@@ -147,7 +147,7 @@ test_that("check annotation works", {
     data_sub$Transcriptomics$annotation_rows <- data_sub$Transcriptomics$annotation_rows[i]
     # browser()
     # run function
-    res <- check_annotation_enrichment_analysis(data_sub)
+    res <- check_annotation_enrichment(data_sub)
     # check if output is as expected
     expect_equal(res, expected_output[[results_bin_list[[i]]]])
   }
@@ -169,7 +169,7 @@ test_that("check annotation works", {
     data_sub <- data
     data_sub$Transcriptomics$annotation_rows <- data_sub$Transcriptomics$annotation_rows[, comparisons[[i]]]
     # run function
-    res <- check_annotation_enrichment_analysis(data_sub)
+    res <- check_annotation_enrichment(data_sub)
     # check if output is as expected
     expect_equal(res, expected_output[[results_bin_list[[i+20]]]])
   }
@@ -210,12 +210,12 @@ test_that("gene_set_to_entrez() names the missing Entrez annotation", {
   expect_error(gene_set_to_entrez("g1", data), "no Entrez IDs")
 })
 
-test_that("gene_set_to_entrez() works on the data check_annotation_enrichment_analysis() returns", {
+test_that("gene_set_to_entrez() works on the data check_annotation_enrichment() returns", {
   # an Entrez column under another name: only the checked data has entrezgene_id
   data <- ora_data(c("ENSG1", "ENSG2", "ENSG3"))
   SummarizedExperiment::rowData(data)$ENTREZID <- SummarizedExperiment::rowData(data)$entrezgene_id
   SummarizedExperiment::rowData(data)$entrezgene_id <- NULL
-  checked <- check_annotation_enrichment_analysis(data)
+  checked <- check_annotation_enrichment(data)
   expect_true(checked$can_start)
   expect_equal(gene_set_to_entrez(c("ENSG1", "ENSG3"), checked$new_data), c("7105", "8813"))
 })

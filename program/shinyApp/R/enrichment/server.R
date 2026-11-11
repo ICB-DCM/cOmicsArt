@@ -2,9 +2,9 @@
 # Enrichment module; follows its result.
 # Arguments:
 #   result: reactive, the enrichResult/gseaResult of this gene set or NULL
-#   params: function, the Enrichment's run parameters (parameters$Enrichment)
+#   params: function, the Enrichment's run parameters (parameters$enrichment)
 #   dataset: the Dataset handle, for the R-code download
-enrichment_analysis_geneset_server <- function(id, result, params, dataset){
+enrichment_geneset_server <- function(id, result, params, dataset){
   moduleServer(
     id,
     function(input,output,session){
@@ -46,9 +46,9 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
       output$getR_Code <- dataset$rcode_download(
         "enrichment", gsub("_", "", id),
         pipeline = function() {
-          if (params()$ora_or_gse == "GeneSetEnrichment") EA_PIPELINE else OA_PIPELINE
+          if (params()$ora_or_gse == "GeneSetEnrichment") ENRICHMENT_GSEA_PIPELINE else ENRICHMENT_ORA_PIPELINE
         },
-        section = "Enrichment",
+        section = "enrichment",
         params = function() c(params(), list(enrich_set = id)),
         # the Ensembl objects the translation uses
         extra_files = c(EnsemblObjects.rds = file.path("www", "EnsemblObjects.RDS"))
@@ -79,7 +79,7 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
           device = "png"
         )
 
-        fun_LogIt(session, message = paste0("### ", id, "_ENRICHMENT"))
+        fun_LogIt(session, message = paste0("### ", id))
         fun_LogIt(session,
           message = paste0(
             "- The number of found enriched terms (p.adj <0.05): ",
@@ -87,8 +87,8 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
           )
         )
         fun_LogIt(session,
-          message = paste0(
-            "**", id, " ENRICHMENT** - ![", id, " ENRICHMENT](",tmp_filename,")"
+          message = module_report_line(
+            "enrichment", "![", id, "](", tmp_filename, ")"
           )
         )
         fun_LogIt(session, message = paste("- The top 5 terms are the following (sorted by adj. p.val)"))
@@ -121,14 +121,14 @@ enrichment_analysis_geneset_server <- function(id, result, params, dataset){
 #   results: the enrichResult/gseaResult per gene set (named by gene set,
 #     only those computed)
 #   params: what the run used (the R-code templates read them as
-#     parameters$Enrichment): ora_or_gse, ora_gene_set_type,
+#     parameters$enrichment): ora_or_gse, ora_gene_set_type,
 #     uploaded_gene_set, heatmap_genes, gse_gene_set_type, compare_within,
 #     reference, treatment, organism, enrichments2do, test_correction,
 #     tmp_genes; for GSEA also data_stage (DATA_STAGES; the R code starts
 #     from it) and comparison_method (comparison_method()); for ORA also UniverseOfGene and universe (Ensembl IDs of
 #     the background, NULL for the default)
 #   version: the Dataset version it was computed on
-enrichment_analysis_Server <- function(id, dataset){
+enrichment_server <- function(id, dataset){
   moduleServer(
     id,
     function(input,output,session){
@@ -147,7 +147,7 @@ enrichment_analysis_Server <- function(id, dataset){
       ## Call Modules
       for (gene_set in ENRICHMENT_GENE_SETS) local({
         gene_set <- gene_set
-        enrichment_analysis_geneset_server(
+        enrichment_geneset_server(
           id = gene_set,
           result = reactive(result$get()$results[[gene_set]]),
           params = function() result$get()$params,
@@ -299,38 +299,38 @@ enrichment_analysis_Server <- function(id, dataset){
         })
         if (is.null(results)) return()
 
-        fun_LogIt(session, message = "## Enrichment{.tabset .tabset-fade}")
+        fun_LogIt(session, message = paste0("## ", module_title("enrichment"), "{.tabset .tabset-fade}"))
         fun_LogIt(session, message = "### Info")
-        fun_LogIt(session, message = paste0("**Enrichment general** The analysed gene set size: ", length(params$tmp_genes)))
-        fun_LogIt(session, message = paste0("**Enrichment general** Chosen Organism (needed for translation): ", params$organism))
-        fun_LogIt(session, message = paste0(
-          "**Enrichment general** The following sets to check an enrichment: ",
+        fun_LogIt(session, message = module_report_line("enrichment", "The analysed gene set size: ", length(params$tmp_genes)))
+        fun_LogIt(session, message = module_report_line("enrichment", "Chosen Organism (needed for translation): ", params$organism))
+        fun_LogIt(session, message = module_report_line(
+          "enrichment", "The following sets to check an enrichment: ",
           paste0(names(unlist(params$enrichments2do))[unlist(params$enrichments2do)], collapse = ",")
         ))
         if (gsea) {
-          fun_LogIt(session, message = paste0("**GSEA** Gene Set enrichment analysis was perfomed."))
-          fun_LogIt(session, message = paste0("**GSEA** The genes were sorted by: ", params$gse_gene_set_type))
-          fun_LogIt(session, message = paste0(
-            "**GSEA** Calculation based on ", params$compare_within, ": ",
+          fun_LogIt(session, message = module_report_line("enrichment", "GSEA: Gene Set enrichment analysis was performed."))
+          fun_LogIt(session, message = module_report_line("enrichment", "GSEA: The genes were sorted by: ", params$gse_gene_set_type))
+          fun_LogIt(session, message = module_report_line(
+            "enrichment", "GSEA: Calculation based on ", params$compare_within, ": ",
             params$treatment, " vs. ", params$reference
           ))
-          fun_LogIt(session, message = paste0(
-            "**GSEA** Fold changes and statistics: ", params$comparison_method,
+          fun_LogIt(session, message = module_report_line(
+            "enrichment", "GSEA: Fold changes and statistics: ", params$comparison_method,
             ", on the ", data_stage_label(params$data_stage)
           ))
         } else {
-          fun_LogIt(session, message = paste0("**ORA** Overrepresentation analysis was perfomed."))
-          fun_LogIt(session, message = paste0("**ORA** The genes were taken from: ", params$ora_gene_set_type))
+          fun_LogIt(session, message = module_report_line("enrichment", "ORA: Overrepresentation analysis was performed."))
+          fun_LogIt(session, message = module_report_line("enrichment", "ORA: The genes were taken from: ", params$ora_gene_set_type))
           if(identical(params$ora_gene_set_type, "ProvidedGeneSet")){
-            fun_LogIt(session, message = paste0("**ORA** The gene set was provided by the user. Filename: ", params$uploaded_gene_set$name))
+            fun_LogIt(session, message = module_report_line("enrichment", "ORA: The gene set was provided by the user. Filename: ", params$uploaded_gene_set$name))
           }
         }
-        fun_LogIt(session, message = paste0(
-          "**Enrichment general** The adj. p-value threshold was set to 0.05, ",
-          "whereby mutliple testing correction was : ", params$test_correction
+        fun_LogIt(session, message = module_report_line(
+          "enrichment", "The adj. p-value threshold was set to 0.05, ",
+          "whereby multiple testing correction was : ", params$test_correction
         ))
         fun_LogIt(session, message = "### Publication Snippet")
-        fun_LogIt(session, message = snippet_Enrichment(data = NULL, params = list(Enrichment = params)))
+        fun_LogIt(session, message = snippet_enrichment(data = NULL, params = list(enrichment = params)))
         fun_LogIt(session, message = paste0("## Enrichment results {.tabset .tabset-fade}"))
 
         computed <- results[grep("^EnrichmentRes_", names(results))]

@@ -28,7 +28,7 @@ server <- function(input,output,session){
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
-  hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("enrichment"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
   shinyjs::hideElement(id = "selection-mainPanel_other")
 

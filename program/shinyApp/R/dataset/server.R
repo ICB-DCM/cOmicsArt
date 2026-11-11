@@ -47,7 +47,7 @@ dataset_server <- function(id, upload, selection, preprocessing){
     collect("heatmap", heatmap_server("heatmap", handle))
     collect("differential", differential_server("differential", handle))
     # reads the genes the Heatmap saved from results()$heatmap
-    collect("enrichment", enrichment_analysis_Server("enrichment_analysis", handle))
+    collect("enrichment", enrichment_server("enrichment", handle))
 
     handle
   })

@@ -261,7 +261,7 @@ snippet_single_entity <- function(
   return(snippet)
 }
 
-snippet_Enrichment <- function(
+snippet_enrichment <- function(
     data,
     params
     ){
@@ -269,20 +269,20 @@ snippet_Enrichment <- function(
   snippet <- c()
   
   # General Enrichment Information
-  snippet <- paste0(snippet, "The analysis included a gene set size of ", length(params$Enrichment$tmp_genes), ". ")
+  snippet <- paste0(snippet, "The analysis included a gene set size of ", length(params$enrichment$tmp_genes), ". ")
   snippet <- paste0(snippet, "When necassary the provided IDs were translated to entrezID for ", 
-                    params$Enrichment$organism, ",
+                    params$enrichment$organism, ",
                     utilizing the R package biomaRt (v. ", packageVersion("biomaRt"), ") (", 
                     print(clean_citation(citation('biomaRt')), style = "text"), "). ")
   snippet <- paste0(snippet, "The predefined sets to test enrichment for were: ", 
                     paste0(
-                      names(unlist(params$Enrichment$enrichments2do))[unlist(params$Enrichment$enrichments2do)], 
+                      names(unlist(params$enrichment$enrichments2do))[unlist(params$enrichment$enrichments2do)], 
                       collapse = ", "
                       ), ". "
                     )
   
   # Observe Event for Enrichment Analysis
-  if (params$Enrichment$ora_or_gse == "GeneSetEnrichment") {
+  if (params$enrichment$ora_or_gse == "GeneSetEnrichment") {
     snippet <- paste0(snippet, "\nGene Set Enrichment Analysis (GSEA) was performed 
                       as implemented in the R package clusterProfilfer 
                       (v. ", packageVersion("clusterProfiler"), ") (", 
@@ -293,18 +293,18 @@ snippet_Enrichment <- function(
                       It considers the entire ranked list of genes, 
                       thus providing insights into pathways that might be enriched 
                       even if individual genes do not reach significance. ")
-    snippet <- paste0(snippet, "The genes were sorted by ", params$Enrichment$gse_gene_set_type,
+    snippet <- paste0(snippet, "The genes were sorted by ", params$enrichment$gse_gene_set_type,
                       ", whereby the calculation was done for ", 
-                      params$Enrichment$compare_within, " for ",
-                      params$Enrichment$treatment, " vs. ",
-                      params$Enrichment$reference, ". ")
+                      params$enrichment$compare_within, " for ",
+                      params$enrichment$treatment, " vs. ",
+                      params$enrichment$reference, ". ")
     snippet <- paste0(snippet, "Fold changes and statistics were computed with the ",
-                      params$Enrichment$comparison_method, " on the ",
-                      data_stage_label(params$Enrichment$data_stage), ". ")
+                      params$enrichment$comparison_method, " on the ",
+                      data_stage_label(params$enrichment$data_stage), ". ")
     snippet <- paste0(snippet, 
                       "The adjusted p-value threshold was set to 0.05, 
                       with multiple testing correction applied using ", 
-                      params$Enrichment$test_correction, ". ")
+                      params$enrichment$test_correction, ". ")
     
   } else {
     snippet <- paste0(snippet, "Over-Representation Analysis (ORA) was performed 
@@ -316,22 +316,22 @@ snippet_Enrichment <- function(
                       It compares the proportion of genes of interest within 
                       the dataset to what would be expected by chance within a so-called universe. ")
     snippet <- paste0(snippet, "Here the universe was chosen as the set of genes present in")
-    if(params$Enrichment$UniverseOfGene == "default"){
+    if(params$enrichment$UniverseOfGene == "default"){
       snippet <- paste0(snippet, " the respectives set universe ")
-    } else if(params$Enrichment$UniverseOfGene == "after_pre_process") {
+    } else if(params$enrichment$UniverseOfGene == "after_pre_process") {
       snippet <- paste0(snippet, " the genes that were present after pre-processing. ")
       snippet <- paste0(snippet, " Resulting in a total of ", dim(data$data)[1], " genes. ")
     }else{
       snippet <- paste0(snippet, " the genes that were present before pre-processing. ")
       snippet <- paste0(snippet, " Resulting in a total of ", dim(data$data_original)[1], " genes. ")
     }
-    if (params$Enrichment$ora_gene_set_type == "ProvidedGeneSet") {
+    if (params$enrichment$ora_gene_set_type == "ProvidedGeneSet") {
       snippet <- paste0(snippet, "The gene set was provided via the file ", 
-                        params$Enrichment$uploaded_gene_set$name, ". ")
+                        params$enrichment$uploaded_gene_set$name, ". ")
     }
     snippet <- paste0(snippet, "The adjusted p-value threshold was set to 0.05, 
                       with multiple testing correction applied using ", 
-                      params$Enrichment$test_correction, ". ")
+                      params$enrichment$test_correction, ". ")
     
   }
 

@@ -16,12 +16,12 @@ over_representation_analysis <- function(
     species <- "Homo sapiens"
   }
   if(is.null(universe)){
-    universeSelected_tranlsated <- NULL
+    universe_selected_translated <- NULL
   } else {
     # Note if transcripts are used this will be ignored for enrichment analysis
     universeSelected <- unique(gsub("\\..*$","",universe))
     print(paste0("Universe genes untranslated: ",length(universeSelected)))
-    universeSelected_tranlsated <- bitr(
+    universe_selected_translated <- bitr(
       universeSelected,
       fromType = "ENSEMBL",
       toType = "ENTREZID",
@@ -29,7 +29,7 @@ over_representation_analysis <- function(
     )$ENTREZID
     print(paste0(
       "Universe genes translated (hence actually used): ",
-      length(universeSelected_tranlsated)
+      length(universe_selected_translated)
     ))
   }
 
@@ -72,7 +72,7 @@ over_representation_analysis <- function(
       organism = ifelse(species=="Homo sapiens","hsa","mmu"),
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated
+      universe = universe_selected_translated
     )
   }
   # GO
@@ -92,7 +92,7 @@ over_representation_analysis <- function(
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
       organism = ifelse(species=="Homo sapiens","human","mouse"),
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       readable = T
     )
   }
@@ -106,7 +106,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = Hallmarkset
     )
   }
@@ -120,7 +120,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C1set
     )
   }
@@ -134,7 +134,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C2set
     )
   }
@@ -148,7 +148,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C3set
     )
   }
@@ -162,7 +162,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C4set
     )
   }
@@ -176,7 +176,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C5set
     )
   }
@@ -190,7 +190,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C6set
     )
   }
@@ -205,7 +205,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C7set
     )
   }
@@ -219,7 +219,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = C8set
     )
   }
@@ -234,7 +234,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -249,7 +249,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -264,7 +264,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -279,7 +279,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -294,7 +294,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -309,7 +309,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -324,7 +324,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -339,7 +339,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -354,7 +354,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -369,7 +369,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -384,7 +384,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -399,7 +399,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -414,7 +414,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -429,7 +429,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -444,7 +444,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -459,7 +459,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -474,7 +474,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }
@@ -489,7 +489,7 @@ over_representation_analysis <- function(
       gene = geneSetChoice,
       pvalueCutoff = 0.05,
       pAdjustMethod = test_correction,
-      universe = universeSelected_tranlsated,
+      universe = universe_selected_translated,
       TERM2GENE = genesets4ea
     )
   }

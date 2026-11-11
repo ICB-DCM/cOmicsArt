@@ -98,9 +98,9 @@ test_that("Differential tests the stage's data and DESeq2 object the script left
 })
 
 test_that("a function without input mapping is called with its parameters (ORA's ora_genes())", {
-  par <- list(Enrichment = list(ora_gene_set_type = "heatmap_genes", uploaded_gene_set = NULL, heatmap_genes = "ENSG1"))
+  par <- list(enrichment = list(ora_gene_set_type = "heatmap_genes", uploaded_gene_set = NULL, heatmap_genes = "ENSG1"))
   script <- create_function_script(
-    ora_genes_info, par = par, section = "Enrichment", path_to_util = withr::local_tempfile()
+    ora_genes_info, par = par, section = "enrichment", path_to_util = withr::local_tempfile()
   )
   expect_match(
     script,

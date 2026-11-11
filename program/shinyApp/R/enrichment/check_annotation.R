@@ -1,4 +1,4 @@
-check_annotation_enrichment_analysis <- function(data){
+check_annotation_enrichment <- function(data){
   # allowed annotations
   ensembl_opt <- c(
     "ensembl", "Ensembl", "ensembl_id", "Ensembl_ID", "Ensemble.ID", "ENSEMBL", "ENS",
