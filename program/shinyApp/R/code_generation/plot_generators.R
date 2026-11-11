@@ -32,16 +32,16 @@ HEATMAP_PIPELINE <- list(
 )
 
 # --- Enrichment Analysis ---
-OA_PIPELINE <- list(
+ENRICHMENT_ORA_PIPELINE <- list(
   ora_genes_info,
-  check_annotation_enrichment_analysis_info,
+  check_annotation_enrichment_info,
   gene_set_to_entrez_info,
   over_representation_analysis_info,
   plot_enrichment_results_info
 )
-EA_PIPELINE <- list(
+ENRICHMENT_GSEA_PIPELINE <- list(
   gsea_ranking_info,
-  check_annotation_enrichment_analysis_info,
+  check_annotation_enrichment_info,
   gene_set_enrichment_info,
   plot_enrichment_results_info
 )

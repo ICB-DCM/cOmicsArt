@@ -191,14 +191,14 @@ IDS <- list(
     ),
     "Enrichment Analysis" = list(
       set = list(
-        "dataset_1-enrichment_analysis-organism_choice_ea" = "Human genes (GRCh38.p14)",
-        "dataset_1-enrichment_analysis-ORA_or_GSE" = "OverRepresentation_Analysis",
-        "dataset_1-enrichment_analysis-GeneSet2Enrich" = "heatmap_genes",
-        "dataset_1-enrichment_analysis-GeneSetChoice" = "Hallmarks"  # msigdbr, offline
+        "dataset_1-enrichment-organism_choice_ea" = "Human genes (GRCh38.p14)",
+        "dataset_1-enrichment-ORA_or_GSE" = "OverRepresentation_Analysis",
+        "dataset_1-enrichment-GeneSet2Enrich" = "heatmap_genes",
+        "dataset_1-enrichment-GeneSetChoice" = "Hallmarks"  # msigdbr, offline
       ),
-      go = "dataset_1-enrichment_analysis-enrichmentGO",
-      out = "#dataset_1-enrichment_analysis-Hallmarks-EnrichmentPlot",
-      rcode = "#dataset_1-enrichment_analysis-Hallmarks-getR_Code"
+      go = "dataset_1-enrichment-enrichmentGO",
+      out = "#dataset_1-enrichment-Hallmarks-EnrichmentPlot",
+      rcode = "#dataset_1-enrichment-Hallmarks-getR_Code"
     )
   )
 )

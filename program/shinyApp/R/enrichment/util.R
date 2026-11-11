@@ -4,7 +4,7 @@ gene_set_to_entrez <- function(gene_set, data){
   # The Entrez IDs over_representation_analysis() needs for the entities in
   # gene_set: row names of data or, for those that are not, values of its
   # ensembl_gene_id column (version suffixes ignored). Needs the
-  # entrezgene_id column check_annotation_enrichment_analysis() makes;
+  # entrezgene_id column check_annotation_enrichment() makes;
   # entities without an Entrez ID are dropped.
   annotation <- rowData(data)
   if (!"entrezgene_id" %in% colnames(annotation)) {
@@ -71,7 +71,7 @@ gsea_ranking <- function(data, gse_gene_set_type, compare_within, reference, tre
 # Never needs the user's annotation type. Stops with the message to show.
 prepare_ora_input <- function(data, params){
   gene_set <- ora_genes(params$ora_gene_set_type, params$uploaded_gene_set, params$heatmap_genes)
-  data <- check_annotation_enrichment_analysis(data)$new_data
+  data <- check_annotation_enrichment(data)$new_data
   genes <- tryCatch({
     if ("entrezgene_id" %in% colnames(rowData(data))) {
       gene_set_to_entrez(gene_set, data)
@@ -90,7 +90,7 @@ prepare_ora_input <- function(data, params){
 #     procedure `preprocessing` and the DESeq2 object `dds`, NULL for none)
 #   data: `data` with Entrez IDs (entrezgene_id), translated with biomaRt
 #     where its annotation is Ensembl IDs or gene symbols
-#   annotation: check_annotation_enrichment_analysis()'s result
+#   annotation: check_annotation_enrichment()'s result
 #   needs_annotation: TRUE when the data has no known annotation column;
 #     then `data` is untranslated and annotate_gsea_input() finishes it with
 #     the annotation type the user names
@@ -100,14 +100,14 @@ prepare_gsea_input <- function(data, params, preprocessing, dds = NULL){
     data, params$gse_gene_set_type, params$compare_within, params$reference, params$treatment,
     preprocessing = preprocessing, dds = dds
   )
-  annotation <- check_annotation_enrichment_analysis(data)
+  annotation <- check_annotation_enrichment(data)
   input <- list(
     gene_set = ranking, genes = ranking, data = annotation$new_data,
     annotation = annotation, needs_annotation = annotation$no_ann
   )
   if (!input$needs_annotation && !annotation$can_start) {
     input$data <- tryCatch(
-      translate_genes_ea(input$data, annotation, params$organism),
+      translate_genes_enrichment(input$data, annotation, params$organism),
       error = function(e){
         stop("Either the wrong translations were chosen or the wrong organism was selected.")
       }
@@ -121,7 +121,7 @@ prepare_gsea_input <- function(data, params, preprocessing, dds = NULL){
 # "external_gene_name" or "entrezgene_id"). Errors are biomaRt's.
 annotate_gsea_input <- function(input, base_annotation, organism){
   input$annotation$base_annotation <- base_annotation
-  input$data <- translate_genes_ea(input$data, input$annotation, organism)
+  input$data <- translate_genes_enrichment(input$data, input$annotation, organism)
   input$needs_annotation <- FALSE
   input
 }

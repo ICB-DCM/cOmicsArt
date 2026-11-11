@@ -31,7 +31,7 @@ start_enrichment <- function(session, inputs, go = 1){
 # returns a function giving the arguments of every call
 mock_analysis <- function(name, value = list(EnrichmentRes_Hallmarks = NULL), env = parent.frame()){
   calls <- list()
-  module_env <- environment(enrichment_analysis_Server)
+  module_env <- environment(enrichment_server)
   original <- get(name, envir = module_env)
   assign(name, function(...) { calls[[length(calls) + 1]] <<- list(...); value }, envir = module_env)
   withr::defer(assign(name, original, envir = module_env), envir = env)
@@ -42,7 +42,7 @@ mock_analysis <- function(name, value = list(EnrichmentRes_Hallmarks = NULL), en
 # have: record them instead, for this file
 REPORT_LINES <- new.env()
 local({
-  module_env <- environment(enrichment_analysis_Server)
+  module_env <- environment(enrichment_server)
   original <- get("fun_LogIt", envir = module_env)
   assign("fun_LogIt", function(session, message = "", ...) {
     REPORT_LINES$lines <- c(REPORT_LINES$lines, paste(message, collapse = "\n"))
@@ -53,12 +53,12 @@ local({
 
 test_that("the organism picker preselects the Upload's organism", {
   ds <- human_dataset()
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     session$flushReact()
     expect_match(as.character(output$OrganismChoice_ui$html), sprintf('<option value="%s" selected>', HUMAN), fixed = TRUE)
   })
   unknown <- fake_dataset("Transcriptomics", "TMM")
-  testServer(enrichment_analysis_Server, args = list(dataset = unknown), {
+  testServer(enrichment_server, args = list(dataset = unknown), {
     session$flushReact()
     expect_match(as.character(output$OrganismChoice_ui$html), '<option value="Mouse genes (GRCm39)" selected>', fixed = TRUE)
   })
@@ -66,7 +66,7 @@ test_that("the organism picker preselects the Upload's organism", {
 
 test_that("ORA on the Heatmap's genes returns the Hallmarks result with its parameters and the version", {
   ds <- human_dataset(saved_genes())
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     expect_null(session$returned())
     start_enrichment(session, ORA_HALLMARKS)
     res <- session$returned()
@@ -87,7 +87,7 @@ test_that("ORA on the Heatmap's genes returns the Hallmarks result with its para
 
 test_that("ORA on Heatmap genes without saved genes shows the error and returns nothing", {
   ds <- human_dataset()
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     expect_null(session$returned())
   })
@@ -96,7 +96,7 @@ test_that("ORA on Heatmap genes without saved genes shows the error and returns 
 test_that("'Go' without a gene set shows the error and runs nothing", {
   ds <- human_dataset(heatmap_genes = c("ENSG00000141510", "ENSG00000146648"))
   ora <- mock_analysis("over_representation_analysis")
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     no_gene_set <- ORA_HALLMARKS[names(ORA_HALLMARKS) != "GeneSetChoice"]
     start_enrichment(session, no_gene_set)
     expect_null(session$returned())
@@ -108,7 +108,7 @@ test_that("the run uses the analysis type chosen when 'Go' is pressed", {
   ds <- human_dataset(saved_genes())
   ora <- mock_analysis("over_representation_analysis")
   gsea <- mock_analysis("gene_set_enrichment")
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     expect_equal(session$returned()$params$ora_or_gse, "OverRepresentation_Analysis")
     session$setInputs(
@@ -126,7 +126,7 @@ test_that("the run uses the analysis type chosen when 'Go' is pressed", {
 test_that("two runs compute twice, not more", {
   ds <- human_dataset(saved_genes())
   ora <- mock_analysis("over_representation_analysis")
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     session$setInputs(enrichmentGO = 2)
     session$setInputs(enrichmentGO = 3)
@@ -137,7 +137,7 @@ test_that("two runs compute twice, not more", {
 test_that("the universe is the processed data's or the Selection's genes", {
   ds <- human_dataset(saved_genes())
   ora <- mock_analysis("over_representation_analysis")
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, c(ORA_HALLMARKS, list(UniverseOfGene = "after_pre_process")))
     expect_equal(ora()[[1]]$universe, rownames(ds$processed()))
     session$setInputs(UniverseOfGene = "before_pre_process")
@@ -154,7 +154,7 @@ test_that("a new Dataset version clears the result", {
   ds <- changeable_dataset("Transcriptomics")
   ora <- mock_analysis("over_representation_analysis")
   save_heatmap_genes(ds, head(rownames(isolate(ds$handle$processed())), 50))
-  testServer(enrichment_analysis_Server, args = list(dataset = ds$handle), {
+  testServer(enrichment_server, args = list(dataset = ds$handle), {
     start_enrichment(session, ORA_HALLMARKS)
     expect_false(is.null(session$returned()))
     ds$state$version <- 3
@@ -165,12 +165,12 @@ test_that("a new Dataset version clears the result", {
 
 test_that("the R-code zip of a gene set carries the Enrichment parameters", {
   ds <- human_dataset(saved_genes())
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     par <- rcode_parameters(output$`Hallmarks-getR_Code`)
-    expect_equal(par$Enrichment$enrich_set, "Hallmarks")
-    expect_equal(par$Enrichment$ora_or_gse, "OverRepresentation_Analysis")
-    expect_equal(par$Enrichment$organism, HUMAN)
+    expect_equal(par$enrichment$enrich_set, "Hallmarks")
+    expect_equal(par$enrichment$ora_or_gse, "OverRepresentation_Analysis")
+    expect_equal(par$enrichment$organism, HUMAN)
     expect_equal(par$preprocessing$preprocessing_procedure, "TMM")
   })
 })
@@ -199,9 +199,9 @@ test_that("Enrichment reads the Heatmap's saved genes from dataset_server()'s re
     expect_length(saved, 300)
 
     inputs <- ORA_HALLMARKS
-    names(inputs) <- paste0("enrichment_analysis-", names(inputs))
+    names(inputs) <- paste0("enrichment-", names(inputs))
     do.call(session$setInputs, inputs)
-    session$setInputs("enrichment_analysis-enrichmentGO" = 1)
+    session$setInputs("enrichment-enrichmentGO" = 1)
     expect_equal(handle$results()$enrichment$params$heatmap_genes, saved)
     expect_equal(handle$results()$enrichment$version, handle$version())
 
@@ -215,7 +215,7 @@ test_that("the result area shows only while there is a result", {
   shown <- local_shown()
   ds <- changeable_dataset("Transcriptomics")
   mock_analysis("over_representation_analysis")
-  testServer(enrichment_analysis_Server, args = list(dataset = ds$handle), {
+  testServer(enrichment_server, args = list(dataset = ds$handle), {
     session$flushReact()
     expect_false(shown("enrichment_div"))
     # ORA on Heatmap genes before any were saved: no result
@@ -244,8 +244,8 @@ test_that("GSEA on data without a known annotation waits for the annotation type
   ds$processed <- function() data
   ds$data <- function(stage = "processed") data  # GSEA ranks the stage's data
   gsea <- mock_analysis("gene_set_enrichment")
-  translate <- mock_analysis("translate_genes_ea", value = data)
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  translate <- mock_analysis("translate_genes_enrichment", value = data)
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, list(
       organism_choice_ea = HUMAN, ORA_or_GSE = "GeneSetEnrichment", ValueToAttach = "LFC",
       sample_annotation_types_cmp_GSEA = "condition",
@@ -272,17 +272,17 @@ test_that("a run reports its info, the analysis and the snippet once it succeede
   ds <- human_dataset(saved_genes())
   mock_analysis("over_representation_analysis")
   REPORT_LINES$lines <- NULL
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     lines <- REPORT_LINES$lines
-    expect_equal(lines[1:2], c("## Enrichment{.tabset .tabset-fade}", "### Info"))
+    expect_equal(lines[1:2], c("## Enrichment Analysis{.tabset .tabset-fade}", "### Info"))
     expect_true(any(grepl("analysed gene set size: 300", lines, fixed = TRUE)))
-    expect_true(any(grepl("**ORA** The genes were taken from: heatmap_genes", lines, fixed = TRUE)))
+    expect_true(any(grepl("**Enrichment Analysis** - ORA: The genes were taken from: heatmap_genes", lines, fixed = TRUE)))
     expect_equal(tail(lines, 1), "## Enrichment results {.tabset .tabset-fade}")
   })
   # a failed run reports nothing
   REPORT_LINES$lines <- NULL
-  testServer(enrichment_analysis_Server, args = list(dataset = human_dataset()), {
+  testServer(enrichment_server, args = list(dataset = human_dataset()), {
     start_enrichment(session, ORA_HALLMARKS)
     expect_null(REPORT_LINES$lines)
   })
@@ -301,7 +301,7 @@ test_that("GSEA ranks the batch corrected data when chosen; the hint and the par
   ds$organism <- function() HUMAN
   gsea <- mock_analysis("gene_set_enrichment")
   REPORT_LINES$lines <- NULL
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     session$flushReact()
     expect_match(as.character(output$UseBatch_ui$html), "Use batch corrected data?", fixed = TRUE)
     expect_match(as.character(output$comparison_hint_ui$html), "Welch t-test, Benjamini-Hochberg adjusted", fixed = TRUE)
@@ -326,7 +326,7 @@ test_that("on a DESeq2 Dataset GSEA ranks by DESeq2; a column outside the design
     error_modal = function(error_message, ...) shown$message <- error_message,
     .env = environment(dataset_server)
   )
-  testServer(enrichment_analysis_Server, args = list(dataset = ds), {
+  testServer(enrichment_server, args = list(dataset = ds), {
     session$flushReact()
     expect_match(as.character(output$comparison_hint_ui$html), "DESeq2 Wald test, Benjamini-Hochberg adjusted", fixed = TRUE)
     start_enrichment(session, GSEA_HALLMARKS)
