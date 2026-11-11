@@ -5,11 +5,11 @@
 #   pca: the prcomp object
 #   percentVar: the share of variance per principal component
 #   params: what the run and the plots use (the R-code templates read them
-#     as parameters$PCA): sample_selection, sample_types, data_stage,
+#     as parameters$pca): sample_selection, sample_types, data_stage,
 #     scale_data, color_by, x_axis, y_axis, show_loadings, plot_ellipses,
-#     entitie_anno, tooltip_var, title, n_top, n_bottom, cutoff, n_pcs
+#     entity_anno, tooltip_var, title, n_top, n_bottom, cutoff, n_pcs
 #   version: the Dataset version it was computed on
-pca_Server <- function(id, dataset){
+pca_server <- function(id, dataset){
   moduleServer(id, function(input,output,session){
     ns <- session$ns
 
@@ -30,8 +30,8 @@ pca_Server <- function(id, dataset){
       "PCA_anno_tooltip", "Select the anno to be shown at tooltip",
       ns, dataset, "samples"
     )
-    output$entitie_anno_ui <- annotation_picker(
-      "entitie_anno", "Name loadings after", ns, dataset, "entities"
+    output$entity_anno_ui <- annotation_picker(
+      "entity_anno", "Name loadings after", ns, dataset, "entities"
     )
     output$nPCAs_to_look_at_ui <- renderUI({
       data <- req(dataset$processed())
@@ -79,7 +79,7 @@ pca_Server <- function(id, dataset){
       y_axis = function() input$y_axis_selection %||% "PC2",
       show_loadings = function() as.logical(input$Show_loadings %||% FALSE),
       plot_ellipses = function() as.logical(input$Plot_ellipses %||% FALSE),
-      entitie_anno = function() input$entitie_anno,
+      entity_anno = function() input$entity_anno,
       tooltip_var = function() input$PCA_anno_tooltip,
       title = function() create_default_title_pca(
         pcs = paste0(display$x_axis(), " vs ", display$y_axis()),
@@ -99,10 +99,10 @@ pca_Server <- function(id, dataset){
 
     pca_display <- display_of(c(
       "x_axis", "y_axis", "color_by", "title", "show_loadings",
-      "plot_ellipses", "entitie_anno", "tooltip_var"
+      "plot_ellipses", "entity_anno", "tooltip_var"
     ))
-    loadings_display <- display_of(c("x_axis", "n_top", "n_bottom", "entitie_anno"))
-    matrix_display <- display_of(c("entitie_anno", "n_pcs", "cutoff"))
+    loadings_display <- display_of(c("x_axis", "n_top", "n_bottom", "entity_anno"))
+    matrix_display <- display_of(c("entity_anno", "n_pcs", "cutoff"))
 
     pca_plot <- reactive({
       run <- req(result$run())
@@ -119,7 +119,7 @@ pca_Server <- function(id, dataset){
         title = params$title,
         show_loadings = params$show_loadings,
         plot_ellipses = params$plot_ellipses,
-        entitie_anno = params$entitie_anno,
+        entity_anno = params$entity_anno,
         tooltip_var = params$tooltip_var
       )
     })
@@ -132,7 +132,7 @@ pca_Server <- function(id, dataset){
         x_axis = params$x_axis,
         n_top = params$n_top,
         n_bottom = params$n_bottom,
-        entitie_anno = params$entitie_anno
+        entity_anno = params$entity_anno
       )
     })
     scree_plot <- reactive({
@@ -145,7 +145,7 @@ pca_Server <- function(id, dataset){
       plot_loadings_matrix(
         pca = run$pca,
         data = run$data,
-        entitie_anno = params$entitie_anno,
+        entity_anno = params$entity_anno,
         n_pcs = params$n_pcs,
         cutoff = params$cutoff
       )
@@ -234,18 +234,18 @@ pca_Server <- function(id, dataset){
     plots <- list(
       list(plot = pca_plot, item = NULL, pipeline = PCA_PIPELINE, code = "getR_Code_PCA",
            save = "SavePlot_pos1", ext = "file_ext_plot1", report = "only2Report_pca"),
-      list(plot = scree_plot, item = "Scree", pipeline = SCREE_PLOT_PIPELINE, code = "getR_Code_Scree_Plot",
+      list(plot = scree_plot, item = "Scree", pipeline = PCA_SCREE_PIPELINE, code = "getR_Code_Scree_Plot",
            save = "SavePlot_Scree", ext = "file_ext_Scree", report = "only2Report_Scree_Plot"),
       list(plot = loadings_plot, item = "Loadings", pipeline = PCA_LOADINGS_PIPELINE, code = "getR_Code_Loadings",
            save = "SavePlot_Loadings", ext = "file_ext_Loadings", report = "only2Report_Loadings"),
-      list(plot = loadings_matrix_plot, item = "LoadingsMatrix", pipeline = LOADINGS_MATRIX_PIPELINE,
+      list(plot = loadings_matrix_plot, item = "LoadingsMatrix", pipeline = PCA_LOADINGS_MATRIX_PIPELINE,
            code = "getR_Code_Loadings_matrix", save = "SavePlot_Loadings_matrix",
            ext = "file_ext_Loadings_matrix", report = "only2Report_Loadings_matrix")
     )
     # lapply, not for: each download keeps its own plot
     lapply(plots, function(plot){
       output[[plot$code]] <- dataset$rcode_download(
-        "pca", plot$item, plot$pipeline, "PCA",
+        "pca", plot$item, plot$pipeline, "pca",
         params = function() result$get()$params
       )
       output[[plot$save]] <- plot_download(
@@ -265,42 +265,42 @@ pca_Server <- function(id, dataset){
         save = function(file) ggsave(file, plot = plot(), device = "png"),
         info = info(params),
         notes = notes,
-        snippet = snippet(data = NULL, params = list(PCA = params))
+        snippet = snippet(data = NULL, params = list(pca = params))
       )
     }
     observeEvent(input$only2Report_pca, report(
-      "PCA", "PCA_plot_", pca_plot,
+      module_title("pca"), "PCA_plot_", pca_plot,
       info = function(params) c(
         if (!("all" %in% params$sample_selection)) c(
-          "**PCA** - The following PCA-plot is based on a selection of the data. ",
-          paste0("**PCA** - All samples with ", params$sample_types, " being ", paste(params$sample_selection, collapse = ", "), " were selected.")
-        ) else "**PCA** - The PCA was computed on the entire dataset.",
-        paste0("**PCA** - The following PCA-plot is colored after: ", params$color_by),
-        if (isTRUE(params$show_loadings)) "PCA - Added top 5 loadings"
+          module_report_line("pca", "The following PCA-plot is based on a selection of the data. "),
+          module_report_line("pca", "All samples with ", params$sample_types, " being ", paste(params$sample_selection, collapse = ", "), " were selected.")
+        ) else module_report_line("pca", "The PCA was computed on the entire dataset."),
+        module_report_line("pca", "The following PCA-plot is colored after: ", params$color_by),
+        if (isTRUE(params$show_loadings)) module_report_line("pca", "Added top 5 loadings")
       ),
       notes = input$NotesPCA,
-      snippet = snippet_PCA
+      snippet = snippet_pca
     ))
     observeEvent(input$only2Report_Scree_Plot, report(
-      "PCA ScreePlot", "ScreePlot", scree_plot,
-      info = function(params) "**ScreePlot** - The scree Plot shows the Variance explained per Principle Component",
-      snippet = snippet_PCAscree
+      "PCA Scree Plot", "ScreePlot", scree_plot,
+      info = function(params) module_report_line("pca", "Scree plot: the variance explained per Principal Component"),
+      snippet = snippet_pca_scree
     ))
     observeEvent(input$only2Report_Loadings, report(
       "PCA Loadings", "LOADINGS_PCA_", loadings_plot,
       info = function(params) c(
-        paste0("**LoadingsPCA** - Loadings plot for ", params$x_axis),
-        paste0("**LoadingsPCA** - Showing the the highest ", params$n_top, " and the lowest ", params$n_bottom, " Loadings")
+        module_report_line("pca", "Loadings plot for ", params$x_axis),
+        module_report_line("pca", "Loadings plot: showing the highest ", params$n_top, " and the lowest ", params$n_bottom, " Loadings")
       ),
-      snippet = snippet_PCAloadings
+      snippet = snippet_pca_loadings
     ))
     observeEvent(input$only2Report_Loadings_matrix, report(
       "PCA Loadings Matrix", "LOADINGS_Matrix_PCA_", loadings_matrix_plot,
       info = function(params) c(
-        paste0("**PCALoadingsMatrix** - Loadings of the first ", params$n_pcs, " Principle Components"),
-        paste0("**PCALoadingsMatrix** - Showing all entities which have an absolute Loadings value of at least ", params$cutoff)
+        module_report_line("pca", "Loadings matrix of the first ", params$n_pcs, " Principal Components"),
+        module_report_line("pca", "Loadings matrix: showing all entities which have an absolute Loadings value of at least ", params$cutoff)
       ),
-      snippet = snippet_PCAloadingsMatrix
+      snippet = snippet_pca_loadings_matrix
     ))
 
     result$get

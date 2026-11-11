@@ -43,7 +43,7 @@ dataset_server <- function(id, upload, selection, preprocessing){
     collect("ml", ml_classification_Server("ml_classification", handle))
     collect("sample_correlation", sample_correlation_server("sample_correlation", handle))
     collect("single_gene", single_gene_visualisation_server("single_gene_visualisation", handle))
-    collect("pca", pca_Server("pca", handle))
+    collect("pca", pca_server("pca", handle))
     collect("heatmap", heatmap_server("heatmap", handle))
     collect("differential", significance_analysis_server("differential", handle))
     # reads the genes the Heatmap saved from results()$heatmap

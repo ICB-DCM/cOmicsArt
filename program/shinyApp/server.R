@@ -25,7 +25,7 @@ server <- function(input,output,session){
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
   hideTab(inputId = "tabsetPanel1", target = "Differential Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "PCA")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   hideTab(inputId = "tabsetPanel1", target = "Heatmap")
   hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
   hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")

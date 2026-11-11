@@ -89,7 +89,7 @@ variable_assignment <- function(foo_infos, par, section = NULL){
   #   foo_infos: function infos
   #   par: list, parameters to assign
   #   section: the entry of "par" holding the function's parameters, e.g.
-  #     "preprocessing" or a module's "PCA"; NULL for "par" itself
+  #     "preprocessing" or a module id, e.g. "pca"; NULL for "par" itself
   # Returns:
   #   par_assign: character, code snippet that assigns the neccessary values from "par"
   exclusions <- names(foo_infos$input_mapping)

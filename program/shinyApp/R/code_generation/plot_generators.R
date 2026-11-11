@@ -55,11 +55,11 @@ PCA_LOADINGS_PIPELINE <- list(
   get_pca_info,
   plot_pca_loadings_info
 )
-SCREE_PLOT_PIPELINE <- list(
+PCA_SCREE_PIPELINE <- list(
   get_pca_info,
   plot_scree_pca_info
 )
-LOADINGS_MATRIX_PIPELINE <- list(
+PCA_LOADINGS_MATRIX_PIPELINE <- list(
   get_pca_info,
   plot_loadings_matrix_info
 )

@@ -248,7 +248,7 @@ check_and_install_packages <- function(package_names) {
 hide_tabs <- function(){
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
   hideTab(inputId = "tabsetPanel1", target = "Differential Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "PCA")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   hideTab(inputId = "tabsetPanel1", target = "Heatmap")
   hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
   hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
@@ -260,7 +260,7 @@ hide_tabs <- function(){
 show_tabs <- function(omic_type){
   showTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
   showTab(inputId = "tabsetPanel1", target = "Differential Analysis")
-  showTab(inputId = "tabsetPanel1", target = "PCA")
+  showTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
   showTab(inputId = "tabsetPanel1", target = "Heatmap")
   showTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
   if (omic_type == "Transcriptomics") {
