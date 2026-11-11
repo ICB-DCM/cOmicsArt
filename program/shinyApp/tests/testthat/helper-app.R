@@ -96,7 +96,7 @@ IDS <- list(
   pca_colour = "dataset_1-pca-coloring_options",  # a PCA sidebar choice
   pre_out = "preprocessing-summary",
   pre_rcode = "#preprocessing-rcode_violin",
-  report = "DownloadTestModule-DownloadReport",
+  report = "report-DownloadReport",
   errors = paste(".shiny-output-error:not(.shiny-output-error-validation),",
                  ".modal-title font[color='red']"),  # error_modal() title
   # One entry per analysis tab: `go` button; CSS selectors for an `out` that

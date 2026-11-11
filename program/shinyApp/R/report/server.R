@@ -1,6 +1,6 @@
-# Report Download module ----
+# Report module: the "Download Report" link and its rendering ----
 # ui ----
-DownloadReport_ui <- function(id){
+report_ui <- function(id){
   ns <- NS(id)
   tagList(
     actionLink(
@@ -12,7 +12,7 @@ DownloadReport_ui <- function(id){
 }
 
 # server ----
-DownloadReport_server<- function(id){
+report_server <- function(id){
   moduleServer(
     id,
     function(input,output,session){
