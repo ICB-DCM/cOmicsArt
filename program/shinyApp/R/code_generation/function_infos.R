@@ -161,9 +161,9 @@ single_gene_boxplot_info <- list(
 )
 
 # --- Heatmap ---
-entitieSelection_info <- list(
-  foo = entitieSelection,
-  name = "entitieSelection",
+entity_selection_info <- list(
+  foo = entity_selection,
+  name = "entity_selection",
   # dds: the stage's DESeq2 object (NULL unless vst_DESeq), for Top K
   input_mapping = list(
     data = "data",
