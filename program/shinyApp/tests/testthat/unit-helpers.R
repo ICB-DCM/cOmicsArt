@@ -67,10 +67,25 @@ changeable_dataset <- function(omic_type = "Lipidomics"){
   list(state = state, handle = dataset_handle("dataset_1", function(name) state[[name]]))
 }
 
+# Replaces the Pre-processing module that dataset_server() starts by a fake
+# until `env` ends: its result and failed are reactiveVals, so that a test
+# inside testServer(dataset_server, ...) sets the Dataset's run with
+# preprocessing$result(run) (`preprocessing` is the module's return there)
+local_fake_preprocessing <- function(env = parent.frame()){
+  rlang::local_bindings(
+    preprocessing_server = function(id, ...) list(
+      result = reactiveVal(NULL), failed = reactiveVal(NULL), start_discovering = reactiveVal(NULL)
+    ),
+    .env = environment(dataset_server), .frame = env
+  )
+}
+
 # Arguments for testServer(dataset_server, ...): an Upload of all test data
 # for `omic_type`, already confirmed, Pre-processing not run yet; run it with
-# preprocessing$result(...)
-confirmed_dataset_args <- function(omic_type = "Lipidomics"){
+# preprocessing$result(...) (the Pre-processing is a fake until `env` ends,
+# local_fake_preprocessing())
+confirmed_dataset_args <- function(omic_type = "Lipidomics", env = parent.frame()){
+  local_fake_preprocessing(env)
   data <- test_data(omic_type)
   list(
     upload = list(
@@ -78,8 +93,7 @@ confirmed_dataset_args <- function(omic_type = "Lipidomics"){
       omic_type = reactiveVal(omic_type), organism = reactiveVal("Mouse"),
       annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
     ),
-    selection = list(selected = reactiveVal(resolve_selection(data, list())), confirmed = reactiveVal(1)),
-    preprocessing = list(result = reactiveVal(NULL), failed = reactiveVal(NULL))
+    selection = list(selected = reactiveVal(resolve_selection(data, list())), confirmed = reactiveVal(1))
   )
 }
 
@@ -112,11 +126,11 @@ expect_collected <- function(key, run_module, version_of = function(result) resu
 # session folder. Returns a function that reads the report.
 local_session_report <- function(session, env){
   withr::local_dir(app_dir, .local_envir = env)
-  report_dir <- file.path(app_dir, "www", session$token)
-  dir.create(report_dir)
-  file.create(file.path(report_dir, "Report.md"))
-  withr::defer(unlink(report_dir, recursive = TRUE), envir = env)
-  function() paste(readLines(file.path(report_dir, "Report.md")), collapse = "\n")
+  folder <- file.path(app_dir, session_dir(session))
+  dir.create(folder)
+  file.create(file.path(folder, "Report.md"))
+  withr::defer(unlink(folder, recursive = TRUE), envir = env)
+  function() paste(readLines(file.path(folder, "Report.md")), collapse = "\n")
 }
 
 # shinyjs::toggleElement() messages the browser; this records the last

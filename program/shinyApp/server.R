@@ -18,9 +18,6 @@ server <- function(input,output,session){
   observe_helpers()
   
   
-# Download Report pdf ----
-  report_server("report")
-  
 # Layout upon Start ----
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
   hide_tabs()
@@ -145,13 +142,13 @@ server <- function(input,output,session){
 
 
 # Session folder ----
-  # www/<token>/ is removed when the session ends
+  # www/<token>/ is removed when the session ends, with the Datasets' folders in it
   session$onSessionEnded(function() {
     # Delete the folder with the session token
-    if(dir.exists(paste0("www/",session$token))){
+    if(dir.exists(session_dir(session))){
       # Remove the directory and its contents
-      unlink(paste0("www/",session$token), recursive = TRUE)
-      if (!dir.exists(paste0("www/",session$token))) {
+      unlink(session_dir(session), recursive = TRUE)
+      if (!dir.exists(session_dir(session))) {
         cat("Session cleanup: Directory successfully removed.\n")
       } else {
         cat("Session cleanup: Directory could not be removed.\n")
@@ -242,24 +239,15 @@ server <- function(input,output,session){
     showTab(inputId = "tabsetPanel1",target = module_tab_value("preprocessing"),select = T)
   })
   
-# Pre-processing ----
-  preprocessing <- preprocessing_server(
-    "preprocessing",
-    upload = upload$raw,
-    omic_type = upload$omic_type,
-    selected = selection$selected,
-    selection_confirmed = selection$confirmed,
-    upload_done = upload$done,
-    organism = upload$organism
-  )
-
-  observeEvent(preprocessing$start_discovering(), {
-    guide_startDiscover$init()$start()
-  })
-
 # Dataset ----
-  # the module id starts with a letter so its IDs are valid CSS selectors
-  datasets <- list("1" = dataset_server("dataset_1", upload, selection, preprocessing))
+  # the module id starts with a letter so its IDs are valid CSS selectors;
+  # the Dataset's folder www/<token>/dataset_1/ holds its report
+  create_dataset_dir(session, "dataset_1")
+  datasets <- list("1" = dataset_server("dataset_1", upload, selection))
+
+# Download Report ----
+  # the report of Dataset 1
+  report_server("report", datasets[["1"]])
 
   # the analysis tabs show while Dataset 1 is pre-processed; its version
   # changes once per new Dataset, run or clear, not on every change of the

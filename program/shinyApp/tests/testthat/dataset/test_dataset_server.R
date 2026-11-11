@@ -10,17 +10,19 @@ run_all <- preprocessing_run(all_lipids, "Lipidomics", LOG10)
 # a run on a Selection of the whole Upload, after a gene annotation
 run_two_diets <- preprocessing_run(two_diets, "Lipidomics", LOG10, run = 2, raw = lipids, organism = "Mouse")
 
-# reactiveVals in place of the returns of the Upload, Selection and
-# Pre-processing modules, after an Upload of all Lipidomics data
-module_args <- function(){
+# reactiveVals in place of the returns of the Upload and Selection modules,
+# after an Upload of all Lipidomics data. Unless `real_preprocessing`, the
+# Dataset's Pre-processing is a fake whose run the test sets with
+# preprocessing$result() (local_fake_preprocessing()), until `env` ends.
+module_args <- function(real_preprocessing = FALSE, env = parent.frame()){
+  if (!real_preprocessing) local_fake_preprocessing(env)
   list(
     upload = list(
       done = reactiveVal(1), raw = reactiveVal(lipids),
       omic_type = reactiveVal("Lipidomics"), organism = reactiveVal("Mouse"),
       annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
     ),
-    selection = list(selected = reactiveVal(all_lipids), confirmed = reactiveVal(NULL)),
-    preprocessing = list(result = reactiveVal(NULL), failed = reactiveVal(NULL))
+    selection = list(selected = reactiveVal(all_lipids), confirmed = reactiveVal(NULL))
   )
 }
 # counts an event reactiveVal up, like count_up() and the buttons do
@@ -43,6 +45,26 @@ test_that("before a run the Dataset is empty", {
     expect_equal(handle$id, id)
     for (value in accessors(handle)) expect_null(value)
     expect_equal(handle$results(), list())
+  })
+})
+
+test_that("the Dataset's own Pre-processing run reaches processed()", {
+  test_env <- environment()
+  testServer(dataset_server, args = c(module_args(real_preprocessing = TRUE), id = "dataset_1"), {
+    local_session_report(session, test_env)
+    create_dataset_dir(session, "dataset_1")
+    handle <- session$returned
+    session$setInputs(
+      `preprocessing-processing_type` = "Log-Based", `preprocessing-preprocessing_procedure` = "log10",
+      `preprocessing-preprocessing_filtering` = "filterOnly", `preprocessing-filter_threshold` = 0,
+      `preprocessing-batch_column` = "NULL"
+    )
+    session$setInputs(`preprocessing-get_preprocessing` = 1)
+    expect_equal(assay(handle$processed()), assay(run_data(run_all)))
+    expect_equal(handle$preprocessing()$preprocessing_procedure, "log10")
+    # its report lines go into the Dataset's report
+    report <- readLines(file.path(report_dir(session), "Report.md"))
+    expect_true(any(grepl("**Pre-processing** - Procedure: log10", report, fixed = TRUE)))
   })
 })
 

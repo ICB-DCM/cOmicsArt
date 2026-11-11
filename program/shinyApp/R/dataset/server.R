@@ -3,15 +3,30 @@
 # show the Dataset's Pre-processing run. A successful run replaces it; a
 # confirmed Selection, failed run, new Upload, Clear or gene annotation
 # removes it.
-# Arguments: the returns of upload_server(), selection_server() and
-#   preprocessing_server()
-# Runs the analysis modules that are already on the handle (so far ML,
-# Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and Differential Analysis) in
-# the Dataset's namespace; what they return is in results(), by module.
+# Arguments: the returns of upload_server() and selection_server()
+# Runs the Dataset's Pre-processing of the Selection and the analysis modules
+# (ML, Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and
+# Differential Analysis) in the Dataset's namespace; what the analysis modules
+# return is in results(), by module. Each writes its report lines into the
+# Dataset's folder (report_dir()), which the app creates (create_dataset_dir()).
 # Returns the Dataset handle (dataset_handle())
-dataset_server <- function(id, upload, selection, preprocessing){
+dataset_server <- function(id, upload, selection){
   moduleServer(id, function(input, output, session){
     ds <- reactiveValues(run = NULL, version = 0, results = list())
+
+    # its UI stays in the "Pre-processing" tab of the app
+    preprocessing <- preprocessing_server(
+      "preprocessing",
+      upload = upload$raw,
+      omic_type = upload$omic_type,
+      selected = selection$selected,
+      selection_confirmed = selection$confirmed,
+      upload_done = upload$done,
+      organism = upload$organism
+    )
+    observeEvent(preprocessing$start_discovering(), {
+      guide_startDiscover$init()$start()
+    })
 
     # every change of the Dataset goes through here: the modules' results are
     # of the old run, and the new version tells the modules to clear

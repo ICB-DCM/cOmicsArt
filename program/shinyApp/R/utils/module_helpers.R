@@ -102,14 +102,14 @@ annotation_picker <- function(id, label, ns, dataset, side = c("samples", "entit
 }
 
 # Sends a module's plot to the report, behind a "Saving to Report..." note.
-# `save(file)` writes the png `file`, in the session's folder and named
+# `save(file)` writes the png `file`, in the module's report_dir() and named
 # `stem` and the time. The report gets the section `title`: its Info, the
 # `info` lines and the image; the `notes` (the module's notes input), if
 # any; and the Publication Snippet `snippet`, if given.
 plot_report <- function(session, title, stem, save, info, notes = NULL, snippet = NULL){
   note <- showNotification("Saving to Report...", duration = 0)
   on.exit(removeNotification(note))
-  file <- paste0(getwd(), "/www/", session$token, "/", stem, Sys.time(), ".png")
+  file <- file.path(getwd(), report_dir(session), paste0(stem, Sys.time(), ".png"))
   save(file)
   lines <- c(
     report_heading(title),

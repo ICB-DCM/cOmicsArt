@@ -79,23 +79,23 @@ IDS <- list(
     rows = "selection-row_selection",
     go = "selection-NextPanel"
   ),
-  processing_type = "preprocessing-processing_type",
-  procedure = "preprocessing-preprocessing_procedure",
+  processing_type = "dataset_1-preprocessing-processing_type",
+  procedure = "dataset_1-preprocessing-preprocessing_procedure",
   # Pre-processing options shown for some procedures only
   pre = list(
-    filtering = "preprocessing-preprocessing_filtering",  # filtering in front
-    threshold = "preprocessing-filter_threshold",                   # global filtering
-    threshold_samplewise = "preprocessing-filter_threshold_samplewise",
-    samplesize = "preprocessing-filter_samplesize",
-    deseq_factors = "preprocessing-deseq_factors",
-    limma_intercept = "preprocessing-limma_intercept",
-    limma_formula = "preprocessing-limma_formula",
-    batch = "preprocessing-batch_column"
+    filtering = "dataset_1-preprocessing-preprocessing_filtering",  # filtering in front
+    threshold = "dataset_1-preprocessing-filter_threshold",  # global filtering
+    threshold_samplewise = "dataset_1-preprocessing-filter_threshold_samplewise",
+    samplesize = "dataset_1-preprocessing-filter_samplesize",
+    deseq_factors = "dataset_1-preprocessing-deseq_factors",
+    limma_intercept = "dataset_1-preprocessing-limma_intercept",
+    limma_formula = "dataset_1-preprocessing-limma_formula",
+    batch = "dataset_1-preprocessing-batch_column"
   ),
-  preprocess = "preprocessing-get_preprocessing",
+  preprocess = "dataset_1-preprocessing-get_preprocessing",
   pca_colour = "dataset_1-pca-coloring_options",  # a PCA sidebar choice
-  pre_out = "preprocessing-summary",
-  pre_rcode = "#preprocessing-rcode_violin",
+  pre_out = "dataset_1-preprocessing-summary",
+  pre_rcode = "#dataset_1-preprocessing-rcode_violin",
   report = "report-DownloadReport",
   errors = paste(".shiny-output-error:not(.shiny-output-error-validation),",
                  ".modal-title font[color='red']"),  # error_modal() title
