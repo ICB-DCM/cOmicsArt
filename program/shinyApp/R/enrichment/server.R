@@ -8,7 +8,6 @@ enrichment_geneset_server <- function(id, result, params, dataset){
   moduleServer(
     id,
     function(input,output,session){
-      file_path <- paste0("/www/",session$token,"/")
       # the gene set in download names, e.g. "GOBP" for "GO_BP"
       item <- gsub("_", "", id)
       result_elements <- c(
@@ -73,7 +72,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       observeEvent(input$only2Report,{
         res <- req(result())
         notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- paste0(getwd(),file_path, paste(id,Sys.time(),".png",sep="_"))
+        tmp_filename <- file.path(getwd(), report_dir(session), paste(id,Sys.time(),".png",sep="_"))
         ggsave(
           filename = tmp_filename,
           plot = figure(),
