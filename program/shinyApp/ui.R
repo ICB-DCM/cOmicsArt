@@ -104,7 +104,7 @@ ui <- shiny::fluidPage(
     sample_correlation_ui(NS("dataset_1", "sample_correlation")),
     pca_ui(NS("dataset_1", "pca")),
     # inside Dataset 1 (dataset_server("dataset_1"))
-    ml_classification_UI(NS("dataset_1", "ml_classification")),
+    ml_ui(NS("dataset_1", "ml")),
     significance_analysis_UI(NS("dataset_1", "differential")),
     heatmap_UI(NS("dataset_1", "heatmap")),
     single_gene_visualisation_UI(NS("dataset_1", "single_gene_visualisation")),

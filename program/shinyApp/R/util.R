@@ -252,7 +252,7 @@ hide_tabs <- function(){
   hideTab(inputId = "tabsetPanel1", target = "Heatmap")
   hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
   hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "ML Classification")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
 }
 
 # The analysis tabs after a successful Pre-processing; Enrichment Analysis
@@ -268,7 +268,7 @@ show_tabs <- function(omic_type){
   } else {
     hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
   }
-  showTab(inputId = "tabsetPanel1", target = "ML Classification")
+  showTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
 }
 
 # The warning toast after a run: what the procedure did and, if rows with

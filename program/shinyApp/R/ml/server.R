@@ -5,11 +5,11 @@
 #   kmeans: assignments (cluster by sample), k, params, version
 #   svm: predictions and truth (by sample), accuracy, confusion, params, version
 # `params` are the inputs of the run; the R-code download reads them as
-# parameters$MLClassification.
+# parameters$ml.
 # ML always uses the processed data without batch correction, so it has no
 # batch picker and its R code starts from "processed".
 
-ml_classification_Server <- function(id, dataset){
+ml_server <- function(id, dataset){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
@@ -191,14 +191,14 @@ ml_classification_Server <- function(id, dataset){
     observeEvent(input$only2Report_cluster, {
       params <- req(kmeans_result$get())$params
       plot_report(
-        session, "ML Classification - k-means Clustering", "KMeans_Clustering_",
+        session, paste(module_title("ml"), "- k-means Clustering"), "KMeans_Clustering_",
         save = function(file) save_report_plot(file, cluster_plot()),
         info = c(
-          paste0("**k-means Clustering** - Number of clusters: k=", params$k_clusters),
-          if (params$filter_genes_unsupervised) paste0(
-            "**k-means** - Filtered to top ", params$n_genes_unsupervised, " variable genes"
+          module_report_line("ml", "k-means Clustering - Number of clusters: k=", params$k_clusters),
+          if (params$filter_genes_unsupervised) module_report_line("ml", 
+            "k-means - Filtered to top ", params$n_genes_unsupervised, " variable genes"
           ),
-          if (!is.null(run_overlay())) paste0("**k-means** - Overlay condition: ", run_overlay())
+          if (!is.null(run_overlay())) module_report_line("ml", "k-means - Overlay condition: ", run_overlay())
         )
       )
     })
@@ -211,7 +211,7 @@ ml_classification_Server <- function(id, dataset){
     )
 
     output$getR_Code_cluster <- dataset$rcode_download(
-      "ml", "KMeans", KMEANS_CLUSTERING_PIPELINE, "MLClassification",
+      "ml", "KMeans", ML_KMEANS_PIPELINE, "ml",
       params = function() kmeans_result$get()$params
     )
 
@@ -220,14 +220,14 @@ ml_classification_Server <- function(id, dataset){
       svm <- req(svm_result$get())
       params <- svm$params
       plot_report(
-        session, "ML Classification - SVM", "SVM_Classification_",
+        session, paste(module_title("ml"), "- SVM"), "SVM_Classification_",
         save = function(file) save_report_plot(file, svm_plot()),
         info = c(
-          paste0("**SVM Classification** - Predicting: ", params$condition_column_supervised),
-          paste0("**SVM** - Training accuracy: ", round(svm$accuracy * 100, 1), "%"),
-          "**SVM** - Note: This is training accuracy only (no validation). Results are exploratory.",
-          if (params$filter_genes_supervised) paste0(
-            "**SVM** - Filtered to top ", params$n_genes_supervised, " variable genes"
+          module_report_line("ml", "SVM Classification - Predicting: ", params$condition_column_supervised),
+          module_report_line("ml", "SVM - Training accuracy: ", round(svm$accuracy * 100, 1), "%"),
+          module_report_line("ml", "SVM - Note: This is training accuracy only (no validation). Results are exploratory."),
+          if (params$filter_genes_supervised) module_report_line("ml", 
+            "SVM - Filtered to top ", params$n_genes_supervised, " variable genes"
           )
         )
       )
@@ -241,7 +241,7 @@ ml_classification_Server <- function(id, dataset){
     )
 
     output$getR_Code_svm <- dataset$rcode_download(
-      "ml", "SVM", SVM_CLASSIFICATION_PIPELINE, "MLClassification",
+      "ml", "SVM", ML_SVM_PIPELINE, "ml",
       params = function() svm_result$get()$params
     )
 

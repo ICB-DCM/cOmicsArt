@@ -29,7 +29,7 @@ server <- function(input,output,session){
   hideTab(inputId = "tabsetPanel1", target = "Heatmap")
   hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
   hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "ML Classification")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----

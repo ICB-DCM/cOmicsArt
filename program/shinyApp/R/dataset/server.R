@@ -40,7 +40,7 @@ dataset_server <- function(id, upload, selection, preprocessing){
         ds$results <- results
       }, ignoreNULL = FALSE)
     }
-    collect("ml", ml_classification_Server("ml_classification", handle))
+    collect("ml", ml_server("ml", handle))
     collect("sample_correlation", sample_correlation_server("sample_correlation", handle))
     collect("single_gene", single_gene_visualisation_server("single_gene_visualisation", handle))
     collect("pca", pca_server("pca", handle))

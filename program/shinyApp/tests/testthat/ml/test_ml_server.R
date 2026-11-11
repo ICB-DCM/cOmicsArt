@@ -8,7 +8,7 @@ SVM <- list(condition_column_supervised = "diet", filter_genes_supervised = FALS
 
 test_that("the condition dropdowns offer the sample annotation of the processed data", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     session$flushReact()
     columns <- colnames(colData(ds$handle$processed()))
     overlay <- as.character(output$condition_overlay_ui$html)
@@ -23,7 +23,7 @@ test_that("the condition dropdowns offer the sample annotation of the processed 
 
 test_that("k-means returns the cluster of every sample with k, its parameters and the Dataset version", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     expect_equal(session$returned(), list())
     do.call(session$setInputs, KMEANS)
     session$setInputs(run_clustering = 1)
@@ -39,7 +39,7 @@ test_that("k-means returns the cluster of every sample with k, its parameters an
 
 test_that("SVM returns predictions, truth, accuracy and confusion with its parameters and the Dataset version", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     do.call(session$setInputs, SVM)
     session$setInputs(run_classification = 1)
     svm <- session$returned()$svm
@@ -55,7 +55,7 @@ test_that("SVM returns predictions, truth, accuracy and confusion with its param
 
 test_that("a new Dataset version clears the results", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     do.call(session$setInputs, c(KMEANS, SVM))
     session$setInputs(run_clustering = 1, run_classification = 1)
     expect_named(session$returned(), c("kmeans", "svm"), ignore.order = TRUE)
@@ -67,17 +67,17 @@ test_that("a new Dataset version clears the results", {
 
 test_that("the R-code zips carry the Selection, Pre-processing and ML parameters", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     do.call(session$setInputs, c(KMEANS, SVM))
     session$setInputs(run_clustering = 1, run_classification = 1)
 
     par <- rcode_parameters(output$getR_Code_cluster)
-    expect_equal(par$MLClassification$k_clusters, 3)
+    expect_equal(par$ml$k_clusters, 3)
     expect_equal(par$preprocessing$preprocessing_procedure, "log10")
     expect_equal(par$omic_type, "Lipidomics")
 
     par <- rcode_parameters(output$getR_Code_svm)
-    expect_equal(par$MLClassification$condition_column_supervised, "diet")
+    expect_equal(par$ml$condition_column_supervised, "diet")
     expect_equal(par$preprocessing$preprocessing_procedure, "log10")
   })
 })
@@ -85,11 +85,11 @@ test_that("the R-code zips carry the Selection, Pre-processing and ML parameters
 test_that("dataset_server() puts ML's results into results()$ml; a new run clears them", {
   expect_collected("ml", function(session, handle){
     session$setInputs(
-      "ml_classification-k_clusters" = 3,
-      "ml_classification-filter_genes_unsupervised" = FALSE,
-      "ml_classification-condition_overlay" = "none"
+      "ml-k_clusters" = 3,
+      "ml-filter_genes_unsupervised" = FALSE,
+      "ml-condition_overlay" = "none"
     )
-    session$setInputs("ml_classification-run_clustering" = 1)
+    session$setInputs("ml-run_clustering" = 1)
   }, version_of = function(result) result$kmeans$version)
 })
 
@@ -101,7 +101,7 @@ report_images <- function(report){
 test_that("the k-means report is a png image of the run, whatever the controls say now", {
   ds <- lipids_dataset()
   test_env <- environment()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     report <- local_session_report(session, test_env)
     do.call(session$setInputs, KMEANS)
     session$setInputs(run_clustering = 1)
@@ -119,7 +119,7 @@ test_that("the k-means report is a png image of the run, whatever the controls s
 test_that("the SVM report is a png image of the run, whatever the controls say now", {
   ds <- lipids_dataset()
   test_env <- environment()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     report <- local_session_report(session, test_env)
     do.call(session$setInputs, SVM)
     session$setInputs(run_classification = 1)
@@ -132,7 +132,7 @@ test_that("the SVM report is a png image of the run, whatever the controls say n
 
 test_that("the k-means table shows the run's overlay, not the one picked since", {
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     do.call(session$setInputs, KMEANS)  # no overlay
     session$setInputs(run_clustering = 1)
     session$setInputs(condition_overlay = "diet")
@@ -143,7 +143,7 @@ test_that("the k-means table shows the run's overlay, not the one picked since",
 test_that("the plot downloads write the plots of the runs", {
   ds <- lipids_dataset()
   test_env <- environment()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     local_session_report(session, test_env)
     do.call(session$setInputs, c(KMEANS, SVM, file_ext_cluster = ".png", file_ext_svm = ".png"))
     session$setInputs(run_clustering = 1, run_classification = 1)
@@ -155,7 +155,7 @@ test_that("the plot downloads write the plots of the runs", {
 test_that("each result area shows only while there is its result", {
   shown <- local_shown()
   ds <- lipids_dataset()
-  testServer(ml_classification_Server, args = list(dataset = ds$handle), {
+  testServer(ml_server, args = list(dataset = ds$handle), {
     session$flushReact()
     expect_false(shown("cluster_div"))
     expect_false(shown("svm_div"))
