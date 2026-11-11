@@ -65,12 +65,12 @@ PCA_LOADINGS_MATRIX_PIPELINE <- list(
 )
 
 # --- Significance Analysis ---
-UPSET_PLOT_PIPELINE <- list(
-  performSigAnalysis_info,
+DIFFERENTIAL_UPSET_PIPELINE <- list(
+  perform_differential_analysis_info,
   plot_significant_results_info
 )
-VOLCANO_PIPELINE <- list(
-  performSigAnalysis_info,
+DIFFERENTIAL_VOLCANO_PIPELINE <- list(
+  perform_differential_analysis_info,
   volcano_plot_info
 )
 

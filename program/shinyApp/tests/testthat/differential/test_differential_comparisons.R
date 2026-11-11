@@ -23,7 +23,7 @@ comparison_args <- function(){
     test_method = "T-Test", data_stage = "processed", padjust_method = "BH",
     significance_level = 0.05, method = "T-Test"
   )
-  results <- performSigAnalysis(
+  results <- perform_differential_analysis(
     data = data, dds = NULL, preprocessing = "log10", comparisons = COMPARISONS[1],
     compare_within = "diet", test_method = "T-Test", padjust_method = "BH"
   )
@@ -39,7 +39,7 @@ VOLCANO <- function(psig = 0.05) list(
 
 test_that("a run creates one comparison module per comparison with that comparison's result", {
   args <- lipidomics()
-  testServer(significance_analysis_server, args = args, {
+  testServer(differential_server, args = args, {
     do.call(session$setInputs, RUN)
     session$setInputs(significanceGo = 1)
     expect_equal(sig_ana_reactive$tab_ids, c("comparison1_1", "comparison1_2"))
@@ -54,7 +54,7 @@ test_that("a run creates one comparison module per comparison with that comparis
 test_that("a second run destroys the old comparison modules: one report entry per click", {
   args <- lipidomics()
   test_env <- environment()
-  testServer(significance_analysis_server, args = args, {
+  testServer(differential_server, args = args, {
     report <- local_session_report(session, test_env)
     do.call(session$setInputs, RUN)
     session$setInputs(significanceGo = 1)
@@ -78,24 +78,24 @@ test_that("a comparison returns its volcano settings and puts them into its R co
     do.call(session$setInputs, VOLCANO(0.01))
     expect_equal(session$returned(), list(th_psig = 0.01, th_lfc = 1, anno = VOLCANO()$anno))
     par <- rcode_parameters(output$getR_Code_Volcano)
-    expect_equal(par$SigAna$comp, COMPARISONS[1])
-    expect_equal(par$SigAna$th_psig, 0.01)
-    expect_false(par$SigAna$raw)
-    expect_length(par$SigAna$anno_vector, nrow(data))
-    expect_true(rcode_parameters(output$getR_Code_VolcanoRaw)$SigAna$raw)
+    expect_equal(par$differential$comp, COMPARISONS[1])
+    expect_equal(par$differential$th_psig, 0.01)
+    expect_false(par$differential$raw)
+    expect_length(par$differential$anno_vector, nrow(data))
+    expect_true(rcode_parameters(output$getR_Code_VolcanoRaw)$differential$raw)
   })
 })
 
 test_that("each comparison of a run has its own volcano thresholds", {
   args <- lipidomics()
-  testServer(significance_analysis_server, args = args, {
+  testServer(differential_server, args = args, {
     do.call(session$setInputs, RUN)
     session$setInputs(significanceGo = 1)
     first <- VOLCANO(0.01); names(first) <- tab_id(1, 1, names(first))
     second <- VOLCANO(0.05); names(second) <- tab_id(1, 2, names(second))
     do.call(session$setInputs, c(first, second))
-    expect_equal(rcode_parameters(output[[tab_id(1, 1, "getR_Code_Volcano")]])$SigAna$th_psig, 0.01)
-    expect_equal(rcode_parameters(output[[tab_id(1, 2, "getR_Code_Volcano")]])$SigAna$th_psig, 0.05)
+    expect_equal(rcode_parameters(output[[tab_id(1, 1, "getR_Code_Volcano")]])$differential$th_psig, 0.01)
+    expect_equal(rcode_parameters(output[[tab_id(1, 2, "getR_Code_Volcano")]])$differential$th_psig, 0.05)
     # the run's parameters are not changed by a download
     expect_null(session$returned()$params$th_psig)
   })
@@ -131,7 +131,7 @@ test_that("the raw volcano's report entries say its p-values are unadjusted, the
 
 test_that("changing the factor picker after a run does not change the overview's result", {
   args <- lipidomics()
-  testServer(significance_analysis_server, args = args, {
+  testServer(differential_server, args = args, {
     do.call(session$setInputs, RUN)
     session$setInputs(
       visualization_method = "UpSetR plot", comparisons_to_visualize = "all",

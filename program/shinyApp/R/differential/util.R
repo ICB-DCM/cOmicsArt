@@ -15,7 +15,7 @@ filter_significant_result <- function(result, alpha, filter_type){
   return(result)
 }
 
-performSigAnalysis <- function(
+perform_differential_analysis <- function(
   data,              # the SummarizedExperiment to test (non-DESeq2)
   dds,               # the DESeq2 object to test (vst_DESeq), else NULL
   preprocessing,     # the Pre-processing procedure, for the fold changes

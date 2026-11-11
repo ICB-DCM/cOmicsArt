@@ -4,7 +4,7 @@ colData <- SummarizedExperiment::colData
 # report lines are recorded instead of written into www/<token>/
 REPORT_LINES <- new.env()
 local({
-  module_env <- environment(significance_analysis_server)
+  module_env <- environment(differential_server)
   original <- get("fun_LogIt", envir = module_env)
   assign("fun_LogIt", function(session, message = "", ...) {
     REPORT_LINES$lines <- c(REPORT_LINES$lines, paste(message, collapse = "\n"))
@@ -33,7 +33,7 @@ deseq_result <- function(dds, comparison){
 
 test_that("the factor picker offers all sample annotations, with DESeq2 its design factors; batch only with a batch column", {
   lipid <- fake_dataset("Lipidomics", "log10")
-  testServer(significance_analysis_server, args = list(dataset = lipid), {
+  testServer(differential_server, args = list(dataset = lipid), {
     session$flushReact()
     picker <- as.character(output$type_of_comparison_ui$html)
     for (column in colnames(colData(lipid$processed()))) {
@@ -43,7 +43,7 @@ test_that("the factor picker offers all sample annotations, with DESeq2 its desi
     expect_error(output$UseBatch_ui)  # req() fails: no batch column
   })
   deseq <- fake_dataset("Transcriptomics", "vst_DESeq", batch_column = "batch_factor")
-  testServer(significance_analysis_server, args = list(dataset = deseq), {
+  testServer(differential_server, args = list(dataset = deseq), {
     session$flushReact()
     picker <- as.character(output$type_of_comparison_ui$html)
     expect_match(picker, 'value="condition"', fixed = TRUE)
@@ -54,7 +54,7 @@ test_that("the factor picker offers all sample annotations, with DESeq2 its desi
 
 test_that("a t-test run returns the results per comparison with its parameters and the version", {
   lipid <- fake_dataset("Lipidomics", "log10")
-  testServer(significance_analysis_server, args = list(dataset = lipid), {
+  testServer(differential_server, args = list(dataset = lipid), {
     expect_null(session$returned())
     do.call(session$setInputs, T_TEST)
     session$setInputs(significanceGo = 1)
@@ -70,7 +70,7 @@ test_that("a t-test run returns the results per comparison with its parameters a
 
 test_that("without a chosen test, a run uses Welch, the app-wide default", {
   lipid <- fake_dataset("Lipidomics", "log10")
-  testServer(significance_analysis_server, args = list(dataset = lipid), {
+  testServer(differential_server, args = list(dataset = lipid), {
     do.call(session$setInputs, T_TEST[names(T_TEST) != "test_method"])
     session$setInputs(significanceGo = 1)
     res <- session$returned()
@@ -83,7 +83,7 @@ test_that("without a chosen test, a run uses Welch, the app-wide default", {
 
 test_that("a DESeq2 run uses the Dataset's DESeq2 object, batch corrected when chosen", {
   deseq <- fake_dataset("Transcriptomics", "vst_DESeq", batch_column = "batch_factor")
-  testServer(significance_analysis_server, args = list(dataset = deseq), {
+  testServer(differential_server, args = list(dataset = deseq), {
     run <- condition_run(deseq)
     do.call(session$setInputs, run)
     session$setInputs(significanceGo = 1)
@@ -103,7 +103,7 @@ test_that("a DESeq2 run uses the Dataset's DESeq2 object, batch corrected when c
 
 test_that("a new Dataset version clears the result and the comparison tabs", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(significance_analysis_server, args = list(dataset = ds$handle), {
+  testServer(differential_server, args = list(dataset = ds$handle), {
     do.call(session$setInputs, T_TEST)
     session$setInputs(significanceGo = 1)
     expect_false(is.null(session$returned()))
@@ -115,9 +115,9 @@ test_that("a new Dataset version clears the result and the comparison tabs", {
   })
 })
 
-test_that("the overview's R-code zip carries the run's SigAna parameters", {
+test_that("the overview's R-code zip carries the run's differential parameters", {
   lipid <- fake_dataset("Lipidomics", "log10")
-  testServer(significance_analysis_server, args = list(dataset = lipid), {
+  testServer(differential_server, args = list(dataset = lipid), {
     do.call(session$setInputs, T_TEST)
     session$setInputs(
       visualization_method = "UpSetR plot", comparisons_to_visualize = "all",
@@ -125,25 +125,25 @@ test_that("the overview's R-code zip carries the run's SigAna parameters", {
     )
     session$setInputs(significanceGo = 1)
     par <- rcode_parameters(output$getR_Code_Sig)
-    expect_equal(par$SigAna$comparisons, LIPID_COMPARISONS)
-    expect_equal(par$SigAna$sig_to_look_at, "Significant unadjusted")
-    expect_equal(par$SigAna$visualization_method, "UpSetR plot")
+    expect_equal(par$differential$comparisons, LIPID_COMPARISONS)
+    expect_equal(par$differential$sig_to_look_at, "Significant unadjusted")
+    expect_equal(par$differential$visualization_method, "UpSetR plot")
     expect_equal(par$preprocessing$preprocessing_procedure, "log10")
   })
 })
 
 test_that("the snippet names the test and the adjustment method", {
-  t_test <- list(SigAna = list(
+  t_test <- list(differential = list(
     method = "T-Test", test_method = "T-Test", padjust_method = "BH", significance_level = 0.05,
     comparisons = LIPID_COMPARISONS
   ))
-  snippet <- snippet_SigAna(NULL, t_test)
+  snippet <- snippet_differential(NULL, t_test)
   expect_match(snippet, "performed using the T-Test.", fixed = TRUE)
   expect_match(snippet, "adjusted by BH.", fixed = TRUE)
   expect_match(snippet, "There were a total of 2 comparison", fixed = TRUE)
-  deseq <- list(SigAna = list(method = "DESeq2", padjust_method = "BH", significance_level = 0.05, comparisons = "trt:untrt"))
-  expect_match(snippet_SigAna(NULL, deseq), "DESeq2 package", fixed = TRUE)
-  expect_match(snippet_SigAna(NULL, deseq), "adjusted by BH.", fixed = TRUE)
+  deseq <- list(differential = list(method = "DESeq2", padjust_method = "BH", significance_level = 0.05, comparisons = "trt:untrt"))
+  expect_match(snippet_differential(NULL, deseq), "DESeq2 package", fixed = TRUE)
+  expect_match(snippet_differential(NULL, deseq), "adjusted by BH.", fixed = TRUE)
 })
 
 test_that("dataset_server() puts the result into results()$differential; a new run clears it", {
@@ -159,7 +159,7 @@ test_that("dataset_server() puts the result into results()$differential; a new r
 test_that("the result area shows only while there is a result", {
   shown <- local_shown()
   ds <- changeable_dataset("Lipidomics")
-  testServer(significance_analysis_server, args = list(dataset = ds$handle), {
+  testServer(differential_server, args = list(dataset = ds$handle), {
     session$flushReact()
     expect_false(shown("Significance_div"))
     # no comparison chosen: no result
@@ -170,7 +170,7 @@ test_that("the result area shows only while there is a result", {
     expect_true(shown("Significance_div"))
     # a failed run after a successful one
     local({
-      local_failing("performSigAnalysis")
+      local_failing("perform_differential_analysis")
       session$setInputs(significanceGo = 3)
     })
     expect_false(shown("Significance_div"))
