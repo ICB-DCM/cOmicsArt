@@ -23,7 +23,7 @@ code_context <- function(run){
 # the Upload (`context$raw`, see code_context()) as csv files, Code.R running
 # `pipeline` from `data_stage` (see DATA_STAGES), util.R and Data.rds with
 # the context's parameters and the module's own `params` under its
-# `section`, e.g. "PCA" (none for a NULL `section`). `extra_files` are
+# `section`, e.g. "pca" (none for a NULL `section`). `extra_files` are
 # copied in, named as in the zip.
 rcode_zip <- function(
   file, context, pipeline, section = NULL, params = NULL,

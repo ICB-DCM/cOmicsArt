@@ -6,7 +6,7 @@ rowData <- SummarizedExperiment::rowData
 display_inputs <- function(handle){
   list(
     coloring_options = "diet",
-    entitie_anno = colnames(rowData(handle$processed()))[1],
+    entity_anno = colnames(rowData(handle$processed()))[1],
     PCA_anno_tooltip = "diet",
     x_axis_selection = "PC1", y_axis_selection = "PC2",
     Show_loadings = "FALSE", Plot_ellipses = "TRUE",
@@ -20,7 +20,7 @@ run_pca <- function(session, handle, ...){
 
 test_that("the pickers offer the processed data's annotation; the batch picker only with a batch column", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     session$flushReact()
     data <- ds$handle$processed()
     for (column in colnames(colData(data))) {
@@ -28,7 +28,7 @@ test_that("the pickers offer the processed data's annotation; the batch picker o
       expect_match(as.character(output$PCA_anno_tooltip_ui$html), sprintf('value="%s"', column), fixed = TRUE)
     }
     for (column in colnames(rowData(data))) {
-      expect_match(as.character(output$entitie_anno_ui$html), sprintf('value="%s"', column), fixed = TRUE)
+      expect_match(as.character(output$entity_anno_ui$html), sprintf('value="%s"', column), fixed = TRUE)
     }
     expect_match(as.character(output$nPCAs_to_look_at_ui$html), sprintf('data-max="%d"', ncol(data)), fixed = TRUE)
     expect_error(output$UseBatch_ui)  # req() fails: no batch column
@@ -37,7 +37,7 @@ test_that("the pickers offer the processed data's annotation; the batch picker o
     expect_match(as.character(output$SampleAnnotationTypes_pca_ui$html), 'value="diet"', fixed = TRUE)
   })
   tmm <- fake_dataset("Transcriptomics", "TMM", batch_column = "batch_factor")
-  testServer(pca_Server, args = list(dataset = tmm), {
+  testServer(pca_server, args = list(dataset = tmm), {
     session$flushReact()
     expect_match(as.character(output$UseBatch_ui$html), "Use batch corrected data?", fixed = TRUE)
   })
@@ -45,7 +45,7 @@ test_that("the pickers offer the processed data's annotation; the batch picker o
 
 test_that("a run returns the PCA of all samples with its parameters and the Dataset version", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     expect_null(session$returned())
     run_pca(session, ds$handle, scale_data = "TRUE")
     res <- session$returned()
@@ -70,7 +70,7 @@ test_that("a run returns the PCA of all samples with its parameters and the Data
 
 test_that("batch corrected data is used when chosen", {
   tmm <- fake_dataset("Transcriptomics", "TMM", batch_column = "batch_factor")
-  testServer(pca_Server, args = list(dataset = tmm), {
+  testServer(pca_server, args = list(dataset = tmm), {
     session$setInputs(UseBatch = "batch_corrected", coloring_options = "condition", scale_data = "TRUE")
     session$setInputs(Do_PCA = 1)
     res <- session$returned()
@@ -85,7 +85,7 @@ test_that("the in-module sample selection computes on those samples, and the plo
   ds <- changeable_dataset("Lipidomics")
   diet <- isolate(colData(ds$handle$processed())$diet)
   chosen <- unique(diet)[1]
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     session$setInputs(data_selection_pca = TRUE, SampleAnnotationTypes_pca = "diet", sample_selection_pca = chosen)
     run_pca(session, ds$handle)
     res <- session$returned()
@@ -106,7 +106,7 @@ test_that("the in-module sample selection computes on those samples, and the plo
 
 test_that("a failed run leaves no result and does not stop the module", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     run_pca(session, ds$handle)
     expect_false(is.null(session$returned()))
     # no sample has this value: get_pca() fails
@@ -123,7 +123,7 @@ test_that("a failed run leaves no result and does not stop the module", {
 
 test_that("a new Dataset version clears the result", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     run_pca(session, ds$handle)
     expect_false(is.null(session$returned()))
     ds$state$version <- 3
@@ -135,7 +135,7 @@ test_that("a new Dataset version clears the result", {
 
 test_that("a display change updates the parameters, not the PCA", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     run_pca(session, ds$handle)
     before <- session$returned()
     session$setInputs(x_axis_selection = "PC2", y_axis_selection = "PC3", topSlider = 5, filterValue = 0.1, nPCAs_to_look_at = 3)
@@ -152,7 +152,7 @@ test_that("a display change updates the parameters, not the PCA", {
 
 test_that("each R-code zip carries the PCA parameters under the templates' names", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     run_pca(session, ds$handle)
     downloads <- list(
       output$getR_Code_PCA, output$getR_Code_Scree_Plot,
@@ -162,10 +162,10 @@ test_that("each R-code zip carries the PCA parameters under the templates' names
       par <- rcode_parameters(zip_file)
       expect_true(all(c(
         "sample_selection", "sample_types", "scale_data", "x_axis", "y_axis",
-        "color_by", "title", "show_loadings", "plot_ellipses", "entitie_anno",
+        "color_by", "title", "show_loadings", "plot_ellipses", "entity_anno",
         "tooltip_var", "n_top", "n_bottom", "cutoff", "n_pcs"
-      ) %in% names(par$PCA)))
-      expect_equal(par$PCA$color_by, "diet")
+      ) %in% names(par$pca)))
+      expect_equal(par$pca$color_by, "diet")
       expect_equal(par$preprocessing$preprocessing_procedure, "log10")
     }
   })
@@ -181,7 +181,7 @@ test_that("dataset_server() puts the result into results()$pca; a new run clears
 test_that("the result area shows only while there is a result", {
   shown <- local_shown()
   ds <- changeable_dataset("Lipidomics")
-  testServer(pca_Server, args = list(dataset = ds$handle), {
+  testServer(pca_server, args = list(dataset = ds$handle), {
     session$flushReact()
     expect_false(shown("PCA_main_panel_div"))
     do.call(session$setInputs, display_inputs(ds$handle))

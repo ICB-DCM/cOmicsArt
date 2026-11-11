@@ -111,19 +111,19 @@ snippet_sample_correlation <- function(
 }
   
   
-snippet_PCA <- function(
+snippet_pca <- function(
     data,
     params
 ){
   #ifelse(input$Show_loadings == "Yes",fun_LogIt(message = paste0("PCA - Number of top Loadings added: ", length(TopK))),print(""))
   snippet <- c()
-  centering <- if (isTRUE(params$PCA$scale_data)) "centered and scaled" else "centered"
+  centering <- if (isTRUE(params$pca$scale_data)) "centered and scaled" else "centered"
   snippet <- paste0(snippet, "Principal component analysis (PCA) was performed on the ", centering, " data, implemented within the stats package (v.",packageVersion("stats"),") (",print(clean_citation(citation('stats')), style = "text"),"). ")
-  snippet <- paste0(snippet,  if(isTRUE(params$PCA$show_loadings)){"The top 5 loadings were identified based on the largest Euclidean distances spanned by any two loading vectors. "})
+  snippet <- paste0(snippet,  if(isTRUE(params$pca$show_loadings)){"The top 5 loadings were identified based on the largest Euclidean distances spanned by any two loading vectors. "})
   return(snippet)
 }
 
-snippet_PCAscree <- function(
+snippet_pca_scree <- function(
     data,
     params
 ){
@@ -132,21 +132,21 @@ snippet_PCAscree <- function(
   return(snippet)
 }
 
-snippet_PCAloadings <- function(
+snippet_pca_loadings <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The top ",params$PCA$n_top," positive loadings and the top ",params$PCA$n_bottom," negative loadings were seleceted to assess an entities' impact on the principal components. ")
+  snippet <- paste0(snippet, "The top ",params$pca$n_top," positive loadings and the top ",params$pca$n_bottom," negative loadings were selected to assess an entities' impact on the principal components. ")
   return(snippet)
 }
 
-snippet_PCAloadingsMatrix <- function(
+snippet_pca_loadings_matrix <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The loadings matrix was created by taking all absolute loading values higher than ",params$PCA$cutoff ," into account for the first ",params$PCA$n_pcs," PCs. ")
+  snippet <- paste0(snippet, "The loadings matrix was created by taking all absolute loading values higher than ",params$pca$cutoff ," into account for the first ",params$pca$n_pcs," PCs. ")
   snippet <- paste0(snippet, "The resulting matrix allows a visual assessment of the impact of each entity accross multiple principal components. ")
   return(snippet)
 }
