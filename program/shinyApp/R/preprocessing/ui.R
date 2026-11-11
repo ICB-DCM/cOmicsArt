@@ -108,7 +108,7 @@ preprocessing_main_ui <- function(id){
             label = "Send only to Report",
             class = "btn-info"
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         downloadButton(
           outputId = ns("rcode_mean_sd"),
           label = "Get underlying R code and data",
@@ -142,7 +142,7 @@ preprocessing_main_ui <- function(id){
             label = "Send only to Report",
             class = "btn-info"
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         downloadButton(
           outputId = ns("rcode_violin"),
           label = "Get underlying R code and data",
@@ -176,7 +176,7 @@ preprocessing_main_ui <- function(id){
           label = "Notes:",
           placeholder = NOTES_PlACEHOLDER,
           width = "1000px"
-        ) %>% helper(type = "markdown", content = "TakingNotesMD_help"),
+        ) %>% helper(type = "markdown", content = module_help("help", "notes")),
         helpText(NOTES_HELP)),
         NULL
       )

@@ -78,7 +78,7 @@ differential_main_ui <- function(ns){
               label = "Send only to Report",
               class = "btn-info"
             )
-          ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+          ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -125,7 +125,7 @@ differential_main_ui <- function(ns){
               label = "Notes:",
               placeholder = NOTES_PlACEHOLDER,
               width = "1000px"
-            ) %>% helper(type = "markdown", content = "TakingNotesMD_help"),
+            ) %>% helper(type = "markdown", content = module_help("help", "notes")),
             helpText(NOTES_HELP)),
             NULL
           )
