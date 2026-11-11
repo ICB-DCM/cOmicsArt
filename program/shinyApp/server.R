@@ -221,24 +221,24 @@ server <- function(input,output,session){
     upload_done = upload$done
   )
 
-  # "Go to Preprocessing" / "Start the Journey": report lines, then Pre-processing
+  # "Go to Pre-processing" / "Start the Journey": report lines, then Pre-processing
   observeEvent(selection$confirmed(),{
     chosen <- selection$inputs()
     # add row and col selection options
-    fun_LogIt(session, message = "**DataSelection** - The following selection was conducted:")
-    fun_LogIt(session, message = paste0(
-      "**DataSelection** - Samples:\n\t DataSelection - based on: ",
-      chosen$sample_type,": ",
-      paste(chosen$sample_selection,collapse = ", ")
+    fun_LogIt(session, message = module_report_line("selection", "The following selection was conducted:"))
+    fun_LogIt(session, message = module_report_line(
+      "selection", "Samples:\n\t based on: ",
+      chosen$sample_type, ": ",
+      paste(chosen$sample_selection, collapse = ", ")
     ))
-    fun_LogIt(session, message = paste0(
-      "**DataSelection** - Entities:\n\t DataSelection - based on: ",
-      chosen$row_type,
-      ": ",paste(chosen$row_selection,collapse = ", ")
+    fun_LogIt(session, message = module_report_line(
+      "selection", "Entities:\n\t based on: ",
+      chosen$row_type, ": ",
+      paste(chosen$row_selection, collapse = ", ")
     ))
     
     fun_LogIt(session, message = "### Publication Snippet")
-    fun_LogIt(session, message = snippet_dataInput(
+    fun_LogIt(session, message = snippet_selection(
       raw = upload$raw(),
       selection = selection$selected()$params,
       omic_type = upload$omic_type(),

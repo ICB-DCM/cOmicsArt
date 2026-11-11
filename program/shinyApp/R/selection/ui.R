@@ -1,7 +1,7 @@
 ### Selection module UI
 # The Selection block of the "1. Data selection" tab, below the Upload's part
 # of the main panel: the "Select data" toggle, the entity and sample choices,
-# "Go to Preprocessing" and "Start the Journey". Hidden until the first Upload.
+# "Go to Pre-processing" and "Start the Journey". Hidden until the first Upload.
 
 selection_ui <- function(id){
   ns <- NS(id)
@@ -21,7 +21,7 @@ selection_ui <- function(id){
     ns = ns,
     fluidRow(column(5,
         actionButton(
-          ns("use_full_data"), "Go to Preprocessing",
+          ns("use_full_data"), "Go to Pre-processing",
           width = "100%",
           icon = icon("fas fa-mouse-pointer"),
           style = "
@@ -49,7 +49,7 @@ selection_ui <- function(id){
              )),
       column(6,
              div(class = "SampleSelection",
-                 h4("Sample selection") %>% helper(type = "markdown", content = "DataSelection_RowSelection"),
+                 h4("Sample selection") %>% helper(type = "markdown", content = module_help("selection", "rows")),
                  uiOutput(ns("providedSampleAnnotationTypes_ui")),
                  uiOutput(ns("sample_selection_ui"))
              ))

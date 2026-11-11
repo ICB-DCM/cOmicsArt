@@ -1,6 +1,6 @@
 # The Selection in the whole app server: what Dataset 1 gets
 
-# Lipidomics test data, "Go to Preprocessing", log10 pre-processing
+# Lipidomics test data, "Go to Pre-processing", log10 pre-processing
 run_app_preprocessed <- function(expr){
   expr <- substitute(expr)
   withr::local_dir(app_dir)
@@ -44,7 +44,7 @@ test_that("Pre-processing again uses the changed Selection", {
   })
 })
 
-# The publication snippet the report holds after "Go to Preprocessing" or
+# The publication snippet the report holds after "Go to Pre-processing" or
 # "Start the Journey" with the Lipidomics test data
 report_after_confirming <- function(choices, confirm){
   report <- NULL

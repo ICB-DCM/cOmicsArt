@@ -238,7 +238,7 @@ fill_source <- function(app, source, omic) {
   for (id in names(s$files)) app$upload_file(!!id := s$files[[id]])
 }
 
-# Click "Go to Preprocessing" after a successful Upload. Waits for the tab
+# Click "Go to Pre-processing" after a successful Upload. Waits for the tab
 # to change (the switch can outlast the idle wait); without a change, the
 # failure shows the app's log lines since the click.
 go_to_preprocessing <- function(app) {
