@@ -134,19 +134,19 @@ custom_heatmap_info <- list(
   plot_name = "heatmap_plot + row_anno"
 )
 
-# --- Single Gene Visualisation ---
-get_single_gene_data_info <- list(
-  foo = get_single_gene_data,
-  name = "get_single_gene_data",
+# --- Single Entity ---
+get_single_entity_data_info <- list(
+  foo = get_single_entity_data,
+  name = "get_single_entity_data",
   input_mapping = list(
       data = "data"
   ),
   output_name = "gene_data",
   to_util = TRUE
 )
-single_gene_boxplot_info <- list(
-  foo = single_gene_boxplot,
-  name = "single_gene_boxplot",
+single_entity_boxplot_info <- list(
+  foo = single_entity_boxplot,
+  name = "single_entity_boxplot",
   input_mapping = list(
       gene_data = "gene_data"
   ),

@@ -184,10 +184,10 @@ IDS <- list(
         "dataset_1-heatmap-TopK" = 500
       )
     )),
-    "Single Gene Visualisations" = list(
-      go = "dataset_1-single_gene_visualisation-singleGeneGo",
-      out = "#dataset_1-single_gene_visualisation-SingleGenePlot",
-      rcode = "#dataset_1-single_gene_visualisation-getR_Code_SingleEntities"
+    "Single Entity" = list(
+      go = "dataset_1-single_entity-singleEntityGo",
+      out = "#dataset_1-single_entity-SingleEntityPlot",
+      rcode = "#dataset_1-single_entity-getR_Code_SingleEntity"
     ),
     "Enrichment Analysis" = list(
       set = list(

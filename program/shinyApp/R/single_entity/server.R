@@ -1,4 +1,4 @@
-# Single Gene Visualisation Server Module
+# Single Entity module server
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(gene_data, params, version) with
@@ -6,9 +6,9 @@
 #   params: selected_gene, selected_type, group_by, data_stage (DATA_STAGES),
 #     post_selection_check (the groups of group_by in the processed data, the
 #     samples shown), and the drawing's comparisons, add_testing (the R-code
-#     download reads them as parameters$SingleGeneVis)
+#     download reads them as parameters$single_entity)
 #   version: the Dataset version it was computed on
-single_gene_visualisation_server <- function(id, dataset){
+single_entity_server <- function(id, dataset){
   moduleServer(
     id,
     function(input,output,session){
@@ -16,7 +16,7 @@ single_gene_visualisation_server <- function(id, dataset){
       result <- module_result(dataset)
 
       # the plot and its buttons show while there is a result
-      observe(shinyjs::toggleElement(id = "SingleGene_div", condition = !is.null(result$get())))
+      observe(shinyjs::toggleElement(id = "SingleEntity_div", condition = !is.null(result$get())))
 
       ## Ui section ----
       # the pickers follow the processed data; a new run resets them
@@ -34,10 +34,10 @@ single_gene_visualisation_server <- function(id, dataset){
           selected = "processed"
         )
       })
-      output$accross_condition_ui <- annotation_picker(
-        "accross_condition", "Choose the groups to show the data for", ns, dataset, "samples"
+      output$across_condition_ui <- annotation_picker(
+        "across_condition", "Choose the groups to show the data for", ns, dataset, "samples"
       )
-      output$type_of_visualitsation_ui <- renderUI({
+      output$type_of_visualisation_ui <- renderUI({
         req(dataset$processed())
         selectInput(
           inputId = ns("add_testing"),
@@ -50,7 +50,7 @@ single_gene_visualisation_server <- function(id, dataset){
         )
       })
       output$Select_GeneAnno_ui <- annotation_picker(
-        "Select_GeneAnno", "Select Annotation you want to select an entitie from", ns, dataset, "entities"
+        "Select_GeneAnno", "Select Annotation you want to select an entity from", ns, dataset, "entities"
       )
       output$Select_Gene_ui <- renderUI({
         data <- req(dataset$processed())
@@ -69,7 +69,7 @@ single_gene_visualisation_server <- function(id, dataset){
         data <- req(dataset$processed())
         req(input$Select_GeneAnno)
         req(input$type_of_data_gene)
-        annoToSelect <- c(colData(data)[,input$accross_condition])
+        annoToSelect <- c(colData(data)[,input$across_condition])
         if(length(unique(annoToSelect))<2){
           helpText("unique elements, cant perform testing. Try to choose a different option at 'Choose the groups to show the data for'")
         } else {
@@ -110,10 +110,10 @@ single_gene_visualisation_server <- function(id, dataset){
         data_stage <- input$type_of_data_gene
         selected_gene <- input$Select_Gene
         selected_type <- input$Select_GeneAnno
-        group_by <- input$accross_condition
+        group_by <- input$across_condition
         post_selection_check <- unique(c(colData(dataset$processed())[,group_by]))
 
-        gene_data <- try_run(get_single_gene_data(
+        gene_data <- try_run(get_single_entity_data(
           data = dataset$data(data_stage),
           selected_type = selected_type,
           selected_gene = selected_gene,
@@ -135,8 +135,8 @@ single_gene_visualisation_server <- function(id, dataset){
       # Go runs; a new grouping re-runs while there is a result. A new Dataset
       # version (e.g. a new Upload, whose picker shows another column) clears
       # it, so then only Go runs again.
-      observeEvent(input$singleGeneGo, run_visualisation())
-      observeEvent(input$accross_condition, if (!is.null(result$get())) run_visualisation(), ignoreInit = TRUE)
+      observeEvent(input$singleEntityGo, run_visualisation())
+      observeEvent(input$across_condition, if (!is.null(result$get())) run_visualisation(), ignoreInit = TRUE)
 
       # the comparisons and the test are the drawing's choices, part of the
       # result once they fit its groups; before the plot reads them
@@ -172,12 +172,12 @@ single_gene_visualisation_server <- function(id, dataset){
         if ("rowMedian" %in% colnames(gene_data)) {
           info <- paste(
             info,
-            "You chose a group rather than a single entitie, the y-axis-values shown are summarized by taking the median.",
+            "You chose a group rather than a single entity, the y-axis-values shown are summarized by taking the median.",
             sep = "\n"
           )
         }
         list(
-          plot = single_gene_boxplot(
+          plot = single_entity_boxplot(
             gene_data = gene_data,
             add_testing = params$add_testing,
             comparisons = params$comparisons,
@@ -189,54 +189,54 @@ single_gene_visualisation_server <- function(id, dataset){
         )
       })
 
-      output$SingleGenePlot <- renderPlotly({
+      output$SingleEntityPlot <- renderPlotly({
         # Use helper function for clipboard functionality
         create_clipboard_plotly(
           gg_plot = drawing()$plot,
-          plot_id = "SingleGenePlot"
+          plot_id = "SingleEntityPlot"
         )
       })
 
-      output$SingleGene_Info <- renderText(drawing()$info)
+      output$SingleEntity_Info <- renderText(drawing()$info)
 
       ## Download R code and data
-      output$getR_Code_SingleEntities <- dataset$rcode_download(
-        "single_entity", NULL, SINGLE_GENE_VISUALISATION_PIPELINE, "SingleGeneVis",
+      output$getR_Code_SingleEntity <- dataset$rcode_download(
+        "single_entity", NULL, SINGLE_ENTITY_PIPELINE, "single_entity",
         params = function() result$get()$params
       )
 
       ## Save plot
-      output$SavePlot_singleGene <- plot_download(
+      output$SavePlot_singleEntity <- plot_download(
         "single_entity", NULL,
-        ext = reactive(input$file_ext_singleGene),
+        ext = reactive(input$file_ext_singleEntity),
         save = function(file, device){
           req(result$get())
           ggsave(file = file, plot = drawing()$plot, device = device)
         },
-        report_button = ns("only2Report_SingleEntities")
+        report_button = ns("only2Report_SingleEntity")
       )
 
       ## download only to report: what was plotted, not what the controls say now
-      observeEvent(input$only2Report_SingleEntities,{
+      observeEvent(input$only2Report_SingleEntity,{
         res <- req(result$get())
         params <- res$params
         plot_report(
-          session, "Single Entitie", "Single_Gene_Boxplots_",
+          session, module_title("single_entity"), "Single_Entity_Boxplots_",
           save = function(file) ggsave(filename = file, plot = drawing()$plot, device = "png"),
           info = c(
-            paste0("**Single Entitie** - The following single entitie was plotted: ", params$selected_gene),
-            paste0("**Single Entitie** - Values shown are: ", data_stage_label(params$data_stage)),
-            paste0(
-              "**Single Entitie** - Values are grouped for all levels within: ", params$group_by,
+            module_report_line("single_entity", "The following single entity was plotted: ", params$selected_gene),
+            module_report_line("single_entity", "Values shown are: ", data_stage_label(params$data_stage)),
+            module_report_line(
+              "single_entity", "Values are grouped for all levels within: ", params$group_by,
               " (", paste0(levels(res$gene_data$annotation), collapse = ";"), ")"
             ),
             if (isTRUE(params$add_testing)) c(
-              "**Single Entitie** - Test for differences: Welch t-test, unadjusted p-values",
-              "**Single Entitie** - pairwise tested"
+              module_report_line("single_entity", "Test for differences: Welch t-test, unadjusted p-values"),
+              module_report_line("single_entity", "pairwise tested")
             )
           ),
-          notes = input$NotesSingleEntities,
-          snippet = snippet_SingleGene(data = NULL, params = list(SingleGeneVis = params))
+          notes = input$NotesSingleEntity,
+          snippet = snippet_single_entity(data = NULL, params = list(single_entity = params))
         )
       })
 

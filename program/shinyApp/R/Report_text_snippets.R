@@ -147,7 +147,7 @@ snippet_pca_loadings_matrix <- function(
 ){
   snippet <- c()
   snippet <- paste0(snippet, "The loadings matrix was created by taking all absolute loading values higher than ",params$pca$cutoff ," into account for the first ",params$pca$n_pcs," PCs. ")
-  snippet <- paste0(snippet, "The resulting matrix allows a visual assessment of the impact of each entity accross multiple principal components. ")
+  snippet <- paste0(snippet, "The resulting matrix allows a visual assessment of the impact of each entity across multiple principal components. ")
   return(snippet)
 }
   
@@ -238,12 +238,12 @@ snippet_heatmap <- function(
   return(snippet)
 }
 
-snippet_SingleGene <- function(
+snippet_single_entity <- function(
     data,
     params
 ){
-  # the parameters the Single Gene module passes
-  par <- params$SingleGeneVis
+  # the parameters the Single Entity module passes
+  par <- params$single_entity
   snippet <- c()
   # Single Entity Plotting
   snippet <- paste0(snippet, "The expression of ", par$selected_gene, " was plotted. ")

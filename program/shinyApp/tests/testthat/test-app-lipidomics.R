@@ -1,7 +1,7 @@
 # Lipidomics test data, no pre-processing, every analysis tab at defaults.
 TABS <- c(
   "Sample Correlation", "PCA", "ML Classification", "Differential Analysis",
-  "Heatmap", "Single Gene Visualisations"
+  "Heatmap", "Single Entity"
 )
 
 test_that("Lipidomics: every analysis tab runs with default settings", {

@@ -7,7 +7,7 @@
 DATA_STAGES <- c("processed", "batch_corrected", "raw")
 
 # A stage of DATA_STAGES in words, e.g. "pre-processed data". A function, so
-# that the R code of Single Gene can take it along to util.R.
+# that the R code of Single Entity can take it along to util.R.
 data_stage_label <- function(stage){
   c(raw = "raw data", processed = "pre-processed data", batch_corrected = "batch corrected data")[[stage]]
 }

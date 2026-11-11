@@ -48,7 +48,7 @@ test_that("the script starts from the batch corrected data when the module used 
   expect_no_match(processed, "batch_correction", fixed = TRUE)
 })
 
-test_that("Single Gene's raw data starts from the Selection", {
+test_that("Single Entity's raw data starts from the Selection", {
   lipid <- fake_dataset("Lipidomics", "log10")
   script <- script_for(lipid, "raw")
   expect_match(script, "data <- data_orig[row_ids, sample_ids, drop = FALSE]", fixed = TRUE)
@@ -68,19 +68,19 @@ test_that("PCA's R code with batch corrected data computes on the app's batch co
   })
 })
 
-test_that("Single Gene's R code for raw data starts from the Selection", {
+test_that("Single Entity's R code for raw data starts from the Selection", {
   lipid <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = lipid$handle), {
+  testServer(single_entity_server, args = list(dataset = lipid$handle), {
     annotation <- colnames(SummarizedExperiment::rowData(lipid$handle$processed()))[1]
     groups <- as.character(unique(SummarizedExperiment::colData(lipid$handle$processed())$diet))
     session$setInputs(
-      type_of_data_gene = "raw", accross_condition = "diet", add_testing = "TRUE",
+      type_of_data_gene = "raw", across_condition = "diet", add_testing = "TRUE",
       Select_GeneAnno = annotation,
       Select_Gene = as.character(SummarizedExperiment::rowData(lipid$handle$processed())[1, annotation]),
       chooseComparisons = paste(groups[1:2], collapse = ":")
     )
-    session$setInputs(singleGeneGo = 1)
-    data <- data_of_rcode(output$getR_Code_SingleEntities)
+    session$setInputs(singleEntityGo = 1)
+    data <- data_of_rcode(output$getR_Code_SingleEntity)
     expected <- as.matrix(assay(lipid$handle$data("raw")))
     expect_equal(data[rownames(expected), colnames(expected)], expected, tolerance = 1e-6, ignore_attr = TRUE)
   })

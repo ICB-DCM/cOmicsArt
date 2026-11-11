@@ -134,7 +134,7 @@ comparison_table <- function(result, alpha, deseq) {
         )
       ),
       rownames = TRUE,
-      colnames = c("Entitie" = 1),
+      colnames = c("Entity" = 1),
       escape = FALSE
     ) %>%
       formatStyle("log2FoldChange", backgroundColor = styleInterval(brks_lfc, clrs_lfc)) %>%

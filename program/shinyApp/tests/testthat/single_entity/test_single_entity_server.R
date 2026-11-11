@@ -1,4 +1,4 @@
-# tests for Single Gene on the Dataset handle (issue 31)
+# tests for Single Entity on the Dataset handle (issue 31)
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 
@@ -8,40 +8,40 @@ gene_inputs <- function(data, group_by, stage = "processed"){
   annotation <- colnames(rowData(data))[1]
   groups <- as.character(unique(colData(data)[, group_by]))
   list(
-    type_of_data_gene = stage, accross_condition = group_by, add_testing = "TRUE",
+    type_of_data_gene = stage, across_condition = group_by, add_testing = "TRUE",
     Select_GeneAnno = annotation, Select_Gene = as.character(rowData(data)[1, annotation]),
     chooseComparisons = paste(groups[1:2], collapse = ":")
   )
 }
 # what the module should show for `inputs` on `data`
 expected_gene_data <- function(data, processed, inputs){
-  get_single_gene_data(
+  get_single_entity_data(
     data = data, selected_type = inputs$Select_GeneAnno, selected_gene = inputs$Select_Gene,
-    group_by = inputs$accross_condition,
-    post_selection_check = unique(c(colData(processed)[, inputs$accross_condition]))
+    group_by = inputs$across_condition,
+    post_selection_check = unique(c(colData(processed)[, inputs$across_condition]))
   )
 }
 run <- function(session, inputs){
   do.call(session$setInputs, inputs)
-  session$setInputs(singleGeneGo = 1)
+  session$setInputs(singleEntityGo = 1)
 }
 
 test_that("the pickers follow the processed data; batch corrected data only with a batch column", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     session$flushReact()
     data <- ds$handle$processed()
     stages <- as.character(output$type_of_data_gene_ui$html)
     expect_match(stages, 'value="raw"', fixed = TRUE)
     expect_match(stages, 'value="processed"', fixed = TRUE)
     expect_false(grepl("batch_corrected", stages, fixed = TRUE))
-    groups <- as.character(output$accross_condition_ui$html)
+    groups <- as.character(output$across_condition_ui$html)
     for (column in colnames(colData(data))) expect_match(groups, sprintf('value="%s"', column), fixed = TRUE)
     annotations <- as.character(output$Select_GeneAnno_ui$html)
     for (column in colnames(rowData(data))) expect_match(annotations, sprintf('value="%s"', column), fixed = TRUE)
   })
   tmm <- fake_dataset("Transcriptomics", "TMM", batch_column = "batch_factor")
-  testServer(single_gene_visualisation_server, args = list(dataset = tmm), {
+  testServer(single_entity_server, args = list(dataset = tmm), {
     session$flushReact()
     expect_match(as.character(output$type_of_data_gene_ui$html), 'value="batch_corrected"', fixed = TRUE)
   })
@@ -49,7 +49,7 @@ test_that("the pickers follow the processed data; batch corrected data only with
 
 test_that("a run returns the entity's values with its parameters and the Dataset version", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     expect_null(session$returned())
     inputs <- gene_inputs(ds$handle$processed(), "diet")
     run(session, inputs)
@@ -67,7 +67,7 @@ test_that("a run returns the entity's values with its parameters and the Dataset
 
 test_that("raw data is the Selection before Pre-processing; batch corrected data is data('batch_corrected')", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     inputs <- gene_inputs(ds$handle$processed(), "diet", stage = "raw")
     run(session, inputs)
     expect_equal(
@@ -76,7 +76,7 @@ test_that("raw data is the Selection before Pre-processing; batch corrected data
     )
   })
   tmm <- fake_dataset("Transcriptomics", "TMM", batch_column = "batch_factor")
-  testServer(single_gene_visualisation_server, args = list(dataset = tmm), {
+  testServer(single_entity_server, args = list(dataset = tmm), {
     inputs <- gene_inputs(tmm$processed(), "condition", stage = "batch_corrected")
     run(session, inputs)
     gene_data <- session$returned()$gene_data
@@ -87,7 +87,7 @@ test_that("raw data is the Selection before Pre-processing; batch corrected data
 
 test_that("a new Dataset version clears the result", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     run(session, gene_inputs(ds$handle$processed(), "diet"))
     expect_false(is.null(session$returned()))
     ds$state$version <- 3
@@ -98,7 +98,7 @@ test_that("a new Dataset version clears the result", {
 
 test_that("changing the comparisons or the style updates the parameters, not the values", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     inputs <- gene_inputs(ds$handle$processed(), "diet")
     run(session, inputs)
     before <- session$returned()
@@ -112,34 +112,34 @@ test_that("changing the comparisons or the style updates the parameters, not the
   })
 })
 
-test_that("the R-code zip carries the Selection, Pre-processing and Single Gene parameters", {
+test_that("the R-code zip carries the Selection, Pre-processing and Single Entity parameters", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     inputs <- gene_inputs(ds$handle$processed(), "diet")
     run(session, inputs)
-    par <- rcode_parameters(output$getR_Code_SingleEntities)
-    expect_equal(par$SingleGeneVis$selected_gene, inputs$Select_Gene)
-    expect_equal(par$SingleGeneVis$comparisons, inputs$chooseComparisons)
+    par <- rcode_parameters(output$getR_Code_SingleEntity)
+    expect_equal(par$single_entity$selected_gene, inputs$Select_Gene)
+    expect_equal(par$single_entity$comparisons, inputs$chooseComparisons)
     expect_equal(par$preprocessing$preprocessing_procedure, "log10")
   })
 })
 
-test_that("dataset_server() puts the result into results()$single_gene; a new run clears it", {
-  expect_collected("single_gene", function(session, handle){
+test_that("dataset_server() puts the result into results()$single_entity; a new run clears it", {
+  expect_collected("single_entity", function(session, handle){
     inputs <- gene_inputs(handle$processed(), "diet")
-    names(inputs) <- paste0("single_gene_visualisation-", names(inputs))
+    names(inputs) <- paste0("single_entity-", names(inputs))
     do.call(session$setInputs, inputs)
-    session$setInputs("single_gene_visualisation-singleGeneGo" = 1)
+    session$setInputs("single_entity-singleEntityGo" = 1)
   })
 })
 
 test_that("the report describes the run, whatever the controls say now; nothing before a run", {
   ds <- changeable_dataset("Lipidomics")
   test_env <- environment()
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     report <- local_session_report(session, test_env)
     data <- ds$handle$processed()
-    session$setInputs(only2Report_SingleEntities = 1)
+    session$setInputs(only2Report_SingleEntity = 1)
     expect_equal(report(), "")
 
     inputs <- gene_inputs(data, "diet")
@@ -149,7 +149,7 @@ test_that("the report describes the run, whatever the controls say now; nothing 
     session$setInputs(
       Select_Gene = as.character(rowData(data)[2, annotation]), type_of_data_gene = "raw"
     )
-    session$setInputs(only2Report_SingleEntities = 2)
+    session$setInputs(only2Report_SingleEntity = 2)
     expect_match(report(), paste("was plotted:", inputs$Select_Gene), fixed = TRUE)
     expect_match(report(), "Values shown are: pre-processed data", fixed = TRUE)
     groups <- levels(as.factor(colData(data)$diet))
@@ -159,7 +159,7 @@ test_that("the report describes the run, whatever the controls say now; nothing 
 
 test_that("a redrawn plot keeps the run's entity and data in its labels", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     data <- ds$handle$processed()
     inputs <- gene_inputs(data, "diet")
     run(session, inputs)
@@ -178,50 +178,50 @@ test_that("a redrawn plot keeps the run's entity and data in its labels", {
 test_that("the result area shows only while there is a result", {
   shown <- local_shown()
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     session$flushReact()
-    expect_false(shown("SingleGene_div"))
+    expect_false(shown("SingleEntity_div"))
     do.call(session$setInputs, gene_inputs(ds$handle$processed(), "diet"))
     local({
-      local_failing("get_single_gene_data")
-      session$setInputs(singleGeneGo = 1)
+      local_failing("get_single_entity_data")
+      session$setInputs(singleEntityGo = 1)
     })
-    expect_false(shown("SingleGene_div"))
-    session$setInputs(singleGeneGo = 2)
-    expect_true(shown("SingleGene_div"))
+    expect_false(shown("SingleEntity_div"))
+    session$setInputs(singleEntityGo = 2)
+    expect_true(shown("SingleEntity_div"))
     # a failed run after a successful one
     local({
-      local_failing("get_single_gene_data")
-      session$setInputs(singleGeneGo = 3)
+      local_failing("get_single_entity_data")
+      session$setInputs(singleEntityGo = 3)
     })
-    expect_false(shown("SingleGene_div"))
-    session$setInputs(singleGeneGo = 4)
+    expect_false(shown("SingleEntity_div"))
+    session$setInputs(singleEntityGo = 4)
     ds$state$version <- 3
     session$flushReact()
-    expect_false(shown("SingleGene_div"))
+    expect_false(shown("SingleEntity_div"))
   })
 })
 
 test_that("after a new Dataset version only Go runs again, not a new grouping", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     run(session, gene_inputs(ds$handle$processed(), "diet"))
     expect_false(is.null(session$returned()))
     # a new grouping on the same version runs again
-    session$setInputs(accross_condition = "ID")
+    session$setInputs(across_condition = "ID")
     expect_equal(session$returned()$params$group_by, "ID")
     ds$state$version <- 3  # e.g. a new Upload, whose picker shows another column
     session$flushReact()
-    session$setInputs(accross_condition = "diet")
+    session$setInputs(across_condition = "diet")
     expect_null(session$returned())
-    session$setInputs(singleGeneGo = 2)
+    session$setInputs(singleEntityGo = 2)
     expect_equal(session$returned()$params$group_by, "diet")
   })
 })
 
 test_that("the comparison picker says the tests are unadjusted Welch tests and points to Differential (issue 60)", {
   ds <- changeable_dataset("Lipidomics")
-  testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
+  testServer(single_entity_server, args = list(dataset = ds$handle), {
     data <- ds$handle$processed()
     do.call(session$setInputs, gene_inputs(data, "diet"))
     picker <- as.character(output$chooseComparisons_ui$html)

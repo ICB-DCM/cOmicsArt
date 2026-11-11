@@ -4,7 +4,7 @@ TABS <- c(
   "Sample Correlation", "PCA", "ML Classification",
   "ML Classification (supervised)", "Differential Analysis",
   "Differential Analysis (2 comparisons)", "Heatmap",
-  "Single Gene Visualisations"
+  "Single Entity"
 )
 
 test_that("Lipidomics: the R code of every tab draws its figure", {

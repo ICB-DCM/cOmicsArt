@@ -187,7 +187,7 @@ heatmap_server <- function(id, dataset){moduleServer(
       selection <- list(selected = selected, data = data, params = params)
       # entity_selection() gives NULL without annotation or groups
       if (is.null(selected) || nrow(selected) < 2){
-        info_text("The selection results in fewer than two rows. Please revise to have at least two. For single gene visualisation check out the tab Single gene visualisation.")
+        info_text(paste0("The selection results in fewer than two rows. Please revise to have at least two. For a single entity check out the tab ", module_title("single_entity"), "."))
       } else if (nrow(selected) > 100) {
         pending(selection)
         showModal(modalDialog(
