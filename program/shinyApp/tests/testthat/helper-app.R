@@ -26,7 +26,7 @@ IDS <- list(
   tabs = "tabsetPanel1",
   data_tab = "Data selection",
   pre_tab = "Pre-processing",
-  upload_sidebar = "upload-sidebar_data_selection",
+  upload_sidebar = "upload-sidebar",
   status = "upload-debug",
   # One entry per Upload source: sidebar `tab`, omic-type input, `files`
   # (file input ID -> fixture) and the `upload` button.

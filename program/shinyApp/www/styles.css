@@ -48,7 +48,7 @@ body, label, input, button, select, h4, h3, h2 {
   color: #add8e6;
   text-decoration: underline;
 }
-#upload-sidebar_data_selection {
+.well.sidebar-upload {
     background-color: #70BF4F47;
 }
 #preprocessing-sidebar_pre_processing {
