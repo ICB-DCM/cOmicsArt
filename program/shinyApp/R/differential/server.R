@@ -3,15 +3,15 @@
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(results, params, version) with
 #   results: the result per comparison ("Treatment:Control"), as
-#     performSigAnalysis() returns it (DESeq2 results or the own test's table)
+#     perform_differential_analysis() returns it (DESeq2 results or the own test's table)
 #   params: what the run used (the R-code templates read them as
-#     parameters$SigAna): preprocessing, comparisons, compare_within,
+#     parameters$differential): preprocessing, comparisons, compare_within,
 #     test_method, data_stage, padjust_method, significance_level, method
 #     ("DESeq2" or the test), and once the overview is drawn its choices
 #     comparisons_to_visualize, sig_to_look_at, visualization_method (the
 #     names the UpSet template reads)
 #   version: the Dataset version it was computed on
-significance_analysis_server <- function(id, dataset){
+differential_server <- function(id, dataset){
   moduleServer(
     id,
     function(input,output,session){
@@ -30,9 +30,9 @@ significance_analysis_server <- function(id, dataset){
       file_path <- paste0("/www/",session$token,"/")
       show_overview <- function(show, select = FALSE){
         if (show) {
-          showTab("significance_analysis_results", "Multiple_Comparisons_Visualizations", select = select)
+          showTab("differential_results", "Multiple_Comparisons_Visualisations", select = select)
         } else {
-          hideTab("significance_analysis_results", "Multiple_Comparisons_Visualizations")
+          hideTab("differential_results", "Multiple_Comparisons_Visualisations")
         }
       }
       show_overview(FALSE)
@@ -41,7 +41,7 @@ significance_analysis_server <- function(id, dataset){
       # module scopes destroyed (observers, outputs and inputs with them)
       remove_comparison_tabs <- function(){
         for (tab_id in sig_ana_reactive$tab_ids) {
-          removeTab("significance_analysis_results", target = tab_id)
+          removeTab("differential_results", target = tab_id)
           session$destroy(tab_id)
         }
         sig_ana_reactive$tab_ids <- character(0)
@@ -134,7 +134,7 @@ significance_analysis_server <- function(id, dataset){
         )
       })
       # UI to choose visualization method
-      output$chooseVisualization_ui <- renderUI({
+      output$chooseVisualisation_ui <- renderUI({
         req(input$comparisons_to_visualize)
         # only if the number of comparisons is less than 5, have Venn diagram as option
         if(length(input$comparisons_to_visualize) < 5){
@@ -144,7 +144,7 @@ significance_analysis_server <- function(id, dataset){
         }
         selectInput(
           inputId = ns("visualization_method"),
-          label = "Visualization method",
+          label = "Visualisation method",
           choices = choices,
           selected = input$visualization_method
         )
@@ -186,7 +186,7 @@ significance_analysis_server <- function(id, dataset){
             choices = choices,
             multiple = T,
             selected = input$intersection_high
-          ) %>% helper(type = "markdown", content = "SigAna_Intersections"),
+          ) %>% helper(type = "markdown", content = module_help("differential", "intersections")),
           # Download highlighted intersections as table
           downloadButton(
             outputId = ns("downloadIntersections"),
@@ -196,7 +196,7 @@ significance_analysis_server <- function(id, dataset){
         )
       })
 
-      output$significance_analysis_info <- renderText({sig_ana_reactive$info_text})
+      output$differential_info <- renderText({sig_ana_reactive$info_text})
       output$Significant_Plot_final <- renderPlot({
         req(sig_ana_reactive$plot_last)
         print(sig_ana_reactive$plot_last)
@@ -223,7 +223,7 @@ significance_analysis_server <- function(id, dataset){
         test_method <- if (!deseq) input$test_method %||% "Welch-Test"
         # the data the run used, also for the volcano annotation
         data <- dataset$data(stage)
-        sig_results <- try_run(performSigAnalysis(
+        sig_results <- try_run(perform_differential_analysis(
           data = data,
           dds = dds,
           preprocessing = preprocessing,
@@ -250,7 +250,7 @@ significance_analysis_server <- function(id, dataset){
         tab_ids <- paste0("comparison", input$significanceGo, "_", seq_along(comparisons))
         for (idx in seq_along(comparisons)) {
           contrast <- strsplit(comparisons[idx], ":")[[1]]
-          appendTab("significance_analysis_results", results_tab_ui(
+          appendTab("differential_results", results_tab_ui(
             id = ns(tab_ids[idx]),
             title = comparisons[idx],
             value = tab_ids[idx],
@@ -275,7 +275,7 @@ significance_analysis_server <- function(id, dataset){
         if (length(comparisons) > 1) {
           show_overview(TRUE, select = TRUE)
         } else {
-          showTab("significance_analysis_results", target = tab_ids[1], select = TRUE)
+          showTab("differential_results", target = tab_ids[1], select = TRUE)
         }
       })
       # update the plot whenever the user changes the visualization method
@@ -396,7 +396,7 @@ significance_analysis_server <- function(id, dataset){
       output$getR_Code_Sig <- rcode_download("differential", "Intersections", function(file) {
         params <- result$get()$params
         rcode_zip(
-          file, dataset$code_context(), UPSET_PLOT_PIPELINE, "SigAna", params,
+          file, dataset$code_context(), DIFFERENTIAL_UPSET_PIPELINE, "differential", params,
           params$data_stage
         )
       })
@@ -424,7 +424,7 @@ significance_analysis_server <- function(id, dataset){
         print(sig_ana_reactive$plot_last)
         dev.off()
 
-        fun_LogIt(session, message = "## Differential analysis {.tabset .tabset-fade}")
+        fun_LogIt(session, message = paste0("## ", module_title("differential"), " {.tabset .tabset-fade}"))
         fun_LogIt(session, message = "### Info")
         # log which tests were performed
         if(identical(params$method, "DESeq2")){
@@ -477,21 +477,21 @@ significance_analysis_server <- function(id, dataset){
             scroll_box(width = "100%", height = "300px"))
           fun_LogIt(session, message = "\n")
         }
-        fun_LogIt(session, message = paste0(
-          "**Overview Plot** - Shown are ", params$sig_to_look_at, " entities with a p-value < ",
+        fun_LogIt(session, message = module_report_line(
+          "differential", "Overview plot: shown are ", params$sig_to_look_at, " entities with a p-value < ",
           params$significance_level,
           ". The plot shows the intersection of entities that are significant in the comparisons you selected (",
           paste0(comparisons, collapse = ", "), ")."
         ))
-        fun_LogIt(session, message = paste0(
-          "**Overview Plot** - ![Differential Analysis](",tmp_filename,")"
+        fun_LogIt(session, message = module_report_line(
+          "differential", "![", module_title("differential"), "](",tmp_filename,")"
         ))
-        if(isTruthy(input$NotesSigAna) & !(isEmpty(input$NotesSigAna))){
-          fun_LogIt(session, message = add_notes_report(shiny::markdown(input$NotesSigAna)))
+        if(isTruthy(input$NotesDifferential) & !(isEmpty(input$NotesDifferential))){
+          fun_LogIt(session, message = add_notes_report(shiny::markdown(input$NotesDifferential)))
         }
 
         fun_LogIt(session, message = "### Publication Snippet")
-        fun_LogIt(session, message = snippet_SigAna(data = NULL, params = list(SigAna = params)))
+        fun_LogIt(session, message = snippet_differential(data = NULL, params = list(differential = params)))
 
         removeNotification(notificationID)
         showNotification(ui = "Report Saved!",type = "message", duration = 1)

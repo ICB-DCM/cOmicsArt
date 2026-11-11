@@ -1,8 +1,8 @@
-significance_analysis_sidebar_ui<- function(ns){
+differential_sidebar_ui<- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    class = "sidebar-differential",
-    h5(" ") %>% helper(type = "markdown", content = "SigAna_Choices"),
+    class = module_sidebar_class("differential"),
+    h5(" ") %>% helper(type = "markdown", content = module_help("differential", "choices")),
     uiOutput(outputId = ns("UseBatch_ui")),
     uiOutput(outputId = ns("type_of_comparison_ui")),
     uiOutput(outputId = ns("chooseComparisons_ui")),
@@ -36,26 +36,26 @@ significance_analysis_sidebar_ui<- function(ns){
 }
 
 # Main panel
-significance_analysis_main_ui <- function(ns){
+differential_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
-    htmlOutput(outputId = ns("significance_analysis_info"), container = pre),
+    htmlOutput(outputId = ns("differential_info"), container = pre),
     hidden(div(id = ns("Significance_div"),
       tabsetPanel(
-        id = ns("significance_analysis_results"),
+        id = ns("differential_results"),
         tabPanel(
-          title = "Result Visualization",
-          value = "Multiple_Comparisons_Visualizations",
+          title = "Result Visualisation",
+          value = "Multiple_Comparisons_Visualisations",
           plotOutput(outputId = ns("Significant_Plot_final")),
           # UI to select comparisons to visualize
           splitLayout(  # Only used for questionmark
             cellWidths = c("26%", "74%"),
             cellArgs = list(style = "padding: 15px"),
-            h4("Visualization Choices") %>% helper(type = "markdown", content = "SigAna_Vis"),
+            h4("Visualisation Choices") %>% helper(type = "markdown", content = module_help("differential", "visualisation")),
             NULL
           ),
           uiOutput(outputId = ns("chooseComparisonsToVisualize_ui")),
-          uiOutput(outputId = ns("chooseVisualization_ui")),
+          uiOutput(outputId = ns("chooseVisualisation_ui")),
           # Choose what genes to look at (e.g. significant, upregulated, downregulated)
           uiOutput(outputId = ns("chooseGenesToLookAt_ui")),
           hr(style = "border-top: 1px solid #000000;"),
@@ -121,7 +121,7 @@ significance_analysis_main_ui <- function(ns){
             style = "border: 1px solid silver:", cellWidths = c("50%", "50%"),
             cellArgs = list(style = "padding: 15px"),
             div(textAreaInput(
-              inputId = ns("NotesSigAna"),
+              inputId = ns("NotesDifferential"),
               label = "Notes:",
               placeholder = NOTES_PlACEHOLDER,
               width = "1000px"
@@ -136,18 +136,18 @@ significance_analysis_main_ui <- function(ns){
 }
 
 # Complete UI
-significance_analysis_UI <- function(id){
+differential_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span("6. Differential Analysis")), 
-    value = "Differential Analysis",
+    title = tagList(tags$span(module_tab_title("differential"))), 
+    value = module_tab_value("differential"),
     id = ns("tab"),
     fluid = T,
-    h4("Differential Analysis"),
+    h4(module_title("differential")),
     # sidebar
-    significance_analysis_sidebar_ui(ns),
+    differential_sidebar_ui(ns),
     # main
-    significance_analysis_main_ui(ns)
+    differential_main_ui(ns)
   )
 }

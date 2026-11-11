@@ -362,9 +362,9 @@ plot_loadings_matrix_info <- list(
 )
 
 # --- Significance Analysis ---
-performSigAnalysis_info <- list(
-  foo = performSigAnalysis,
-  name = "performSigAnalysis",
+perform_differential_analysis_info <- list(
+  foo = perform_differential_analysis,
+  name = "perform_differential_analysis",
   # data and dds: the stage's data and DESeq2 object (NULL unless vst_DESeq),
   # which the script's Pre-processing and batch correction leave behind
   input_mapping = list(
@@ -399,7 +399,7 @@ volcano_plot_info <- list(
   foo = volcano_plot,
   name = "volcano_plot",
   input_mapping = list(
-    result = "sig_results[[parameters$SigAna$comp]]"
+    result = "sig_results[[parameters$differential$comp]]"
   ),
   to_util = FALSE,
   plot_name = "volcano_plt"

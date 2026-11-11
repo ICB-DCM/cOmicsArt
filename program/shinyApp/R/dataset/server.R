@@ -45,7 +45,7 @@ dataset_server <- function(id, upload, selection, preprocessing){
     collect("single_gene", single_gene_visualisation_server("single_gene_visualisation", handle))
     collect("pca", pca_server("pca", handle))
     collect("heatmap", heatmap_server("heatmap", handle))
-    collect("differential", significance_analysis_server("differential", handle))
+    collect("differential", differential_server("differential", handle))
     # reads the genes the Heatmap saved from results()$heatmap
     collect("enrichment", enrichment_analysis_Server("enrichment_analysis", handle))
 

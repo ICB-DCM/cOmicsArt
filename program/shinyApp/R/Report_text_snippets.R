@@ -151,11 +151,11 @@ snippet_pca_loadings_matrix <- function(
   return(snippet)
 }
   
-snippet_SigAna <- function(
+snippet_differential <- function(
     data,
     params
 ){
-  par <- params$SigAna
+  par <- params$differential
   snippet <- c()
   if (identical(par$method, "DESeq2")) {
     snippet <- paste0(snippet, "Differential expression analysis was performed using the DESeq2 package (v. ", packageVersion("DESeq2"), ") (", print(clean_citation(citation('DESeq2')), style = "text"), "). ")

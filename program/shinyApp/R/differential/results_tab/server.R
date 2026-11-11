@@ -11,7 +11,7 @@
 #' @param alpha Numeric significance threshold of the run
 #' @param deseq Logical, whether DESeq2 made the result
 #' @param data The SummarizedExperiment the run used (volcano annotation)
-#' @param run_params The run's parameters (parameters$SigAna in the R code)
+#' @param run_params The run's parameters (parameters$differential in the R code)
 #' @param code_context function giving the Dataset's code_context() for the
 #'   R code
 #' @return A reactive: the volcano's settings, list(th_psig, th_lfc, anno)
@@ -56,7 +56,7 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
     item_params <- function(item) {
       v <- volcano()
       c(run_params, list(
-        # the name performSigAnalysis() gives this comparison's result
+        # the name perform_differential_analysis() gives this comparison's result
         comp = paste(contrast, collapse = ":"),
         raw = VOLCANO_ITEMS[[item]]$raw,
         th_psig = v$th_psig, th_lfc = v$th_lfc, anno_vector = v$anno_vector
@@ -76,10 +76,10 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
       report_button <- paste0("only2Report_", item)
       observeEvent(input[[report_button]], {
         plot_report(
-          session, "Differential analysis - Volcano", "VOLCANO_",
+          session, paste(module_title("differential"), "- Volcano"), "VOLCANO_",
           save = function(file) ggsave(file, plot = item_plot(item), device = "png"),
-          info = paste("**VOLCANO** - Underlying Volcano Comparison:", contrast[1], "vs", contrast[2]),
-          snippet = snippet_SigAna(data = NULL, params = list(SigAna = item_params(item)))
+          info = module_report_line("differential", "Underlying Volcano Comparison: ", contrast[1], " vs ", contrast[2]),
+          snippet = snippet_differential(data = NULL, params = list(differential = item_params(item)))
         )
       })
       output[[paste0("SavePlot_", item)]] <- plot_download(
@@ -90,7 +90,7 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
       if (VOLCANO_ITEMS[[item]]$single) {
         output[[paste0("getR_Code_", item)]] <- rcode_download("differential", item, function(file) {
           params <- item_params(item)
-          rcode_zip(file, code_context(), VOLCANO_PIPELINE, "SigAna", params, params$data_stage)
+          rcode_zip(file, code_context(), DIFFERENTIAL_VOLCANO_PIPELINE, "differential", params, params$data_stage)
         })
       }
     })
