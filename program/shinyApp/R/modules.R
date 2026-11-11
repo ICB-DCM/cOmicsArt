@@ -52,6 +52,8 @@ module_download_label <- function(id) gsub("[^A-Za-z0-9]", "", module_title(id))
 
 # The start of the module's report lines, e.g. "**PCA**"
 module_report_prefix <- function(id) paste0("**", module_title(id), "**")
+# A report line of the module: its prefix, " - " and the pasted `...`
+module_report_line <- function(id, ...) paste0(module_report_prefix(id), " - ", ...)
 
 # A help file of the module (helpfiles/<id>_<topic>.md), as shinyhelper's
 # `content`, e.g. module_help("pca", "choices")
