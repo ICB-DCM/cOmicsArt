@@ -54,7 +54,7 @@ ui <- shiny::fluidPage(
     id = "UsefulLinks",
     splitLayout(
       cellWidths = c("75%", "5%", "20%"),
-      DownloadReport_ui("DownloadTestModule"),
+      report_ui("report"),
       NULL,
       div(
         style = "display: inline-block; float:left;",

@@ -19,7 +19,7 @@ server <- function(input,output,session){
   
   
 # Download Report pdf ----
-  DownloadReport_server("DownloadTestModule")
+  report_server("report")
   
 # Layout upon Start ----
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
