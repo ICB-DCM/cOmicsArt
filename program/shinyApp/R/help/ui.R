@@ -1,7 +1,7 @@
-help_tab_sidebar_panel <- sidebarPanel(
+help_sidebar_ui <- function() sidebarPanel(
   id = "sidebar_help_tab",
   h4("Sidebar"),
-  div(id="firstQ",p("Here you can select parameters which are important for your analysis.") %>% helper(type = "markdown", content = "helpTab_question")),
+  div(id="firstQ",p("Here you can select parameters which are important for your analysis.") %>% helper(type = "markdown", content = module_help("help", "question"))),
   br(),
   div(
     id = "ImageSelectArea",
@@ -43,7 +43,7 @@ help_tab_sidebar_panel <- sidebarPanel(
 
 
 
-help_tab_main_panel <- mainPanel(
+help_main_ui <- function() mainPanel(
   id = "mainPanel_help_tab",
   h4("Main Panel",id = "Test"),
   actionButton(
@@ -112,15 +112,15 @@ help_tab_main_panel <- mainPanel(
 )
 
 
-help_tab_panel <- tabPanel(
-  title = tagList(icon("home"), tags$span("Welcome to cOmicsArt")), 
-  value = "Welcome to comicsArt",
+help_ui <- function() tabPanel(
+  title = tagList(icon("home"), tags$span(module_title("help"))), 
+  value = module_tab_value("help"),
   id = "help_tab",
   fluid = T,
   h4("User Help"),
   ################################################################################
   # Data Selection
   ################################################################################
-  help_tab_sidebar_panel,
-  help_tab_main_panel
+  help_sidebar_ui(),
+  help_main_ui()
 )

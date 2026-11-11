@@ -137,7 +137,7 @@ ml_main_ui <- function(ns){
             inputId = ns("only2Report_cluster"),
             label = "Send only to Report"
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         splitLayout(
           style = "border: 1px solid silver:",
           cellWidths = c("70%", "30%"),
@@ -147,7 +147,7 @@ ml_main_ui <- function(ns){
             label = "Get underlying R code and data",
             icon = icon("code")
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         splitLayout(
           style = "border: 1px solid silver:",
           cellWidths = c("70%", "30%"),
@@ -213,7 +213,7 @@ ml_main_ui <- function(ns){
             inputId = ns("only2Report_svm"),
             label = "Send only to Report"
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         splitLayout(
           style = "border: 1px solid silver:",
           cellWidths = c("70%", "30%"),
@@ -223,7 +223,7 @@ ml_main_ui <- function(ns){
             label = "Get underlying R code and data",
             icon = icon("code")
           )
-        ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
         splitLayout(
           style = "border: 1px solid silver:",
           cellWidths = c("70%", "30%"),

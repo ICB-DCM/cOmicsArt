@@ -98,7 +98,7 @@ ui <- shiny::fluidPage(
     ################################################################################
     # Tab Selection w Upload
     ################################################################################
-    help_tab_panel,
+    help_ui(),
     data_selection_panel,
     preprocessing_ui("preprocessing"),
     sample_correlation_ui(NS("dataset_1", "sample_correlation")),

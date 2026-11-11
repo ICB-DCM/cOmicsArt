@@ -27,7 +27,7 @@ local({
     "fun_LogIt.R", "fun_readInSampleTable.R", "module_DownloadReport.R"
   ))
   loaded_first <- c("constants", "utils")
-  loaded_last <- c("data_selection", "help_tab", "code_generation")
+  loaded_last <- c("data_selection", "code_generation")
 
   # 1. core files, then any other file directly in R/
   for (file in core) source(file)

@@ -116,7 +116,7 @@ server <- function(input,output,session){
   output$WelcomePage <- renderImage({
     req(input$ImageSelect == "WelcomePage")  # Only render when WelcomePage is selected
     list(
-      src = "www/WelcomPage.png",
+      src = "www/WelcomePage.png",
       contentType = "image/png",
       width = paste0(input$ImageWidth,"%"),
       height = input$ImageHeight
