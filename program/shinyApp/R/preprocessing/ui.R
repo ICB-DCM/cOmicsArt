@@ -6,7 +6,8 @@
 preprocessing_sidebar_ui <- function(id){
   ns <- NS(id)
   sidebarPanel(
-    id = ns("sidebar_pre_processing"),
+    id = ns("sidebar"),
+    class = module_sidebar_class("preprocessing"),
     #########################################
     # Do Center & scaling + potential other pre-processing stuff
     #########################################
@@ -22,7 +23,7 @@ preprocessing_sidebar_ui <- function(id){
                   "Miscellaneous"),
       selected = NULL,
       multiple = FALSE
-    ) %>% helper(type = "markdown", content = "PreProcessing_Procedures"),
+    ) %>% helper(type = "markdown", content = module_help("preprocessing", "procedures")),
 
     # Second dropdown: Options based on Processing Type
     uiOutput(outputId = ns("dynamic_options_ui")),
@@ -32,7 +33,7 @@ preprocessing_sidebar_ui <- function(id){
 
 
     uiOutput(outputId = ns("formula_sub_ui")),
-    uiOutput(outputId = ns("batch_effect_ui")) %>% helper(type = "markdown", content = "PreProcessing_Batch"),
+    uiOutput(outputId = ns("batch_effect_ui")) %>% helper(type = "markdown", content = module_help("preprocessing", "batch")),
     actionButton(
       inputId = ns("get_preprocessing"),
       label = "Get Pre-Processing",
@@ -47,7 +48,7 @@ preprocessing_sidebar_ui <- function(id){
 preprocessing_main_ui <- function(id){
   ns <- NS(id)
   mainPanel(
-    id = ns("mainpanel_pre_processing"),
+    id = ns("main"),
     # Statistics to the data
     htmlOutput(outputId = ns("summary"), container = pre),
     # shown while there is a run
@@ -188,11 +189,11 @@ preprocessing_main_ui <- function(id){
 preprocessing_ui <- function(id){
   ns <- NS(id)
   tabPanel(
-    title = tagList(tags$span("2. Pre-processing")),
-    value = "Pre-processing",
-    id = ns("pre_processing_panel"),
+    title = tagList(tags$span(module_tab_title("preprocessing"))),
+    value = module_tab_value("preprocessing"),
+    id = ns("tab"),
     fluid = T,
-    h4("Data Pre-processing"),
+    h4(module_title("preprocessing")),
     preprocessing_sidebar_ui(id),
     preprocessing_main_ui(id)
   )
