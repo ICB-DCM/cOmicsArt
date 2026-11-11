@@ -1,10 +1,11 @@
 # ML Classification UI Module
 # Phase 2: k-means implementation
 
-ml_classification_sidebar_panel <- function(ns){
+ml_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    h4("ML Classification Settings") %>% helper(type = "markdown", content = "ML_Classification_Overview"),
+    class = module_sidebar_class("ml"),
+    h4("ML Classification Settings") %>% helper(type = "markdown", content = module_help("ml", "overview")),
 
     # Method type selection
     radioButtons(
@@ -20,7 +21,7 @@ ml_classification_sidebar_panel <- function(ns){
       condition = "input.ml_method_type == 'unsupervised'",
       ns = ns,
 
-      h5("Unsupervised Method Options") %>% helper(type = "markdown", content = "ML_Classification_Unsupervised"),
+      h5("Unsupervised Method Options") %>% helper(type = "markdown", content = module_help("ml", "unsupervised")),
 
       selectInput(
         inputId = ns("unsupervised_method"),
@@ -72,7 +73,7 @@ ml_classification_sidebar_panel <- function(ns){
       condition = "input.ml_method_type == 'supervised'",
       ns = ns,
 
-      h5("Supervised Method Options") %>% helper(type = "markdown", content = "ML_Classification_Supervised"),
+      h5("Supervised Method Options") %>% helper(type = "markdown", content = module_help("ml", "supervised")),
 
       selectInput(
         inputId = ns("supervised_method"),
@@ -113,7 +114,7 @@ ml_classification_sidebar_panel <- function(ns){
   )
 }
 
-ml_classification_main_panel <- function(ns){
+ml_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
 
@@ -261,17 +262,17 @@ ml_classification_main_panel <- function(ns){
   )
 }
 
-ml_classification_UI <- function(id){
+ml_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span("5. ML Classification")),
-    value = "ML Classification",
+    title = tagList(tags$span(module_tab_title("ml"))),
+    value = module_tab_value("ml"),
     id = ns("tab"),
     fluid = TRUE,
 
-    h4("ML Classification"),
-    ml_classification_sidebar_panel(ns),
-    ml_classification_main_panel(ns)
+    h4(module_title("ml")),
+    ml_sidebar_ui(ns),
+    ml_main_ui(ns)
   )
 }

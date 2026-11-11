@@ -411,9 +411,9 @@ run_kmeans_analysis_info <- list(
   name = "run_kmeans_analysis",
   input_mapping = list(
     data = "data",
-    k = "parameters$MLClassification$k_clusters",
-    filter_genes = "parameters$MLClassification$filter_genes_unsupervised",
-    n_genes = "parameters$MLClassification$n_genes_unsupervised"
+    k = "parameters$ml$k_clusters",
+    filter_genes = "parameters$ml$filter_genes_unsupervised",
+    n_genes = "parameters$ml$n_genes_unsupervised"
   ),
   output_name = "kmeans_result",
   to_util = TRUE,
@@ -429,7 +429,7 @@ render_kmeans_plot_info <- list(
   input_mapping = list(
     kmeans_result = "kmeans_result",
     data = "data",
-    condition_column = "parameters$MLClassification$condition_overlay"
+    condition_column = "parameters$ml$condition_overlay"
   ),
   to_util = FALSE,
   plot_name = "cluster_plot"
@@ -440,10 +440,10 @@ run_svm_classification_info <- list(
   name = "run_svm_classification",
   input_mapping = list(
     data = "data",
-    condition_column = "parameters$MLClassification$condition_column_supervised",
-    filter_genes = "parameters$MLClassification$filter_genes_supervised",
-    n_genes = "parameters$MLClassification$n_genes_supervised",
-    kernel = "parameters$MLClassification$svm_kernel %||% 'radial'"
+    condition_column = "parameters$ml$condition_column_supervised",
+    filter_genes = "parameters$ml$filter_genes_supervised",
+    n_genes = "parameters$ml$n_genes_supervised",
+    kernel = "parameters$ml$svm_kernel %||% 'radial'"
   ),
   output_name = "svm_result",
   to_util = TRUE,

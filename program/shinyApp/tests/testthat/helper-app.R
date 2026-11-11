@@ -115,9 +115,9 @@ IDS <- list(
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "ML Classification" = list(
-      go = "dataset_1-ml_classification-run_clustering",
-      out = "#dataset_1-ml_classification-cluster_plot",
-      rcode = "#dataset_1-ml_classification-getR_Code_cluster"
+      go = "dataset_1-ml-run_clustering",
+      out = "#dataset_1-ml-cluster_plot",
+      rcode = "#dataset_1-ml-getR_Code_cluster"
     ),
     "Differential Analysis" = list(
       go = "dataset_1-differential-significanceGo",
@@ -128,10 +128,10 @@ IDS <- list(
     ),
     "ML Classification (supervised)" = list(
       tab = "ML Classification",
-      set = list("dataset_1-ml_classification-ml_method_type" = "supervised"),
-      go = "dataset_1-ml_classification-run_classification",
-      out = "#dataset_1-ml_classification-svm_plot",
-      rcode = "#dataset_1-ml_classification-getR_Code_svm"
+      set = list("dataset_1-ml-ml_method_type" = "supervised"),
+      go = "dataset_1-ml-run_classification",
+      out = "#dataset_1-ml-svm_plot",
+      rcode = "#dataset_1-ml-getR_Code_svm"
     ),
     # the overview of several comparisons is only shown for more than one;
     # the comparisons are Lipidomics diet groups

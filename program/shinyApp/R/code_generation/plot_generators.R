@@ -75,11 +75,11 @@ VOLCANO_PIPELINE <- list(
 )
 
 # --- ML Classification ---
-KMEANS_CLUSTERING_PIPELINE <- list(
+ML_KMEANS_PIPELINE <- list(
   run_kmeans_analysis_info,
   render_kmeans_plot_info
 )
-SVM_CLASSIFICATION_PIPELINE <- list(
+ML_SVM_PIPELINE <- list(
   run_svm_classification_info,
   render_svm_plot_info
 )
