@@ -9,7 +9,7 @@ test_that("Upload, Selection and the Dataset's Pre-processing fill Dataset 1", {
     session$setInputs(`upload-omic_type_testdata` = "Lipidomics", first_visit = FALSE)
     session$setInputs(`upload-EasyTestForUser` = 1)
     session$setInputs(`selection-add_dataset` = 1)
-    dataset <- datasets$live()$dataset_1$handle
+    dataset <- registry$datasets()$dataset_1$handle
     # a Dataset is its run
     expect_null(dataset$data("raw"))
     session$setInputs(
@@ -64,7 +64,7 @@ test_that("'Add as Dataset' gives Dataset 1 the Selection; changing the Upload's
     session$setInputs(`upload-EasyTestForUser` = 1)
     select(c("CD_CD_HFD", "HFD_HFD_CD"))  # 6 + 6 samples
     session$setInputs(`selection-add_dataset` = 1)
-    dataset <- datasets$live()$dataset_1$handle
+    dataset <- registry$datasets()$dataset_1$handle
     # the Upload's Selection keeps its state and stays editable
     select("CD_CD_HFD")
     expect_equal(input$`selection-sample_selection`, "CD_CD_HFD")

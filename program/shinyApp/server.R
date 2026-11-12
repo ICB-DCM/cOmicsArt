@@ -54,19 +54,9 @@ server <- function(input,output,session){
       description = "You pressed next - redirection triggered",
     )
   
-  # Check if the cookie is present and update the output
-  # On page load, check if the cookie exists
-  observe({
-    shinyjs::runjs("
-      if (!checkHasBeenBeforeCookie()) {
-        Shiny.setInputValue('first_visit', true);
-      } else {
-        Shiny.setInputValue('first_visit', false);
-      }
-    ")
-  })
-
-  # A first visit stays on the Welcome tab, later ones go to the Upload
+  # A first visit stays on the Welcome tab, later ones go to the Upload;
+  # input$first_visit is the page's cookie, read on start
+  # (javascript_functions.js)
   observeEvent(input$first_visit, {
     if (!input$first_visit) updateTabsetPanel(session, "tabsetPanel1", selected = "upload")
   })
@@ -190,21 +180,23 @@ server <- function(input,output,session){
 # Datasets ----
   # every "Add as Dataset" adds a Dataset of the Upload and its current
   # Selection (dataset_registry()); the Upload's Selection keeps its state
-  datasets <- dataset_registry(session)
-  observeEvent(selection$add(), {
-    datasets$add(new_dataset_origin(
+  registry <- dataset_registry(session)
+  requested <- eventReactive(selection$add(), {
+    new_dataset_origin(
       selection$selected(), upload$raw(), upload$omic_type(), upload$organism(),
       upload_report = upload$report()
-    ))
+    )
   })
+  # beyond the soft cap only after a warning
+  confirmed <- dataset_cap_server(
+    "dataset_cap", n = reactive(length(registry$datasets())), requested = requested
+  )
+  observeEvent(confirmed(), registry$add(confirmed()))
   # the id of a Dataset to remove (no button yet)
-  observeEvent(input$remove_dataset, datasets$remove(input$remove_dataset))
+  observeEvent(input$remove_dataset, registry$remove(input$remove_dataset))
 
 # Download Report ----
   # the report of the open Dataset, else of the last one added
-  report_server("report", reactive({
-    live <- names(datasets$live())
-    if (isTRUE(input$tabsetPanel1 %in% live)) input$tabsetPanel1 else live[length(live)]
-  }))
+  report_server("report", registry$current)
 
 }

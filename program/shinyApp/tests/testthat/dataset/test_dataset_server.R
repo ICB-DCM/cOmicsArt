@@ -22,7 +22,7 @@ accessors <- function(handle){
     raw = handle$data("raw"), processed = handle$processed(), deseq = handle$deseq(),
     selection = handle$selection(), preprocessing = handle$preprocessing(),
     omic_type = handle$omic_type(), organism = handle$organism(),
-    name = handle$name(), code_context = handle$code_context()
+    code_context = handle$code_context()
   )
 }
 # Dataset 1's folder in the testServer() session
@@ -33,8 +33,9 @@ test_that("before a run the Dataset is empty", {
   testServer(dataset_server, args = module_args(), {
     session$flushReact()
     handle <- session$returned
-    # the module's id (dataset_<k> in the app)
+    # the module's id (dataset_<k> in the app) and the registry's name
     expect_equal(handle$id, id)
+    expect_equal(handle$name(), "Lipidomics_1")
     for (value in accessors(handle)) expect_null(value)
     expect_equal(handle$results(), list())
   })
@@ -47,7 +48,7 @@ test_added <- function(added, expr, fake = TRUE){
   expr <- substitute(expr)
   test_env <- parent.frame()
   if (fake) local_fake_preprocessing(test_env)
-  eval(bquote(testServer(dataset_server, args = list(id = "dataset_1", origin = .(added)), {
+  eval(bquote(testServer(dataset_server, args = list(id = "dataset_1", name = "Lipidomics_1", origin = .(added)), {
     local_session_report(session, .(test_env))
     create_dataset_dir(session, "dataset_1", dataset_report_lines(.(added)))
     session$flushReact()
@@ -123,7 +124,6 @@ test_that("the Dataset's Upload context is its run's", {
     session$flushReact()
     expect_equal(handle$organism(), "Human")
     expect_equal(handle$omic_type(), "Lipidomics")
-    expect_equal(handle$name(), "Lipidomics")
     expect_equal(handle$selection(), all_lipids$params)
     expect_equal(handle$code_context()$parameters$organism, "Human")
   })

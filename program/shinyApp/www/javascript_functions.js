@@ -197,8 +197,10 @@ $(document).ready(function() {
     );
   });
 });
-// "Don't show again" of the warning beyond the soft cap on Datasets
-// (dataset_registry()): the cookie, read once the session starts
+// The cookies the server reads, once the session starts: the first visit
+// (server.R) and "Don't show again" of the warning beyond the soft cap on
+// Datasets (dataset_cap_server("dataset_cap"))
 $(document).on('shiny:connected', function() {
-  Shiny.setInputValue('skip_dataset_cap', getCookie('skipDatasetCapWarning') === 'true');
+  Shiny.setInputValue('first_visit', !checkHasBeenBeforeCookie());
+  Shiny.setInputValue('dataset_cap-skip', getCookie('skipDatasetCapWarning') === 'true');
 });

@@ -14,15 +14,15 @@ report_ui <- function(id){
 # server ----
 # Renders the report of a Dataset, the Report.md in its folder
 # www/<token>/<dataset id>/, and links the html. `dataset_id`: reactive, the
-# Dataset's id (empty without a Dataset)
+# Dataset's id (NULL without a Dataset)
 report_server <- function(id, dataset_id){
   moduleServer(
     id,
     function(input,output,session){
       observeEvent(input$DownloadReport,{
         dataset <- dataset_id()
-        report <- if (length(dataset) == 1) file.path(dataset_dir(session, dataset), "Report.md")
-        if(length(report) == 1 && file.exists(report)){
+        report <- file.path(dataset_dir(session, dataset), "Report.md")
+        if(!is.null(dataset) && file.exists(report)){
           show_toast(
             title = "Generating Report....please wait",
             type = "info",
