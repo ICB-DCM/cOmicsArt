@@ -1,4 +1,4 @@
-# tests for the module table and its helpers in R/modules.R
+# tests for the modules and their helpers in R/modules.R
 
 test_that("an unknown module id fails, also a title in place of the id", {
   expect_equal(module_title("sample_correlation"), "Sample Correlation")
@@ -7,7 +7,7 @@ test_that("an unknown module id fails, also a title in place of the id", {
   expect_error(module_title("PCA"), "Unknown module")
 })
 
-test_that("a Dataset's tabs are numbered in roman numerals, in the table's order", {
+test_that("a Dataset's tabs are numbered in roman numerals, in DATASET_TABS order", {
   expect_equal(DATASET_TABS, c(
     "preprocessing", "sample_correlation", "pca", "ml", "differential",
     "heatmap", "single_entity", "enrichment"

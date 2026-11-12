@@ -418,7 +418,7 @@ differential_server <- function(id, dataset){
         res <- req(result$get())
         params <- res$params
         notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- file.path(getwd(), report_dir(session), paste(id,Sys.time(),".png",sep="_"))
+        tmp_filename <- report_file(session, paste(id,Sys.time(),".png",sep="_"))
         png(tmp_filename)
         print(sig_ana_reactive$plot_last)
         dev.off()

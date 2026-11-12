@@ -9,6 +9,8 @@
 # Differential Analysis) in the Dataset's namespace; what the analysis modules
 # return is in results(), by module. Each writes its report lines into the
 # Dataset's folder (report_dir()), which the app creates (create_dataset_dir()).
+# Shows its analysis tabs while it is pre-processed and opens its
+# Pre-processing tab on a confirmed Selection.
 # Returns the Dataset handle (dataset_handle())
 dataset_server <- function(id, upload, selection){
   moduleServer(id, function(input, output, session){
@@ -36,11 +38,22 @@ dataset_server <- function(id, upload, selection){
     observeEvent(upload$done(), set_run(NULL))
     observeEvent(upload$cleared(), set_run(NULL))
     observeEvent(upload$annotated(), set_run(NULL))
-    observeEvent(selection$confirmed(), set_run(NULL))
+    # a confirmed Selection opens the Dataset's Pre-processing tab
+    observeEvent(selection$confirmed(), {
+      set_run(NULL)
+      updateTabsetPanel(session, "tabs", selected = "preprocessing")
+    })
     observeEvent(preprocessing$failed(), set_run(NULL))
     observeEvent(preprocessing$result(), set_run(preprocessing$result()))
 
     handle <- dataset_handle(id, function(name) ds[[name]])
+
+    # the analysis tabs show while the Dataset is pre-processed; the version
+    # changes once per new Dataset, run or clear, not on every change of the
+    # controls (version 0 at the start hides them)
+    observeEvent(ds$version, {
+      if (is.null(handle$processed())) hide_tabs() else show_tabs(handle$omic_type())
+    })
 
     # Analysis modules; each returns a reactive with its results on the
     # current version (NULL or empty when there are none), kept in

@@ -19,11 +19,8 @@ server <- function(input,output,session){
   
   
 # Layout upon Start ----
-  # Dataset 1 shows after an Upload, its analysis tabs after a Pre-processing
-  # the input id of Dataset 1's tabset (dataset_ui())
-  dataset_1_tabs <- NS("dataset_1", "tabs")
+  # Dataset 1 shows after an Upload (its tabs: dataset_server())
   hideTab(inputId = "tabsetPanel1", target = "dataset_1")
-  hide_tabs(dataset_1_tabs)
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----
@@ -224,8 +221,8 @@ server <- function(input,output,session){
       organism = upload$organism()
     ))
     fun_LogIt(session, message = "<br>")
+    # dataset_server() opens its Pre-processing tab
     showTab(inputId = "tabsetPanel1", target = "dataset_1", select = TRUE)
-    updateTabsetPanel(session, dataset_1_tabs, selected = "preprocessing")
   })
   
 # Dataset ----
@@ -237,13 +234,5 @@ server <- function(input,output,session){
 # Download Report ----
   # the report of Dataset 1
   report_server("report", datasets[["1"]])
-
-  # the analysis tabs show while Dataset 1 is pre-processed; its version
-  # changes once per new Dataset, run or clear, not on every change of the
-  # controls
-  observeEvent(datasets[["1"]]$version(), {
-    dataset <- datasets[["1"]]
-    if (is.null(dataset$processed())) hide_tabs(dataset_1_tabs) else show_tabs(dataset_1_tabs, dataset$omic_type())
-  })
 
 }

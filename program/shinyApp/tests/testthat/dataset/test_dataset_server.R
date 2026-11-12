@@ -11,11 +11,8 @@ run_all <- preprocessing_run(all_lipids, "Lipidomics", LOG10)
 run_two_diets <- preprocessing_run(two_diets, "Lipidomics", LOG10, run = 2, raw = lipids, organism = "Mouse")
 
 # reactiveVals in place of the returns of the Upload and Selection modules,
-# after an Upload of all Lipidomics data. Unless `real_preprocessing`, the
-# Dataset's Pre-processing is a fake whose run the test sets with
-# preprocessing$result() (local_fake_preprocessing()), until `env` ends.
-module_args <- function(real_preprocessing = FALSE, env = parent.frame()){
-  if (!real_preprocessing) local_fake_preprocessing(env)
+# after an Upload of all Lipidomics data
+module_args <- function(){
   list(
     upload = list(
       done = reactiveVal(1), raw = reactiveVal(lipids),
@@ -38,6 +35,7 @@ accessors <- function(handle){
 }
 
 test_that("before a run the Dataset is empty", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     session$flushReact()
     handle <- session$returned
@@ -50,7 +48,7 @@ test_that("before a run the Dataset is empty", {
 
 test_that("the Dataset's own Pre-processing run reaches processed()", {
   test_env <- environment()
-  testServer(dataset_server, args = c(module_args(real_preprocessing = TRUE), id = "dataset_1"), {
+  testServer(dataset_server, args = c(module_args(), id = "dataset_1"), {
     local_session_report(session, test_env)
     create_dataset_dir(session, "dataset_1")
     handle <- session$returned
@@ -69,6 +67,7 @@ test_that("the Dataset's own Pre-processing run reaches processed()", {
 })
 
 test_that("a confirmed Selection empties the Dataset; editing the Selection alone doesn't change it", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     preprocessing$result(run_all)
@@ -88,6 +87,7 @@ test_that("a confirmed Selection empties the Dataset; editing the Selection alon
 })
 
 test_that("a successful run pre-processes the Dataset, a failed one takes it back", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     fire(selection$confirmed)
@@ -116,6 +116,7 @@ test_that("a successful run pre-processes the Dataset, a failed one takes it bac
 })
 
 test_that("a run on another Selection replaces the Dataset's run in one step", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     fire(selection$confirmed)
@@ -132,6 +133,7 @@ test_that("a run on another Selection replaces the Dataset's run in one step", {
 })
 
 test_that("the Dataset's Upload context is its run's", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     # run with another organism than the Upload's now
@@ -147,6 +149,7 @@ test_that("the Dataset's Upload context is its run's", {
 
 test_that("a new Upload, Clear or gene annotation clears the Dataset", {
   for (event in c("done", "cleared", "annotated")) {
+    local_fake_preprocessing()
     testServer(dataset_server, args = module_args(), {
       handle <- session$returned
       fire(selection$confirmed)
@@ -163,6 +166,7 @@ test_that("a new Upload, Clear or gene annotation clears the Dataset", {
 })
 
 test_that("code_context() is the context of the Dataset's run, none before a run", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     selection$selected(two_diets)
@@ -178,6 +182,7 @@ test_that("code_context() is the context of the Dataset's run, none before a run
 })
 
 test_that("fake_dataset() has the accessors of the real handle", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     expect_named(fake_dataset(), names(session$returned))
   })
