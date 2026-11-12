@@ -1,4 +1,4 @@
-# Every module's id and title (issues 62, 65). The id names the module in the
+# Every module's id and title. The id names the module in the
 # code: its folder R/<id>/, its functions (<id>_ui, <id>_server, ...), its
 # namespace, its entry in a Dataset's results(), its section in the R code
 # (parameters$<id>) and its tab's value (tabsetPanel's showTab()/hideTab()

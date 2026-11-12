@@ -264,7 +264,7 @@ enrichment_server <- function(id, dataset){
         if (params$ora_or_gse == "OverRepresentation_Analysis") {
           params$UniverseOfGene <- input$UniverseOfGene %||% "default"
           # Ensembl IDs of the background; "before pre-processing" is the
-          # Selection (see .scratch/discussion_necessary)
+          # Selection
           params["universe"] <- list(switch(
             params$UniverseOfGene,
             after_pre_process = rownames(data),
