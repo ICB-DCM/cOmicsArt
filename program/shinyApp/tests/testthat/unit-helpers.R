@@ -80,25 +80,20 @@ local_fake_preprocessing <- function(env = parent.frame()){
   )
 }
 
-# Arguments for testServer(dataset_server, ...): the Upload's events after
-# one Upload and no "Add as Dataset" yet; without an origin the Dataset needs
-# no folder, so a test can set its run with preprocessing$result(...) after
-# local_fake_preprocessing()
-dataset_args <- function(){
-  list(
-    upload = list(done = reactiveVal(1), annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)),
-    add = reactiveVal(NULL)
-  )
-}
+# Arguments for testServer(dataset_server, ...): an "Add as Dataset" of all
+# of the Lipidomics test data. The registry makes the Dataset's folder, so
+# without one a test can set the Dataset's run with preprocessing$result(...)
+# after local_fake_preprocessing()
+dataset_args <- function() list(origin = test_origin())
 
 # The origin (new_dataset_origin()) of an "Add as Dataset" of all of the test
 # data for `omic_type`, or of its `selection`
-test_origin <- function(omic_type = "Lipidomics", selection = NULL, n = 1, organism = NULL,
+test_origin <- function(omic_type = "Lipidomics", selection = NULL, organism = NULL,
                         upload_report = NULL){
   data <- test_data(omic_type)
   new_dataset_origin(
     selection %||% resolve_selection(data, list()), data, omic_type, organism,
-    upload_report = upload_report, n = n
+    upload_report = upload_report
   )
 }
 

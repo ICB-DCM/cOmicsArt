@@ -197,3 +197,8 @@ $(document).ready(function() {
     );
   });
 });
+// "Don't show again" of the warning beyond the soft cap on Datasets
+// (dataset_registry()): the cookie, read once the session starts
+$(document).on('shiny:connected', function() {
+  Shiny.setInputValue('skip_dataset_cap', getCookie('skipDatasetCapWarning') === 'true');
+});

@@ -19,8 +19,6 @@ server <- function(input,output,session){
   
   
 # Layout upon Start ----
-  # Dataset 1 shows after an Upload (its tabs: dataset_server())
-  hideTab(inputId = "tabsetPanel1", target = "dataset_1")
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----
@@ -177,8 +175,7 @@ server <- function(input,output,session){
 # Upload ----
   upload <- upload_server("upload")
 
-  # the Selection controls show after an Upload (a Dataset drops on its own
-  # Upload events: dataset_server())
+  # the Selection controls show after an Upload
   observeEvent(upload$done(), shinyjs::showElement("selection-mainPanel_other"))
   # as before the first Upload
   observeEvent(upload$cleared(), shinyjs::hideElement("selection-mainPanel_other"))
@@ -190,43 +187,24 @@ server <- function(input,output,session){
     upload_done = upload$done
   )
 
-# Dataset ----
-  # the origin (new_dataset_origin()) of each "Add as Dataset"
-  add <- reactiveVal(NULL)
-  # the module id starts with a letter so its IDs are valid CSS selectors
-  datasets <- list("1" = dataset_server("dataset_1", upload, add))
-
-# Add as Dataset ----
-  # Dataset 1 of the Upload and its current Selection; the Upload's Selection
-  # keeps its state
-  add_dataset <- function(){
-    add(new_dataset_origin(
-      selection$selected(), upload$raw(), upload$omic_type(), upload$organism(),
-      upload_report = upload$report(), n = (add()$n %||% 0) + 1
-    ))
-  }
-  # Dataset 1 with a Pre-processing run is replaced only after a confirmation
+# Datasets ----
+  # every "Add as Dataset" adds a Dataset of the Upload and its current
+  # Selection (dataset_registry()); the Upload's Selection keeps its state
+  datasets <- dataset_registry(session)
   observeEvent(selection$add(), {
-    if (is.null(datasets[["1"]]$processed())) {
-      add_dataset()
-    } else {
-      showModal(modalDialog(
-        "This replaces Dataset 1 and discards its Pre-processing and analyses.",
-        title = "Replace Dataset 1?",
-        footer = tagList(
-          modalButton("Cancel"),
-          actionButton("replace_dataset", "Replace")
-        )
-      ))
-    }
+    datasets$add(new_dataset_origin(
+      selection$selected(), upload$raw(), upload$omic_type(), upload$organism(),
+      upload_report = upload$report()
+    ))
   })
-  observeEvent(input$replace_dataset, {
-    removeModal()
-    add_dataset()
-  })
+  # the id of a Dataset to remove (no button yet)
+  observeEvent(input$remove_dataset, datasets$remove(input$remove_dataset))
 
 # Download Report ----
-  # the report of Dataset 1
-  report_server("report", datasets[["1"]])
+  # the report of the open Dataset, else of the last one added
+  report_server("report", reactive({
+    live <- names(datasets$live())
+    if (isTRUE(input$tabsetPanel1 %in% live)) input$tabsetPanel1 else live[length(live)]
+  }))
 
 }

@@ -23,9 +23,11 @@ AIRWAY <- list(
   precompiled = "../../www/Transcriptomics_only_precompiled-LS.RDS"
 )
 
+# The IDs are Dataset 1's (dataset_1); dataset_ids(k) gives those of
+# dataset_<k>.
 IDS <- list(
-  # the top-level tabs: Welcome, Upload, Dataset 1; Dataset 1's own tabs have
-  # the module ids as values
+  # the top-level tabs: Welcome, Upload, a tab per Dataset; a Dataset's own
+  # tabs have the module ids as values
   tabs = "tabsetPanel1",
   upload_tab = "upload",
   dataset_tab = "dataset_1",
@@ -218,13 +220,28 @@ IDS <- list(
 # Long default: app start loads ~45 packages, DESeq2 and enrichment are slow.
 TIMEOUT <- as.numeric(Sys.getenv("SHINYTEST2_TIMEOUT", 120000))
 
+# The tests allow 5 Datasets before the soft-cap warning (max_datasets())
 start_app <- function(name) {
   shinytest2::AppDriver$new(
     app_dir = "../..", name = name,
     load_timeout = as.numeric(Sys.getenv("SHINYTEST2_LOAD_TIMEOUT", 300000)),
     timeout = TIMEOUT, height = 1000, width = 1400,
-    check_names = FALSE  # known duplicate output IDs, not this test's concern
+    check_names = FALSE,  # known duplicate output IDs, not this test's concern
+    options = list(cOmicsArt.max_datasets = 5)
   )
+}
+
+# IDS for the Dataset `dataset` (its k, dataset_<k>) instead of Dataset 1
+dataset_ids <- function(dataset = 1) {
+  swap <- function(x) gsub("dataset_1", paste0("dataset_", dataset), x, fixed = TRUE)
+  rec <- function(x) {
+    if (is.list(x)) {
+      x <- lapply(x, rec)
+      if (!is.null(names(x))) names(x) <- swap(names(x))
+      x
+    } else if (is.character(x)) swap(x) else x
+  }
+  rec(IDS)
 }
 
 set_and_wait <- function(app, ...) {
@@ -250,17 +267,18 @@ fill_source <- function(app, source, omic) {
   for (id in names(s$files)) app$upload_file(!!id := s$files[[id]])
 }
 
-# Open the tab of the module `module` (its id) in Dataset 1.
-open_tab <- function(app, module) {
-  set_and_wait(app, !!IDS$tabs := IDS$dataset_tab)
-  set_and_wait(app, !!IDS$dataset_tabs := module)
+# Open the tab of the module `module` (its id) in the Dataset `dataset`.
+open_tab <- function(app, module, dataset = 1) {
+  ids <- dataset_ids(dataset)
+  set_and_wait(app, !!ids$tabs := ids$dataset_tab)
+  set_and_wait(app, !!ids$dataset_tabs := module)
 }
 
-# The open tab: Dataset 1's tab of the module, or the top-level tab if it
-# isn't Dataset 1
+# The open tab: a Dataset's tab of the module, or the top-level tab if it
+# isn't a Dataset
 open_tab_value <- function(app) {
   tab <- app$get_value(input = IDS$tabs)
-  if (identical(tab, IDS$dataset_tab)) app$get_value(input = IDS$dataset_tabs) else tab
+  if (isTRUE(grepl("^dataset_[0-9]+$", tab))) app$get_value(input = paste0(tab, "-tabs")) else tab
 }
 
 # Click "Add as Dataset" after a successful Upload. Waits for the tab
@@ -332,24 +350,25 @@ expect_processed_dim <- function(app, n_rows, n_samples) {
 # `type`/`procedure` are the two pre-processing dropdowns; NULL = defaults.
 # Returns the violin R-code zip (invisibly).
 # `options`: further inputs by IDS$pre name, set in order after the procedure,
-# e.g. list(threshold = 100, batch = "batch_factor").
-preprocess <- function(app, type = NULL, procedure = NULL, options = list()) {
+# e.g. list(threshold = 100, batch = "batch_factor"). `dataset`: its k.
+preprocess <- function(app, type = NULL, procedure = NULL, options = list(), dataset = 1) {
+  ids <- dataset_ids(dataset)
   # also when coming back from an analysis tab: hidden outputs don't update
-  open_tab(app, IDS$pre_tab)
-  if (!is.null(type)) set_and_wait(app, !!IDS$processing_type := type)
-  if (!is.null(procedure)) set_and_wait(app, !!IDS$procedure := procedure)
-  for (name in names(options)) set_and_wait(app, !!IDS$pre[[name]] := options[[name]])
-  click_and_wait(app, IDS$preprocess)
-  expect_output_shown(app, paste0("#", IDS$pre_out))
+  open_tab(app, ids$pre_tab, dataset)
+  if (!is.null(type)) set_and_wait(app, !!ids$processing_type := type)
+  if (!is.null(procedure)) set_and_wait(app, !!ids$procedure := procedure)
+  for (name in names(options)) set_and_wait(app, !!ids$pre[[name]] := options[[name]])
+  click_and_wait(app, ids$preprocess)
+  expect_output_shown(app, paste0("#", ids$pre_out))
   expect_no_app_errors(app, "Pre-processing")
-  expect_download(app, IDS$pre_rcode)  # returns the R-code zip
+  expect_download(app, ids$pre_rcode)  # returns the R-code zip
 }
 
-# Open an analysis tab, run it with defaults and apply the generic checks.
-# Returns the tab's R-code zip (invisibly).
-visit_tab <- function(app, tab) {
-  m <- IDS$modules[[tab]]
-  open_tab(app, m$tab)
+# Open an analysis tab of the Dataset `dataset` (its k), run it with defaults
+# and apply the generic checks. Returns the tab's R-code zip (invisibly).
+visit_tab <- function(app, tab, dataset = 1) {
+  m <- dataset_ids(dataset)$modules[[tab]]
+  open_tab(app, m$tab, dataset)
   for (id in names(m$set)) set_and_wait(app, !!id := m$set[[id]])
   click_and_wait(app, m$go)
   for (sel in m$after) {
