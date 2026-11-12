@@ -9,6 +9,9 @@
 #   cleared: counts up when the File Input is cleared
 #   source, omic_type: of the last successful Upload, like raw
 #   organism: the organism of the gene annotation, NULL before one
+#   report: the report lines of the last successful Upload and its gene
+#     annotation (also in the session's report), a Dataset's report starts
+#     with them
 upload_server <- function(id){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
@@ -24,6 +27,12 @@ upload_server <- function(id){
     done <- reactiveVal(NULL)
     annotated <- reactiveVal(NULL)
     cleared <- reactiveVal(NULL)
+    report_lines <- reactiveVal(NULL)
+    # writes `lines` into the session's report and adds them to the Upload's
+    report_upload <- function(lines){
+      for (line in lines) fun_LogIt(session, message = line)
+      report_lines(c(isolate(report_lines()), lines))
+    }
     vi <- reactiveValues(
       passed = FALSE,                   # Visual inspection passed
       changed = FALSE,                  # Data changed during VI
@@ -92,15 +101,12 @@ upload_server <- function(id){
     )
 
 ## Gene annotation ----
+    # "[optional] Add Annotation" and the gene annotation controls for
+    # Transcriptomics only; closed after an Upload of another omic type
     observeEvent(omic_type(),{
-      output$AddGeneSymbols_ui <- NULL
-      output$AddGeneSymbols_organism_ui <- NULL
-      # "[optional] Add Annotation" for Transcriptomics only, closed again
-      # after an Upload of another omic type
-      shinyjs::toggleElement("geneAnno_toggle_button", condition = omic_type() == "Transcriptomics")
-      if (omic_type() != "Transcriptomics") shinyjs::hide("geneAnno_toggle")
-
-      if(omic_type() == "Transcriptomics"){
+      transcriptomics <- omic_type() == "Transcriptomics"
+      shinyjs::toggleElement("geneAnno_toggle_button", condition = transcriptomics)
+      if(transcriptomics){
         output$AddGeneSymbols_ui <- renderUI({
           actionButton(
             inputId = ns("AddGeneSymbols"),
@@ -114,6 +120,10 @@ upload_server <- function(id){
           choices = c("Mouse genes (GRCm39)", "Human genes (GRCh38.p14)"),
           selected = "Mouse genes (GRCm39)"
         )})
+      } else {
+        output$AddGeneSymbols_ui <- NULL
+        output$AddGeneSymbols_organism_ui <- NULL
+        shinyjs::hide("geneAnno_toggle")
       }
     })
 
@@ -193,12 +203,10 @@ upload_server <- function(id){
           removeModal()
           return()
         }
-        fun_LogIt(session,
-          message = module_report_line("upload", "Gene Annotation (SYMBOL and gene type) was added")
-        )
-        fun_LogIt(session,
-          message = module_report_line("upload", "chosen Organism: ", input$AddGeneSymbols_organism)
-        )
+        report_upload(c(
+          module_report_line("upload", "Gene Annotation (SYMBOL and gene type) was added"),
+          module_report_line("upload", "chosen Organism: ", input$AddGeneSymbols_organism)
+        ))
 
         output$debug <- renderText({"<font color=\"#00851d\"><b>Added gene annotation</b></font>"})
         # Align the rows based on matching annotation
@@ -657,11 +665,6 @@ upload_server <- function(id){
         ),
         changed_during_vi = vi$changed
       )
-      if(source == "testdata"){
-        fun_LogIt(session,
-          message = paste0("<font color=\"#FF0000\"><b>**Attention** - Test Data set used</b></font>")
-        )
-      }
       # only the last status message is shown
       if(length(upload$messages) > 0){
         upload_status <- tail(upload$messages, 1)
@@ -690,7 +693,12 @@ upload_server <- function(id){
       done(commit()$n)
 
       report <- upload_report(source, type, upload_files(), dim(raw()))
-      for(line in report$log) fun_LogIt(session, message = line)
+      # a new Upload: its lines only
+      report_lines(NULL)
+      report_upload(c(
+        if (source == "testdata") "<font color=\"#FF0000\"><b>**Attention** - Test Data set used</b></font>",
+        report$log
+      ))
       show_toast(
         title = report$toast$title,
         text = report$toast$text,
@@ -705,6 +713,7 @@ upload_server <- function(id){
       done = reactive(done()),
       raw = reactive(raw()),
       annotated = reactive(annotated()),
+      report = reactive(report_lines()),
       cleared = reactive(cleared()),
       source = reactive(uploaded_from()),
       omic_type = reactive(omic_type()),

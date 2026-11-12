@@ -1,23 +1,17 @@
 ### Pre-processing module server
-# Runs the Pre-processing on the Selection and shows, saves and reports it.
+# Runs the Pre-processing on the Dataset's Selection and shows, saves and
+# reports it.
 # Arguments:
-#   upload: reactive, the Upload's SummarizedExperiment
-#   omic_type: reactive, the Upload's omic type
-#   selected: reactive, the Dataset's Selection (resolve_selection()), fixed
-#     on "Add as Dataset": its data is
-#     what a run pre-processes, the controls and the R code read
-#   selection_added: reactive, changes on each "Add as Dataset";
-#     clears the result
-#   upload_done: reactive, set after each successful Upload; clears the
-#     result
-#   organism: reactive, the Upload's organism (NULL without a gene
-#     annotation); a run keeps the one it ran with
+#   origin: reactive, the Dataset's origin (new_dataset_origin()), NULL
+#     without one: a run pre-processes its Selection's data with its omic type
+#     and keeps its raw data and organism; the controls offer choices for it.
+#     A new origin or none clears the result.
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
-#     after a failed run, a new Upload or an "Add as Dataset"; set once at
-#     the end of a successful run, so a new run is the done event
+#     after a failed run or a new origin; set once at the end of a successful
+#     run, so a new run is the done event
 #   failed: counts up after each run that failed
-preprocessing_server <- function(id, upload, omic_type, selected, selection_added, upload_done, organism){
+preprocessing_server <- function(id, origin){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
@@ -31,16 +25,12 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
 
     react_mean_sd_plot <- reactiveVal(NULL)
 
-    # the Selection's data the controls offer choices for: as of the last
-    # Upload or "Add as Dataset"
-    selection_data <- reactive({
-      upload_done()
-      selection_added()
-      isolate(selected()$data)
-    })
-    # a new Upload or "Add as Dataset": the run is not theirs
-    observeEvent(selection_added(), result(NULL))
-    observeEvent(upload_done(), result(NULL))
+    # the Selection's data the controls offer choices for
+    selection_data <- reactive(req(origin())$selection$data)
+    omic_type <- reactive(req(origin())$omic_type)
+    raw <- reactive(req(origin())$raw)
+    # a new origin or none: the run is not of it
+    observeEvent(origin(), result(NULL), ignoreNULL = FALSE, ignoreInit = TRUE)
 
 ## UI section ----
     # Dynamically update second dropdown based on Processing Type
@@ -115,18 +105,16 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
 
     # Update the batch effect UI based on the available columns
     output$batch_effect_ui <- renderUI({
-      req(upload_done())
       selectInput(
         inputId = ns("batch_column"),
         label = "[optional] Select Batch Effect Column",
         choices = batch_column_choices(
-          upload(), input$preprocessing_procedure, input$deseq_factors
+          raw(), input$preprocessing_procedure, input$deseq_factors
         ),
         selected = "NULL"
       )
     })
     output$formula_sub_ui <- renderUI({
-      req(upload_done())
       req(input$preprocessing_procedure)
       design <- design_inputs(selection_data(), input$preprocessing_procedure)
       if (is.null(design)) return(NULL)
@@ -167,12 +155,11 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
     })
 
     output$violin_color_ui <- renderUI({
-      req(selected())
       selectInput(
         inputId = ns("violin_color"),
         label = "Color the violin plot by:",
-        choices = c(colnames(colData(upload()))),
-        selected = c(colnames(colData(upload())))[1],
+        choices = c(colnames(colData(raw()))),
+        selected = c(colnames(colData(raw())))[1],
         multiple = F
       )
     })
@@ -266,7 +253,9 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
       )
       # the input's "NULL" choice is none
       batch_column <- if (!identical(input$batch_column, "NULL")) input$batch_column
-      selection <- selected()
+      dataset <- origin()
+      if (is.null(dataset)) return()
+      selection <- dataset$selection
       selected_data <- selection$data
 
       # returns NULL for `res`
@@ -280,7 +269,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
       res <- tryCatch(
         run_preprocessing(
           data = selected_data,
-          omic_type = omic_type(),
+          omic_type = dataset$omic_type,
           options = options,
           batch_column = batch_column
         ),
@@ -294,14 +283,14 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_adde
       if (is.null(res)) return()
       run <- new_preprocessing_run(
         res, options, batch_column, selection,
-        raw = upload(), omic_type = omic_type(), organism = organism(),
+        raw = dataset$raw, omic_type = dataset$omic_type, organism = dataset$organism,
         run = input$get_preprocessing
       )
       data <- run_data(run)
 
       # everything that can fail before anything is shown or returned
       summary <- preprocessing_summary(
-        dim(upload()), data, options$preprocessing_procedure, res$warnings
+        dim(dataset$raw), data, options$preprocessing_procedure, res$warnings
       )
       mean_and_obj <- vsn::meanSdPlot(as.matrix(assay(data)), plot=FALSE)
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")

@@ -1,16 +1,9 @@
 # tests for the Pre-processing module in R/preprocessing/server.R
 lipids <- test_data("Lipidomics")
 
-# The module's arguments for all of `data` after an Upload
+# The module's arguments: the origin of an "Add as Dataset" of all of `data`
 module_args <- function(data, omic_type){
-  list(
-    upload = reactive(data),
-    omic_type = reactive(omic_type),
-    selected = reactive(resolve_selection(data, list())),
-    selection_added = reactive(NULL),
-    upload_done = reactive(1),
-    organism = reactive(NULL)
-  )
+  list(origin = reactiveVal(new_dataset_origin(resolve_selection(data, list()), data, omic_type)))
 }
 # testServer on the module after a log10 run of all Lipidomics data, the
 # violins coloured by diet and both plots saved as PNG; `expr` can read the
@@ -160,12 +153,10 @@ test_that("a failed batch correction counts as a failed run", {
   })
 })
 
-test_that("the result area shows only while there is a run: not after a failed one, a new Upload or Selection", {
+test_that("the result area shows only while there is a run: not after a failed one, a new origin or none", {
   shown <- local_shown()
   test_env <- environment()
-  args <- modifyList(module_args(lipids, "Lipidomics"), list(
-    selection_added = reactiveVal(NULL), upload_done = reactiveVal(1)
-  ))
+  args <- module_args(lipids, "Lipidomics")
   testServer(preprocessing_server, args = args, {
     local_session_report(session, test_env)
     session$flushReact()
@@ -187,13 +178,18 @@ test_that("the result area shows only while there is a run: not after a failed o
     expect_null(session$returned$result())
     session$setInputs(filter_threshold = 0)
     session$setInputs(get_preprocessing = 4)
-    args$selection_added(1)
+    # "Add as Dataset" again, with the same Selection
+    args$origin(modifyList(args$origin(), list(n = 2)))
     session$flushReact()
     expect_false(shown("data_summary"))
+    expect_null(session$returned$result())
     session$setInputs(get_preprocessing = 5)
-    args$upload_done(2)
+    expect_true(shown("data_summary"))
+    # the Dataset is dropped (a new Upload)
+    args$origin(NULL)
     session$flushReact()
     expect_false(shown("data_summary"))
+    expect_null(session$returned$result())
   })
 })
 
@@ -267,9 +263,11 @@ test_that("the violin R code draws the colouring the control shows", {
   })
 })
 
-test_that("the R code carries the Upload's organism after a gene annotation", {
+test_that("the R code carries the Dataset's organism after a gene annotation", {
   test_env <- environment()
-  args <- modifyList(module_args(lipids, "Lipidomics"), list(organism = reactive("Mouse genes (GRCm39)")))
+  args <- list(origin = reactiveVal(new_dataset_origin(
+    resolve_selection(lipids, list()), lipids, "Lipidomics", organism = "Mouse genes (GRCm39)"
+  )))
   testServer(preprocessing_server, args = args, {
     local_session_report(session, test_env)
     session$setInputs(
