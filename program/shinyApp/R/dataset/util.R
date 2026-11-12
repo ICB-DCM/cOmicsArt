@@ -63,3 +63,30 @@ dataset_handle <- function(id, get){
     }
   )
 }
+
+
+### The Dataset's tabs
+# hide_tabs() and show_tabs() act on the tabset "tabs" (dataset_ui()) of the
+# Dataset whose dataset_server() calls them; showTab()/hideTab() add the
+# Dataset's namespace.
+
+# The analysis tabs of a Dataset: every tab of DATASET_TABS but
+# Pre-processing
+analysis_tabs <- function() setdiff(DATASET_TABS, "preprocessing")
+
+# No analysis tabs: before a successful Pre-processing
+hide_tabs <- function(){
+  for (id in analysis_tabs()) hideTab(inputId = "tabs", target = id)
+}
+
+# The analysis tabs after a successful Pre-processing; Enrichment Analysis
+# only for Transcriptomics.
+show_tabs <- function(omic_type){
+  for (id in analysis_tabs()) {
+    if (id == "enrichment" && omic_type != "Transcriptomics") {
+      hideTab(inputId = "tabs", target = id)
+    } else {
+      showTab(inputId = "tabs", target = id)
+    }
+  }
+}

@@ -109,7 +109,7 @@ annotation_picker <- function(id, label, ns, dataset, side = c("samples", "entit
 plot_report <- function(session, title, stem, save, info, notes = NULL, snippet = NULL){
   note <- showNotification("Saving to Report...", duration = 0)
   on.exit(removeNotification(note))
-  file <- file.path(getwd(), report_dir(session), paste0(stem, Sys.time(), ".png"))
+  file <- report_file(session, paste0(stem, Sys.time(), ".png"))
   save(file)
   lines <- c(
     report_heading(title),

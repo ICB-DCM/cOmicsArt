@@ -28,28 +28,51 @@ create_session_dir <- function(session){
   session_dir(session)
 }
 
-# Create the folder of the Dataset `id` (dataset_<k>), www/<token>/<id>/, in
-# the session's folder. Its Report.md starts as a copy of the session's report
-# so far; from then on fun_LogIt() writes the Dataset's lines into it, and the
-# Upload and Selection lines into it as well. (Dataset 1 is created at session
-# start, so its copy is the header only.) Returns the folder's path.
+# A Dataset's id (and its namespace and folder name): dataset_<k>
+DATASET_ID_PATTERN <- "dataset_[0-9]+"
+
+# The folder of the Dataset `id`: www/<token>/<id>/
+dataset_dir <- function(session, id) file.path(session_dir(session), id)
+
+# The folders of every Dataset created so far
+dataset_dirs <- function(session){
+  dirs <- list.dirs(session_dir(session), recursive = FALSE)
+  dirs[grepl(paste0("^", DATASET_ID_PATTERN, "$"), basename(dirs))]
+}
+
+# Create the folder of the Dataset `id` (dataset_dir()). Its Report.md starts
+# as a copy of the session's report so far; from then on fun_LogIt() writes
+# the Dataset's lines into it, and the Upload and Selection lines into it as
+# well. (Dataset 1 is created at session start, so its copy is the header
+# only.) Returns the folder's path.
 create_dataset_dir <- function(session, id){
-  dataset_dir <- file.path(session_dir(session), id)
-  dir.create(dataset_dir, showWarnings = FALSE)
+  dir <- dataset_dir(session, id)
+  dir.create(dir, showWarnings = FALSE)
   file.copy(
-    file.path(session_dir(session), "Report.md"), file.path(dataset_dir, "Report.md"),
+    file.path(session_dir(session), "Report.md"), file.path(dir, "Report.md"),
     overwrite = TRUE
   )
-  dataset_dir
+  dir
+}
+
+# The Dataset a module belongs to: the Dataset's id its namespace starts
+# with (dataset_<k>-), NULL for modules outside a Dataset
+module_dataset <- function(session){
+  ns <- session$ns("")
+  id <- regmatches(ns, regexpr(paste0("^", DATASET_ID_PATTERN, "(?=-)"), ns, perl = TRUE))
+  if (length(id)) id
 }
 
 # The folder a module writes its report lines and report images into: inside
-# a Dataset (its namespace starts with the Dataset's id, dataset_<k>-) the
-# Dataset's folder www/<token>/dataset_<k>/, else the session's www/<token>/
+# a Dataset its folder (dataset_dir()), else the session's www/<token>/
 report_dir <- function(session){
-  dataset <- regmatches(session$ns(""), regexpr("^dataset_[0-9]+(?=-)", session$ns(""), perl = TRUE))
-  if (length(dataset)) file.path(session_dir(session), dataset) else session_dir(session)
+  dataset <- module_dataset(session)
+  if (is.null(dataset)) session_dir(session) else dataset_dir(session, dataset)
 }
+
+# The absolute path of the report file `name` (e.g. a png) of the module
+# `session`, in its report_dir()
+report_file <- function(session, name) file.path(getwd(), report_dir(session), name)
 
 # Adds 1 to the reactiveVal `counter` (NULL counts as 0); modules use it to
 # signal an event that can repeat
@@ -266,29 +289,6 @@ check_and_install_packages <- function(package_names) {
     if (!requireNamespace(package, quietly = TRUE)) {
       # If not installed, install the package
       BiocManager::install(package)
-    }
-  }
-}
-
-# The analysis tabs of a Dataset: every tab of DATASET_TABS but
-# Pre-processing
-analysis_tabs <- function() setdiff(DATASET_TABS, "preprocessing")
-
-# hide_tabs() and show_tabs() act on the Dataset's tabset `tabset`, an input
-# id such as "dataset_1-tabs".
-# No analysis tabs: before a successful Pre-processing
-hide_tabs <- function(tabset){
-  for (id in analysis_tabs()) hideTab(inputId = tabset, target = id)
-}
-
-# The analysis tabs after a successful Pre-processing; Enrichment Analysis
-# only for Transcriptomics.
-show_tabs <- function(tabset, omic_type){
-  for (id in analysis_tabs()) {
-    if (id == "enrichment" && omic_type != "Transcriptomics") {
-      hideTab(inputId = tabset, target = id)
-    } else {
-      showTab(inputId = tabset, target = id)
     }
   }
 }

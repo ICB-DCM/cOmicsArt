@@ -1,43 +1,43 @@
-# Every module's id, title and tab (issues 62, 65). The id names the module
-# in the code: its folder R/<id>/, its functions (<id>_ui, <id>_server, ...),
-# its namespace, its entry in a Dataset's results(), its section in the R code
+# Every module's id and title (issues 62, 65). The id names the module in the
+# code: its folder R/<id>/, its functions (<id>_ui, <id>_server, ...), its
+# namespace, its entry in a Dataset's results(), its section in the R code
 # (parameters$<id>) and its tab's value (tabsetPanel's showTab()/hideTab()
 # target and the CSS a[data-value=...] in www/styles.css). The title is what
-# users see: the tab, the report and, without spaces, the download names. `tab`
-# is the module's place among a Dataset's tabs, NA for modules without one
-# there. Changing a title, an id or the order is one line here; the strings
-# below are derived from it.
-# The last three are the Dataset itself, the welcome tab and the report link.
-MODULES <- data.frame(
-  id = c(
-    "upload", "selection", "preprocessing", "sample_correlation", "pca", "ml",
-    "differential", "heatmap", "single_entity", "enrichment",
-    "dataset", "help", "report"
-  ),
-  title = c(
-    "Upload", "Selection", "Pre-processing", "Sample Correlation", "PCA", "ML Classification",
-    "Differential Analysis", "Heatmap", "Single Entity", "Enrichment Analysis",
-    "Dataset", "Welcome to cOmicsArt", "Report"
-  ),
-  tab = c(
-    NA, NA, 1, 2, 3, 4,
-    5, 6, 7, 8,
-    NA, NA, NA
-  )
+# users see: the tab, the report and, without spaces, the download names.
+# Changing a title or an id is one line here; the strings below are derived
+# from it.
+MODULES <- c(
+  upload = "Upload",
+  selection = "Selection",
+  preprocessing = "Pre-processing",
+  sample_correlation = "Sample Correlation",
+  pca = "PCA",
+  ml = "ML Classification",
+  differential = "Differential Analysis",
+  heatmap = "Heatmap",
+  single_entity = "Single Entity",
+  enrichment = "Enrichment Analysis",
+  # no tab in a Dataset: the Dataset itself, the welcome tab, the report link
+  dataset = "Dataset",
+  help = "Welcome to cOmicsArt",
+  report = "Report"
 )
 
 # The modules with a tab in a Dataset, in tab order
-DATASET_TABS <- MODULES$id[!is.na(MODULES$tab)][order(MODULES$tab[!is.na(MODULES$tab)])]
+DATASET_TABS <- c(
+  "preprocessing", "sample_correlation", "pca", "ml", "differential",
+  "heatmap", "single_entity", "enrichment"
+)
 
 module_title <- function(id){
-  if (!id %in% MODULES$id) stop("Unknown module '", id, "'", call. = FALSE)
-  MODULES$title[MODULES$id == id]
+  if (!id %in% names(MODULES)) stop("Unknown module '", id, "'", call. = FALSE)
+  MODULES[[id]]
 }
 
 # The label of the module's tab in a Dataset, e.g. "III. PCA"
 module_tab_title <- function(id){
   title <- module_title(id)
-  number <- MODULES$tab[MODULES$id == id]
+  number <- match(id, DATASET_TABS)
   if (is.na(number)) stop("Module '", id, "' has no tab in a Dataset", call. = FALSE)
   paste0(as.character(utils::as.roman(number)), ". ", title)
 }

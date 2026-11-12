@@ -19,8 +19,8 @@ report_server <- function(id, dataset){
     id,
     function(input,output,session){
       observeEvent(input$DownloadReport,{
-        report_file <- file.path(session_dir(session), dataset$id, "Report.md")
-        if(file.exists(report_file)){
+        report <- file.path(dataset_dir(session, dataset$id), "Report.md")
+        if(file.exists(report)){
           show_toast(
             title = "Generating Report....please wait",
             type = "info",
@@ -29,7 +29,7 @@ report_server <- function(id, dataset){
             width = "30%"
           )
           rmarkdown::render(
-            input = report_file,
+            input = report,
             html_document(toc = TRUE, toc_float = T ,fig_caption = T)
           )
           showModal(modalDialog(

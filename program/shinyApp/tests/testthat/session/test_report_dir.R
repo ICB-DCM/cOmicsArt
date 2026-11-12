@@ -44,3 +44,16 @@ test_that("the lines of one Dataset stay out of another Dataset's report", {
   expect_false("run of 2" %in% read_report("www", session$token, "dataset_1", "Report.md"))
   expect_true("run of 2" %in% read_report("www", session$token, "dataset_2", "Report.md"))
 })
+
+test_that("report files go into the module's report folder; other folders get no Upload lines", {
+  session <- local_session()
+  pca <- session$makeScope("dataset_3")$makeScope("pca")
+  expect_equal(report_file(pca, "plot.png"), file.path(getwd(), "www", session$token, "dataset_3", "plot.png"))
+  expect_equal(report_file(session, "plot.png"), file.path(getwd(), "www", session$token, "plot.png"))
+  create_dataset_dir(session, "dataset_1")
+  dir.create(file.path("www", session$token, "dataset_x"))
+  write("# other", file.path("www", session$token, "dataset_x", "Report.md"))
+  fun_LogIt(session, message = "upload line")
+  expect_true("upload line" %in% read_report("www", session$token, "dataset_1", "Report.md"))
+  expect_false("upload line" %in% read_report("www", session$token, "dataset_x", "Report.md"))
+})

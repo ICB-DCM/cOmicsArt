@@ -82,10 +82,8 @@ local_fake_preprocessing <- function(env = parent.frame()){
 
 # Arguments for testServer(dataset_server, ...): an Upload of all test data
 # for `omic_type`, already confirmed, Pre-processing not run yet; run it with
-# preprocessing$result(...) (the Pre-processing is a fake until `env` ends,
-# local_fake_preprocessing())
-confirmed_dataset_args <- function(omic_type = "Lipidomics", env = parent.frame()){
-  local_fake_preprocessing(env)
+# preprocessing$result(...) after local_fake_preprocessing()
+confirmed_dataset_args <- function(omic_type = "Lipidomics"){
   data <- test_data(omic_type)
   list(
     upload = list(
@@ -104,6 +102,7 @@ confirmed_dataset_args <- function(omic_type = "Lipidomics", env = parent.frame(
 # collected result. Returns the collected result.
 expect_collected <- function(key, run_module, version_of = function(result) result$version){
   collected <- NULL
+  local_fake_preprocessing()
   testServer(dataset_server, args = confirmed_dataset_args("Lipidomics"), {
     run_all <- preprocessing_run(selection$selected(), "Lipidomics", LOG10)
     preprocessing$result(run_all)
