@@ -36,7 +36,7 @@ COMICSART_WAITER_COLOR <- "#3897F147"
 
 #' Primary button style (green background, white text)
 #'
-#' Use for main action buttons like "Start the Journey", "Go to Preprocessing"
+#' Use for main action buttons
 #'
 #' @export
 STYLE_PRIMARY_BUTTON <- sprintf(

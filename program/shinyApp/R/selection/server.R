@@ -7,7 +7,7 @@
 #   selected: the Selection for the current choices (resolve_selection())
 #   inputs: the choices as made (row_type, row_selection, sample_type,
 #     sample_selection), NULL for controls never shown
-#   confirmed: changes on "Go to Preprocessing" / "Start the Journey"
+#   add: changes on "Add as Dataset" (the session makes the Dataset)
 selection_server <- function(id, raw, upload_done){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
@@ -24,7 +24,9 @@ selection_server <- function(id, raw, upload_done){
       )
     })
     output$row_selection_ui <- renderUI({
-      req(upload_done(), input$providedRowAnnotationTypes)
+      # after a new Upload the input holds the old column until the browser
+      # has the new choices
+      req(upload_done(), input$providedRowAnnotationTypes %in% selection_annotation_columns(raw(), "entities"))
       choices <- entity_choices(raw(), input$providedRowAnnotationTypes)
       if(choices$numeric){
         selectInput(
@@ -57,7 +59,7 @@ selection_server <- function(id, raw, upload_done){
       )
     })
     output$sample_selection_ui <- renderUI({
-      req(upload_done(), isTruthy(input$providedSampleAnnotationTypes))
+      req(upload_done(), input$providedSampleAnnotationTypes %in% selection_annotation_columns(raw(), "samples"))
       selectInput(
         inputId = ns("sample_selection"),
         label = "Which entities to use? (Will be the union if multiple selected)",
@@ -83,7 +85,7 @@ selection_server <- function(id, raw, upload_done){
     list(
       selected = selected,
       inputs = inputs,
-      confirmed = reactive(c(input$NextPanel, input$use_full_data))
+      add = reactive(input$add_dataset)
     )
   })
 }

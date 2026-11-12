@@ -178,7 +178,7 @@ test_that("the R-code zip of a gene set carries the Enrichment parameters", {
 test_that("Enrichment reads the Heatmap's saved genes from dataset_server()'s results() and is collected as results()$enrichment", {
   tmm <- list(preprocessing_procedure = "TMM", preprocessing_filtering = "filterOnly", filter_threshold = 0)
   local_fake_preprocessing()
-  args <- confirmed_dataset_args("Transcriptomics")
+  args <- selection_dataset_args("Transcriptomics")
   args$upload$organism <- reactiveVal(HUMAN)
   testServer(dataset_server, args = args, {
     run_all <- preprocessing_run(selection$selected(), "Transcriptomics", tmm)

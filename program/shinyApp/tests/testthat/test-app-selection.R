@@ -19,12 +19,8 @@ test_that("Selection: subset of samples and entities by annotation", {
   visit_tab(app, "PCA")
 })
 
-# The Selection block is shown (not hidden by the app or a parent element).
-selection_shown <- function(app) {
-  app$get_js(sprintf(
-    "document.getElementById('%s')?.offsetParent !== null", IDS$selection$block
-  ))
-}
+# The Selection block is shown
+selection_shown <- function(app) element_shown(app, IDS$selection$block)
 
 test_that("Selection: Clear Data hides the Selection controls until the next Upload", {
   app <- start_app("selection-clear")
@@ -33,6 +29,8 @@ test_that("Selection: Clear Data hides the Selection controls until the next Upl
   fill_source(app, "testdata", "Lipidomics")
   click_and_wait(app, IDS$sources$testdata$upload)
   expect_true(selection_shown(app), label = "Selection shown after the Upload")
+  # no entity annotation to add for Lipidomics
+  expect_false(element_shown(app, IDS$annotation), label = "'Add Annotation' shown for Lipidomics")
 
   fill_source(app, "file_input", "Metabolomics")
   click_and_wait(app, IDS$sources$file_input$clear)
@@ -43,7 +41,6 @@ test_that("Selection: Clear Data hides the Selection controls until the next Upl
   fill_source(app, "testdata", "Metabolomics")
   click_and_wait(app, IDS$sources$testdata$upload)
   expect_true(selection_shown(app), label = "Selection shown after a new Upload")
-  click_and_wait(app, IDS$selection$open)
   expect_equal(
     app$get_value(input = IDS$selection$sample_column), "local_sample_id"
   )

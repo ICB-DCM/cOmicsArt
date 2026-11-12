@@ -40,6 +40,24 @@ test_that("the choices follow the chosen annotation column and a new Upload", {
   })
 })
 
+test_that("a new Upload without the chosen annotation column waits for the new columns", {
+  raw <- reactiveVal(lipids)
+  testServer(selection_server, args = list(
+    raw = raw, upload_done = reactive(1)
+  ), {
+    session$setInputs(providedSampleAnnotationTypes = "diet", providedRowAnnotationTypes = "CLASS")
+    # the new Upload has neither column; the inputs still hold the old ones
+    # until the browser gets the new choices
+    other <- lipids[, 1:4]
+    SummarizedExperiment::colData(other)$diet <- NULL
+    SummarizedExperiment::rowData(other)$CLASS <- NULL
+    raw(other)
+    session$flushReact()
+    expect_error(output$sample_selection_ui, class = "shiny.silent.error")
+    expect_error(output$row_selection_ui, class = "shiny.silent.error")
+  })
+})
+
 test_that("nothing is selected before an Upload", {
   testServer(selection_server, args = list(
     raw = reactive(NULL), upload_done = reactive(NULL)
@@ -48,16 +66,13 @@ test_that("nothing is selected before an Upload", {
   })
 })
 
-test_that("'Go to Preprocessing' and 'Start the Journey' confirm the Selection", {
+test_that("'Add as Dataset' asks for a Dataset of the Selection", {
   testServer(selection_server, args = list(
     raw = reactive(lipids), upload_done = reactive(1)
   ), {
-    session$setInputs(use_full_data = 0, NextPanel = 0)
-    before <- session$returned$confirmed()
-    session$setInputs(use_full_data = 1)
-    expect_false(identical(session$returned$confirmed(), before))
-    after_go <- session$returned$confirmed()
-    session$setInputs(NextPanel = 1)
-    expect_false(identical(session$returned$confirmed(), after_go))
+    session$setInputs(add_dataset = 0)
+    before <- session$returned$add()
+    session$setInputs(add_dataset = 1)
+    expect_false(identical(session$returned$add(), before))
   })
 })

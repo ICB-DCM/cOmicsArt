@@ -183,13 +183,17 @@ upload_main_ui <- function(id){
         ),
     # shown after the first successful Upload
     hidden(div(id = ns("upload_done"),
-      # add link to toggle on the div geneAnno_toggle
-      actionButton(
-        inputId = ns("geneAnno_toggle_button"),
-        label = "(show/hide) Further entity annotation options",
-        icon = icon('plus'),
-        style = "color: #000000; background-color: transparent; border-color: transparent"
-      ),
+      # opens and closes the div geneAnno_toggle; Transcriptomics only (the
+      # only omic type with an entity annotation to add)
+      fluidRow(column(5,
+        actionButton(
+          inputId = ns("geneAnno_toggle_button"),
+          label = "[optional] Add Annotation",
+          width = "100%",
+          icon = icon("tags"),
+          style = "color: #000000; background-color: white; border-color: #000000"
+        )
+      )),
       div(
         id  = ns("geneAnno_toggle"),
         style = "display: none;",
