@@ -72,17 +72,18 @@ IDS <- list(
     checks = "upload-OverallChecks",
     use = "upload-usingVIdata"
   ),
-  to_pre = "selection-use_full_data",
-  # Selection: `open` the controls, pick by annotation `column` and `values`
-  # for samples and entities, then `go` to Pre-processing
+  # "[optional] Add Annotation": opens the gene annotation (Transcriptomics)
+  annotation = "upload-geneAnno_toggle_button",
+  # "Add as Dataset": Dataset 1 of the Selection, opens its Pre-processing
+  add_dataset = "selection-add_dataset",
+  # Selection: pick by annotation `column` and `values` for samples and
+  # entities
   selection = list(
     block = "selection-mainPanel_other",
-    open = "selection-select_data",
     sample_column = "selection-providedSampleAnnotationTypes",
     samples = "selection-sample_selection",
     row_column = "selection-providedRowAnnotationTypes",
-    rows = "selection-row_selection",
-    go = "selection-NextPanel"
+    rows = "selection-row_selection"
   ),
   processing_type = "dataset_1-preprocessing-processing_type",
   procedure = "dataset_1-preprocessing-preprocessing_procedure",
@@ -262,12 +263,12 @@ open_tab_value <- function(app) {
   if (identical(tab, IDS$dataset_tab)) app$get_value(input = IDS$dataset_tabs) else tab
 }
 
-# Click "Go to Pre-processing" after a successful Upload. Waits for the tab
+# Click "Add as Dataset" after a successful Upload. Waits for the tab
 # to change (the switch can outlast the idle wait); without a change, the
 # failure shows the app's log lines since the click.
-go_to_preprocessing <- function(app) {
+add_dataset <- function(app) {
   n_logs <- nrow(as.data.frame(app$get_logs()))
-  click_and_wait(app, IDS$to_pre)
+  click_and_wait(app, IDS$add_dataset)
   tryCatch(
     app$wait_for_value(input = IDS$tabs, ignore = list(NULL, "", IDS$upload_tab), timeout = TIMEOUT),
     error = function(e) NULL
@@ -280,17 +281,22 @@ go_to_preprocessing <- function(app) {
   ))
 }
 
-# Upload through one source and go to Pre-processing.
+# Upload through one source and "Add as Dataset".
 load_data <- function(app, source, omic) {
   fill_source(app, source, omic)
   click_and_wait(app, IDS$sources[[source]]$upload)
   if (source != "testdata") expect_status(app, "Upload successful")
   expect_no_app_errors(app, paste("Upload", source))
-  go_to_preprocessing(app)
+  add_dataset(app)
 }
 
-# Upload the bundled test data of one omic type and go to Pre-processing.
+# Upload the bundled test data of one omic type and "Add as Dataset".
 load_test_data <- function(app, omic) load_data(app, "testdata", omic)
+
+# The element `id` is shown (not hidden by the app or a parent element).
+element_shown <- function(app, id) {
+  app$get_js(sprintf("document.getElementById('%s')?.offsetParent != null", id))
+}
 
 # The Upload status box shows `text`.
 expect_status <- function(app, text) {
@@ -300,18 +306,16 @@ expect_status <- function(app, text) {
   expect_match(status, text, fixed = TRUE, label = "Upload status box")
 }
 
-# Open "Select data", choose samples and entities by annotation and go to
-# Pre-processing. `samples`/`rows` are list(column = ..., values = ...).
+# Choose samples and entities by annotation and
+# "Add as Dataset". `samples`/`rows` are list(column = ..., values = ...).
 select_subset <- function(app, samples, rows) {
   s <- IDS$selection
-  click_and_wait(app, s$open)
   set_and_wait(app, !!s$sample_column := samples$column)
   set_and_wait(app, !!s$samples := samples$values)
   set_and_wait(app, !!s$row_column := rows$column)
   set_and_wait(app, !!s$rows := rows$values)
   expect_no_app_errors(app, "Selection")
-  click_and_wait(app, s$go)
-  expect_equal(open_tab_value(app), IDS$pre_tab)
+  add_dataset(app)
 }
 
 # The Pre-processing summary reports these dimensions of the processed data.

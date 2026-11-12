@@ -1,16 +1,21 @@
 ### Dataset module server
 # Dataset 1 of the single-Dataset app: one long-lived handle whose accessors
-# show the Dataset's Pre-processing run. A successful run replaces it; a
-# confirmed Selection, failed run, new Upload, Clear or gene annotation
-# removes it.
-# Arguments: the returns of upload_server() and selection_server()
+# show the Dataset's Pre-processing run. A successful run replaces it; an
+# "Add as Dataset", failed run, new Upload, Clear or gene annotation removes
+# it.
+# Arguments:
+#   upload: the return of upload_server()
+#   selection: the Dataset's Selection: `selected`, a reactive with
+#     the Selection (resolve_selection()) fixed on "Add as Dataset", NULL
+#     without one; `added`, a reactive that changes on each "Add as
+#     Dataset"
 # Runs the Dataset's Pre-processing of the Selection and the analysis modules
 # (ML, Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and
 # Differential Analysis) in the Dataset's namespace; what the analysis modules
 # return is in results(), by module. Each writes its report lines into the
 # Dataset's folder (report_dir()), which the app creates (create_dataset_dir()).
 # Shows its analysis tabs while it is pre-processed and opens its
-# Pre-processing tab on a confirmed Selection.
+# Pre-processing tab on "Add as Dataset".
 # Returns the Dataset handle (dataset_handle())
 dataset_server <- function(id, upload, selection){
   moduleServer(id, function(input, output, session){
@@ -22,7 +27,7 @@ dataset_server <- function(id, upload, selection){
       upload = upload$raw,
       omic_type = upload$omic_type,
       selected = selection$selected,
-      selection_confirmed = selection$confirmed,
+      selection_added = selection$added,
       upload_done = upload$done,
       organism = upload$organism
     )
@@ -38,8 +43,8 @@ dataset_server <- function(id, upload, selection){
     observeEvent(upload$done(), set_run(NULL))
     observeEvent(upload$cleared(), set_run(NULL))
     observeEvent(upload$annotated(), set_run(NULL))
-    # a confirmed Selection opens the Dataset's Pre-processing tab
-    observeEvent(selection$confirmed(), {
+    # "Add as Dataset" opens the Dataset's Pre-processing tab
+    observeEvent(selection$added(), {
       set_run(NULL)
       updateTabsetPanel(session, "tabs", selected = "preprocessing")
     })

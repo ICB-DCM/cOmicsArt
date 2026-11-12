@@ -1,6 +1,6 @@
 # Pre-processing in the whole app server: report and analysis tabs
 
-# Lipidomics test data, "Go to Preprocessing", pre-processing with `options`
+# Lipidomics test data, "Add as Dataset", pre-processing with `options`
 # (inputs), then `expr`; `report` holds the report text after the run
 run_app_preprocessed <- function(options, expr){
   expr <- substitute(expr)
@@ -12,7 +12,7 @@ run_app_preprocessed <- function(options, expr){
     report_file <- file.path("www", session$token, "dataset_1", "Report.md")
     session$setInputs(`upload-omic_type_testdata` = "Lipidomics", first_visit = FALSE)
     session$setInputs(`upload-EasyTestForUser` = 1)
-    session$setInputs(`selection-use_full_data` = 1)
+    session$setInputs(`selection-add_dataset` = 1)
     do.call(session$setInputs, .(options))
     session$setInputs(`dataset_1-preprocessing-get_preprocessing` = 1)
     report <- paste(readLines(report_file), collapse = "\n")

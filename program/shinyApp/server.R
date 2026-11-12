@@ -177,18 +177,28 @@ server <- function(input,output,session){
 # Upload ----
   upload <- upload_server("upload")
 
-  # Show the Selection controls and the Dataset tab (its Pre-processing)
+  # Dataset 1's Selection, fixed on "Add as Dataset": `selected`
+  # is the Upload's Selection at the click, `added` counts the clicks
+  dataset_selection <- list(selected = reactiveVal(NULL), added = reactiveVal(NULL))
+
+  # Show the Selection controls after an Upload. A new Upload, Clear or gene
+  # annotation drops Dataset 1 (its Selection is of the old data) with its
+  # folder until the next "Add as Dataset"; its run goes in dataset_server()
+  drop_dataset <- function(){
+    dataset_selection$selected(NULL)
+    unlink(dataset_dir(session, "dataset_1"), recursive = TRUE)
+    hideTab(inputId = "tabsetPanel1", target = "dataset_1")
+  }
   observeEvent(upload$done(), {
     shinyjs::showElement("selection-mainPanel_other")
-    if(upload$source() != "testdata"){
-      showTab(inputId = "tabsetPanel1", target = "dataset_1")
-    }
+    drop_dataset()
   })
   observeEvent(upload$cleared(), {
-    # as before the first Upload: no Selection controls, no Dataset tab
+    # as before the first Upload: no Selection controls
     shinyjs::hideElement("selection-mainPanel_other")
-    hideTab(inputId = "tabsetPanel1", target = "dataset_1")
+    drop_dataset()
   })
+  observeEvent(upload$annotated(), drop_dataset())
 
 # Selection ----
   selection <- selection_server(
@@ -197,9 +207,20 @@ server <- function(input,output,session){
     upload_done = upload$done
   )
 
-  # "Go to Pre-processing" / "Start the Journey": report lines, then Pre-processing
-  observeEvent(selection$confirmed(),{
+# Dataset ----
+  # the module id starts with a letter so its IDs are valid CSS selectors;
+  # its folder www/<token>/dataset_1/ (holding its report) is made on "Add as
+  # Dataset"
+  datasets <- list("1" = dataset_server("dataset_1", upload, dataset_selection))
+
+# Add as Dataset ----
+  # Dataset 1 of the Upload's current Selection: the Selection's report lines,
+  # then the Dataset with a new folder whose report starts with the Upload and
+  # Selection lines; dataset_server() opens its Pre-processing tab. The
+  # Upload's Selection keeps its state.
+  add_dataset <- function(){
     chosen <- selection$inputs()
+    selected <- selection$selected()
     # add row and col selection options
     fun_LogIt(session, message = module_report_line("selection", "The following selection was conducted:"))
     fun_LogIt(session, message = module_report_line(
@@ -216,20 +237,34 @@ server <- function(input,output,session){
     fun_LogIt(session, message = "### Publication Snippet")
     fun_LogIt(session, message = snippet_selection(
       raw = upload$raw(),
-      selection = selection$selected()$params,
+      selection = selected$params,
       omic_type = upload$omic_type(),
       organism = upload$organism()
     ))
     fun_LogIt(session, message = "<br>")
-    # dataset_server() opens its Pre-processing tab
+    # a replaced Dataset's report and images go
+    unlink(dataset_dir(session, "dataset_1"), recursive = TRUE)
+    create_dataset_dir(session, "dataset_1")
+    dataset_selection$selected(selected)
+    count_up(dataset_selection$added)
     showTab(inputId = "tabsetPanel1", target = "dataset_1", select = TRUE)
+  }
+  # Dataset 1 with a Pre-processing run is replaced only after a confirmation
+  observeEvent(selection$add(), {
+    if (is.null(datasets[["1"]]$processed())) return(add_dataset())
+    showModal(modalDialog(
+      "This replaces Dataset 1 and discards its Pre-processing and analyses.",
+      title = "Replace Dataset 1?",
+      footer = tagList(
+        modalButton("Cancel"),
+        actionButton("replace_dataset", "Replace")
+      )
+    ))
   })
-  
-# Dataset ----
-  # the module id starts with a letter so its IDs are valid CSS selectors;
-  # the Dataset's folder www/<token>/dataset_1/ holds its report
-  create_dataset_dir(session, "dataset_1")
-  datasets <- list("1" = dataset_server("dataset_1", upload, selection))
+  observeEvent(input$replace_dataset, {
+    removeModal()
+    add_dataset()
+  })
 
 # Download Report ----
   # the report of Dataset 1

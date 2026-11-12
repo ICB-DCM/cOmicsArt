@@ -3,9 +3,10 @@
 # Arguments:
 #   upload: reactive, the Upload's SummarizedExperiment
 #   omic_type: reactive, the Upload's omic type
-#   selected: reactive, the Selection (resolve_selection()): its data is
+#   selected: reactive, the Dataset's Selection (resolve_selection()), fixed
+#     on "Add as Dataset": its data is
 #     what a run pre-processes, the controls and the R code read
-#   selection_confirmed: reactive, changes when the Selection is confirmed;
+#   selection_added: reactive, changes on each "Add as Dataset";
 #     clears the result
 #   upload_done: reactive, set after each successful Upload; clears the
 #     result
@@ -13,10 +14,10 @@
 #     annotation); a run keeps the one it ran with
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
-#     after a failed run, a new Upload or a confirmed Selection; set once at
+#     after a failed run, a new Upload or an "Add as Dataset"; set once at
 #     the end of a successful run, so a new run is the done event
 #   failed: counts up after each run that failed
-preprocessing_server <- function(id, upload, omic_type, selected, selection_confirmed, upload_done, organism){
+preprocessing_server <- function(id, upload, omic_type, selected, selection_added, upload_done, organism){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
@@ -31,14 +32,14 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
     react_mean_sd_plot <- reactiveVal(NULL)
 
     # the Selection's data the controls offer choices for: as of the last
-    # Upload or confirmed Selection, not while it is being changed
-    confirmed_data <- reactive({
+    # Upload or "Add as Dataset"
+    selection_data <- reactive({
       upload_done()
-      selection_confirmed()
+      selection_added()
       isolate(selected()$data)
     })
-    # a new Upload or Selection: the run is not theirs
-    observeEvent(selection_confirmed(), result(NULL))
+    # a new Upload or "Add as Dataset": the run is not theirs
+    observeEvent(selection_added(), result(NULL))
     observeEvent(upload_done(), result(NULL))
 
 ## UI section ----
@@ -75,7 +76,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       req(input$preprocessing_procedure)
       filter <- filter_inputs(
         input$preprocessing_procedure, input$preprocessing_filtering,
-        omic_type(), ncol(confirmed_data())
+        omic_type(), ncol(selection_data())
       )
       if (is.null(filter)) return(NULL)
       if (filter$kind == "global") {
@@ -127,7 +128,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
     output$formula_sub_ui <- renderUI({
       req(upload_done())
       req(input$preprocessing_procedure)
-      design <- design_inputs(confirmed_data(), input$preprocessing_procedure)
+      design <- design_inputs(selection_data(), input$preprocessing_procedure)
       if (is.null(design)) return(NULL)
       if(design$kind == "deseq"){
         div(style = "margin-left: 30px;",

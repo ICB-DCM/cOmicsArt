@@ -95,6 +95,10 @@ upload_server <- function(id){
     observeEvent(omic_type(),{
       output$AddGeneSymbols_ui <- NULL
       output$AddGeneSymbols_organism_ui <- NULL
+      # "[optional] Add Annotation" for Transcriptomics only, closed again
+      # after an Upload of another omic type
+      shinyjs::toggleElement("geneAnno_toggle_button", condition = omic_type() == "Transcriptomics")
+      if (omic_type() != "Transcriptomics") shinyjs::hide("geneAnno_toggle")
 
       if(omic_type() == "Transcriptomics"){
         output$AddGeneSymbols_ui <- renderUI({

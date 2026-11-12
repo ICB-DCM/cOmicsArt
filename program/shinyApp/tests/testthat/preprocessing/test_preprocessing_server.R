@@ -7,7 +7,7 @@ module_args <- function(data, omic_type){
     upload = reactive(data),
     omic_type = reactive(omic_type),
     selected = reactive(resolve_selection(data, list())),
-    selection_confirmed = reactive(NULL),
+    selection_added = reactive(NULL),
     upload_done = reactive(1),
     organism = reactive(NULL)
   )
@@ -164,7 +164,7 @@ test_that("the result area shows only while there is a run: not after a failed o
   shown <- local_shown()
   test_env <- environment()
   args <- modifyList(module_args(lipids, "Lipidomics"), list(
-    selection_confirmed = reactiveVal(NULL), upload_done = reactiveVal(1)
+    selection_added = reactiveVal(NULL), upload_done = reactiveVal(1)
   ))
   testServer(preprocessing_server, args = args, {
     local_session_report(session, test_env)
@@ -187,7 +187,7 @@ test_that("the result area shows only while there is a run: not after a failed o
     expect_null(session$returned$result())
     session$setInputs(filter_threshold = 0)
     session$setInputs(get_preprocessing = 4)
-    args$selection_confirmed(1)
+    args$selection_added(1)
     session$flushReact()
     expect_false(shown("data_summary"))
     session$setInputs(get_preprocessing = 5)

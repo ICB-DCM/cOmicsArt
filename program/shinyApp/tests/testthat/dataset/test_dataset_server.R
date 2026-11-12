@@ -19,7 +19,7 @@ module_args <- function(){
       omic_type = reactiveVal("Lipidomics"), organism = reactiveVal("Mouse"),
       annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
     ),
-    selection = list(selected = reactiveVal(all_lipids), confirmed = reactiveVal(NULL))
+    selection = list(selected = reactiveVal(all_lipids), added = reactiveVal(NULL))
   )
 }
 # counts an event reactiveVal up, like count_up() and the buttons do
@@ -66,23 +66,23 @@ test_that("the Dataset's own Pre-processing run reaches processed()", {
   })
 })
 
-test_that("a confirmed Selection empties the Dataset; editing the Selection alone doesn't change it", {
+test_that("'Add as Dataset' empties the Dataset; editing the Selection alone doesn't change it", {
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     preprocessing$result(run_all)
     session$flushReact()
     run_version <- handle$version()
-    fire(selection$confirmed)
+    fire(selection$added)
     session$flushReact()
     for (value in accessors(handle)) expect_null(value)
     expect_gt(handle$version(), run_version)
 
-    confirmed_version <- handle$version()
+    added_version <- handle$version()
     selection$selected(two_diets)
     upload$omic_type("Metabolomics")
     session$flushReact()
-    expect_equal(handle$version(), confirmed_version)
+    expect_equal(handle$version(), added_version)
   })
 })
 
@@ -90,9 +90,9 @@ test_that("a successful run pre-processes the Dataset, a failed one takes it bac
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
-    fire(selection$confirmed)
+    fire(selection$added)
     session$flushReact()
-    confirmed_version <- handle$version()
+    added_version <- handle$version()
     preprocessing$result(run_all)
     session$flushReact()
     expect_equal(assay(handle$processed()), assay(run_data(run_all)))
@@ -102,7 +102,7 @@ test_that("a successful run pre-processes the Dataset, a failed one takes it bac
     expect_equal(handle$preprocessing()$preprocessing_procedure, "log10")
     expect_true("batch_column" %in% names(handle$preprocessing()))
     expect_null(handle$preprocessing()$batch_column)
-    expect_gt(handle$version(), confirmed_version)
+    expect_gt(handle$version(), added_version)
     run_version <- handle$version()
 
     fire(preprocessing$failed)
@@ -119,7 +119,7 @@ test_that("a run on another Selection replaces the Dataset's run in one step", {
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
-    fire(selection$confirmed)
+    fire(selection$added)
     preprocessing$result(run_all)
     session$flushReact()
     run_version <- handle$version()
@@ -152,7 +152,7 @@ test_that("a new Upload, Clear or gene annotation clears the Dataset", {
     local_fake_preprocessing()
     testServer(dataset_server, args = module_args(), {
       handle <- session$returned
-      fire(selection$confirmed)
+      fire(selection$added)
       preprocessing$result(run_all)
       session$flushReact()
       run_version <- handle$version()
@@ -170,7 +170,7 @@ test_that("code_context() is the context of the Dataset's run, none before a run
   testServer(dataset_server, args = module_args(), {
     handle <- session$returned
     selection$selected(two_diets)
-    fire(selection$confirmed)
+    fire(selection$added)
     session$flushReact()
     expect_null(handle$code_context())
     preprocessing$result(run_two_diets)

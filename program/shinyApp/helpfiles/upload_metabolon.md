@@ -14,7 +14,7 @@ To analyse all data at hand:
 
 4.  Select something else than `COMP_ID` for the `Row selection` e.g. `SUPER_PATHWAY`
 
-5.  Click `Start the Journey`
+5.  Click `Add as Dataset`
 
 ### Preprocessing:
 

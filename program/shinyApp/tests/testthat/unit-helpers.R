@@ -25,7 +25,7 @@ preprocessing_run <- function(selection, omic_type, options, batch_column = NULL
 }
 
 # The private state of a Dataset as dataset_server() keeps it: one run of
-# `options` on a Selection of all of `data` (version 2: a confirmed Selection,
+# `options` on a Selection of all of `data` (version 2: an "Add as Dataset",
 # then the run), no results. No organism, as the test data's Upload has none.
 dataset_state <- function(data, omic_type, options = LOG10, batch_column = NULL){
   list(
@@ -81,9 +81,9 @@ local_fake_preprocessing <- function(env = parent.frame()){
 }
 
 # Arguments for testServer(dataset_server, ...): an Upload of all test data
-# for `omic_type`, already confirmed, Pre-processing not run yet; run it with
+# for `omic_type`, already added, Pre-processing not run yet; run it with
 # preprocessing$result(...) after local_fake_preprocessing()
-confirmed_dataset_args <- function(omic_type = "Lipidomics"){
+selection_dataset_args <- function(omic_type = "Lipidomics"){
   data <- test_data(omic_type)
   list(
     upload = list(
@@ -91,7 +91,7 @@ confirmed_dataset_args <- function(omic_type = "Lipidomics"){
       omic_type = reactiveVal(omic_type), organism = reactiveVal("Mouse"),
       annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
     ),
-    selection = list(selected = reactiveVal(resolve_selection(data, list())), confirmed = reactiveVal(1))
+    selection = list(selected = reactiveVal(resolve_selection(data, list())), added = reactiveVal(1))
   )
 }
 
@@ -103,7 +103,7 @@ confirmed_dataset_args <- function(omic_type = "Lipidomics"){
 expect_collected <- function(key, run_module, version_of = function(result) result$version){
   collected <- NULL
   local_fake_preprocessing()
-  testServer(dataset_server, args = confirmed_dataset_args("Lipidomics"), {
+  testServer(dataset_server, args = selection_dataset_args("Lipidomics"), {
     run_all <- preprocessing_run(selection$selected(), "Lipidomics", LOG10)
     preprocessing$result(run_all)
     session$flushReact()
