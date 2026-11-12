@@ -1,5 +1,4 @@
 # k-means Clustering Implementation
-# Phase 2: Full implementation
 
 #' Run k-means clustering on preprocessed data
 #'

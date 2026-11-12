@@ -100,7 +100,7 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
 }
 
 #' The comparison's results table: significance stars, coloured fold changes
-#' and p-values, client side so its exports have every row (bug 08)
+#' and p-values, client side so its exports have every row
 #'
 #' @param result Data frame with the comparison's results
 #' @param alpha Numeric significance threshold

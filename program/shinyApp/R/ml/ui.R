@@ -1,5 +1,4 @@
 # ML Classification UI Module
-# Phase 2: k-means implementation
 
 ml_sidebar_ui <- function(ns){
   sidebarPanel(
@@ -68,7 +67,7 @@ ml_sidebar_ui <- function(ns){
       )
     ),
 
-    # Supervised panel - Phase 3
+    # Supervised panel
     conditionalPanel(
       condition = "input.ml_method_type == 'supervised'",
       ns = ns,

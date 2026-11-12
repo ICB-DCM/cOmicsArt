@@ -1,5 +1,4 @@
 # SVM Classification Implementation
-# Phase 3: Full implementation
 
 #' Run SVM classification on preprocessed data
 #'
