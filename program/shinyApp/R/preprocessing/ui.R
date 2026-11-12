@@ -55,8 +55,9 @@ preprocessing_main_ui <- function(id){
     hidden(div(
       id = ns("data_summary"),
       HTML(text = "<br>"),
+      # the tours are off until dataset ui changes are done
       fluidRow(column(5,
-                      actionButton(
+                      hidden(actionButton(
                         ns("start_discovering"), "Start Discovering",
                         width = "100%",
                         icon = icon("fas fa-mouse-pointer"),
@@ -69,7 +70,7 @@ preprocessing_main_ui <- function(id){
             box-shadow: 3px 3px 5px rgba(255, 0, 0, 0.2);
             padding: 5px 5px;
             border-radius: 10px;"
-                      )
+                      ))
       )),
       actionButton(
         inputId = ns("console_toggle_button"),
@@ -187,14 +188,5 @@ preprocessing_main_ui <- function(id){
 
 
 preprocessing_ui <- function(id){
-  ns <- NS(id)
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("preprocessing"))),
-    value = module_tab_value("preprocessing"),
-    id = ns("tab"),
-    fluid = T,
-    h4(module_title("preprocessing")),
-    preprocessing_sidebar_ui(id),
-    preprocessing_main_ui(id)
-  )
+  module_tab_panel("preprocessing", preprocessing_sidebar_ui(id), preprocessing_main_ui(id))
 }

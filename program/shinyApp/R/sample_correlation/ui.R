@@ -101,14 +101,5 @@ sample_correlation_main_ui <- function(ns){
 
 sample_correlation_ui <- function(id){
   ns <- NS(id)
-  
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("sample_correlation"))),
-    value = module_tab_value("sample_correlation"),
-    id = ns("tab"),
-    fluid = T,
-    h4(module_title("sample_correlation")),
-    sample_correlation_sidebar_ui(ns),
-    sample_correlation_main_ui(ns),
-  )
+  module_tab_panel("sample_correlation", sample_correlation_sidebar_ui(ns), sample_correlation_main_ui(ns))
 }

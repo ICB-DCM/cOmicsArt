@@ -1,5 +1,5 @@
 ### Selection module UI
-# The Selection block of the "1. Data selection" tab, below the Upload's part
+# The Selection block of the Upload tab, below the Upload's part
 # of the main panel: the "Select data" toggle, the entity and sample choices,
 # "Go to Pre-processing" and "Start the Journey". Hidden until the first Upload.
 

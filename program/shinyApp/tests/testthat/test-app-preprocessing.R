@@ -78,12 +78,12 @@ test_that("Pre-processing: changing a control without a run keeps the analysis t
   ))
   summary <- summary_text()
 
-  set_and_wait(app, !!IDS$tabs := "PCA")
+  open_tab(app, "pca")
   set_and_wait(app, !!IDS$pca_colour := "ID")  # default: diet
-  set_and_wait(app, !!IDS$tabs := IDS$pre_tab)
+  open_tab(app, IDS$pre_tab)
   set_and_wait(app, !!IDS$processing_type := "Filtering")
   expect_equal(summary_text(), summary)
-  set_and_wait(app, !!IDS$tabs := "PCA")
+  open_tab(app, "pca")
   expect_equal(app$get_value(input = IDS$pca_colour), "ID")
   expect_no_app_errors(app, "Changing the processing type")
 })

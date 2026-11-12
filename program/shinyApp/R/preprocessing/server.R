@@ -16,7 +16,6 @@
 #     after a failed run, a new Upload or a confirmed Selection; set once at
 #     the end of a successful run, so a new run is the done event
 #   failed: counts up after each run that failed
-#   start_discovering: the "Start Discovering" button
 preprocessing_server <- function(id, upload, omic_type, selected, selection_confirmed, upload_done, organism){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
@@ -440,8 +439,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
 
     list(
       result = reactive(result()),
-      failed = reactive(failed()),
-      start_discovering = reactive(input$start_discovering)
+      failed = reactive(failed())
     )
   })
 }

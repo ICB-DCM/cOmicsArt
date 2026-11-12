@@ -138,16 +138,5 @@ differential_main_ui <- function(ns){
 # Complete UI
 differential_ui <- function(id){
   ns <- NS(id)
-
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("differential"))),
-    value = module_tab_value("differential"),
-    id = ns("tab"),
-    fluid = T,
-    h4(module_title("differential")),
-    # sidebar
-    differential_sidebar_ui(ns),
-    # main
-    differential_main_ui(ns)
-  )
+  module_tab_panel("differential", differential_sidebar_ui(ns), differential_main_ui(ns))
 }
