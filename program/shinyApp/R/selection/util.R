@@ -59,3 +59,24 @@ resolve_selection <- function(data, inputs){
     )
   )
 }
+
+# The report lines of the Selection `selection` (resolve_selection()) of the
+# Upload `raw` (its omic type and organism): the chosen columns and values,
+# then the publication snippet
+selection_report_lines <- function(selection, raw, omic_type, organism = NULL){
+  params <- selection$params
+  c(
+    module_report_line("selection", "The following selection was conducted:"),
+    module_report_line(
+      "selection", "Samples:\n\t based on: ",
+      params$sample_type, ": ", paste(params$sample_values, collapse = ", ")
+    ),
+    module_report_line(
+      "selection", "Entities:\n\t based on: ",
+      params$row_type, ": ", paste(params$row_values, collapse = ", ")
+    ),
+    "### Publication Snippet",
+    snippet_selection(raw = raw, selection = params, omic_type = omic_type, organism = organism),
+    "<br>"
+  )
+}

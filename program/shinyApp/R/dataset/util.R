@@ -12,6 +12,26 @@ data_stage_label <- function(stage){
   c(raw = "raw data", processed = "pre-processed data", batch_corrected = "batch corrected data")[[stage]]
 }
 
+### A Dataset's origin
+# What "Add as Dataset" makes a Dataset of, fixed for its lifetime: the Selection (resolve_selection()) and the Upload it is of, with
+# the Upload's raw data, omic type, organism (NULL without a gene annotation)
+# and report lines. `n` counts the clicks, so that each "Add as Dataset" is a
+# new value, also for the same Selection.
+new_dataset_origin <- function(selection, raw, omic_type, organism = NULL, upload_report = NULL, n = 1){
+  list(
+    selection = selection, raw = raw, omic_type = omic_type, organism = organism,
+    upload_report = upload_report, n = n
+  )
+}
+
+# The lines a Dataset's report starts with: its Upload's, then its Selection's
+dataset_report_lines <- function(origin){
+  c(
+    origin$upload_report,
+    selection_report_lines(origin$selection, origin$raw, origin$omic_type, origin$organism)
+  )
+}
+
 ### Dataset handle
 # What every module reads a Dataset through: a view of its run. `get(name)`
 # returns one piece of the Dataset's private state:

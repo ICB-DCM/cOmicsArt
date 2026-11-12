@@ -12,6 +12,13 @@ selection_server <- function(id, raw, upload_done){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
+    # the annotation column chosen in the input `input_id` is one of the
+    # Upload's for `side` ("entities" or "samples"); after a new Upload the
+    # input holds the old column until the browser has the new choices
+    current_column <- function(input_id, side){
+      isTRUE(input[[input_id]] %in% selection_annotation_columns(raw(), side))
+    }
+
     output$providedRowAnnotationTypes_ui <- renderUI({
       req(upload_done())
       shinyWidgets::virtualSelectInput(
@@ -24,9 +31,7 @@ selection_server <- function(id, raw, upload_done){
       )
     })
     output$row_selection_ui <- renderUI({
-      # after a new Upload the input holds the old column until the browser
-      # has the new choices
-      req(upload_done(), input$providedRowAnnotationTypes %in% selection_annotation_columns(raw(), "entities"))
+      req(upload_done(), current_column("providedRowAnnotationTypes", "entities"))
       choices <- entity_choices(raw(), input$providedRowAnnotationTypes)
       if(choices$numeric){
         selectInput(
@@ -59,7 +64,7 @@ selection_server <- function(id, raw, upload_done){
       )
     })
     output$sample_selection_ui <- renderUI({
-      req(upload_done(), input$providedSampleAnnotationTypes %in% selection_annotation_columns(raw(), "samples"))
+      req(upload_done(), current_column("providedSampleAnnotationTypes", "samples"))
       selectInput(
         inputId = ns("sample_selection"),
         label = "Which entities to use? (Will be the union if multiple selected)",

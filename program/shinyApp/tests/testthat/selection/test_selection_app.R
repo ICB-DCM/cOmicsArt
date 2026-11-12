@@ -39,8 +39,9 @@ report_after_adding <- function(choices){
   withr::local_dir(app_dir)
   withr::local_options(shiny.testmode = TRUE)
   testServer(shinyAppDir("."), {
-    report_file <- file.path("www", session$token, "Report.md")
-    on.exit(unlink(dirname(report_file), recursive = TRUE), add = TRUE)
+    on.exit(unlink(file.path("www", session$token), recursive = TRUE), add = TRUE)
+    # the Selection's lines are in the Dataset's report
+    report_file <- file.path("www", session$token, "dataset_1", "Report.md")
     session$setInputs(`upload-omic_type_testdata` = "Lipidomics", first_visit = FALSE)
     session$setInputs(`upload-EasyTestForUser` = 1)
     do.call(session$setInputs, choices)

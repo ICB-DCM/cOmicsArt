@@ -80,18 +80,25 @@ local_fake_preprocessing <- function(env = parent.frame()){
   )
 }
 
-# Arguments for testServer(dataset_server, ...): an Upload of all test data
-# for `omic_type`, already added, Pre-processing not run yet; run it with
-# preprocessing$result(...) after local_fake_preprocessing()
-selection_dataset_args <- function(omic_type = "Lipidomics"){
-  data <- test_data(omic_type)
+# Arguments for testServer(dataset_server, ...): the Upload's events after
+# one Upload and no "Add as Dataset" yet; without an origin the Dataset needs
+# no folder, so a test can set its run with preprocessing$result(...) after
+# local_fake_preprocessing()
+dataset_args <- function(){
   list(
-    upload = list(
-      done = reactiveVal(1), raw = reactiveVal(data),
-      omic_type = reactiveVal(omic_type), organism = reactiveVal("Mouse"),
-      annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
-    ),
-    selection = list(selected = reactiveVal(resolve_selection(data, list())), added = reactiveVal(1))
+    upload = list(done = reactiveVal(1), annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)),
+    add = reactiveVal(NULL)
+  )
+}
+
+# The origin (new_dataset_origin()) of an "Add as Dataset" of all of the test
+# data for `omic_type`, or of its `selection`
+test_origin <- function(omic_type = "Lipidomics", selection = NULL, n = 1, organism = NULL,
+                        upload_report = NULL){
+  data <- test_data(omic_type)
+  new_dataset_origin(
+    selection %||% resolve_selection(data, list()), data, omic_type, organism,
+    upload_report = upload_report, n = n
   )
 }
 
@@ -103,8 +110,8 @@ selection_dataset_args <- function(omic_type = "Lipidomics"){
 expect_collected <- function(key, run_module, version_of = function(result) result$version){
   collected <- NULL
   local_fake_preprocessing()
-  testServer(dataset_server, args = selection_dataset_args("Lipidomics"), {
-    run_all <- preprocessing_run(selection$selected(), "Lipidomics", LOG10)
+  testServer(dataset_server, args = dataset_args(), {
+    run_all <- preprocessing_run(resolve_selection(test_data("Lipidomics"), list()), "Lipidomics", LOG10)
     preprocessing$result(run_all)
     session$flushReact()
     handle <- session$returned

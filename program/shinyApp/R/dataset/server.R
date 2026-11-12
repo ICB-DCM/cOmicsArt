@@ -1,36 +1,30 @@
 ### Dataset module server
 # Dataset 1 of the single-Dataset app: one long-lived handle whose accessors
-# show the Dataset's Pre-processing run. A successful run replaces it; an
-# "Add as Dataset", failed run, new Upload, Clear or gene annotation removes
-# it.
+# show the Dataset's Pre-processing run. The Dataset owns its origin
+# (new_dataset_origin()), its folder and its tab in the app's top-level
+# tabset "tabsetPanel1":
+#   - "Add as Dataset" makes it of a new origin: a new folder whose report
+#     starts with the Upload's and the Selection's lines, its tab shown and
+#     opened on Pre-processing, no run;
+#   - a new Upload, Clear or gene annotation drops it: no origin, no folder,
+#     its tab hidden (its Selection is of the old data);
+#   - a successful run replaces the run, a failed one removes it.
 # Arguments:
-#   upload: the return of upload_server()
-#   selection: the Dataset's Selection: `selected`, a reactive with
-#     the Selection (resolve_selection()) fixed on "Add as Dataset", NULL
-#     without one; `added`, a reactive that changes on each "Add as
-#     Dataset"
-# Runs the Dataset's Pre-processing of the Selection and the analysis modules
+#   upload: the return of upload_server(); only its events are read
+#   add: reactive, the origin of each "Add as Dataset" (new_dataset_origin())
+# Runs the Dataset's Pre-processing of its origin and the analysis modules
 # (ML, Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and
 # Differential Analysis) in the Dataset's namespace; what the analysis modules
 # return is in results(), by module. Each writes its report lines into the
-# Dataset's folder (report_dir()), which the app creates (create_dataset_dir()).
-# Shows its analysis tabs while it is pre-processed and opens its
-# Pre-processing tab on "Add as Dataset".
+# Dataset's folder (report_dir()). Shows its analysis tabs while it is
+# pre-processed.
 # Returns the Dataset handle (dataset_handle())
-dataset_server <- function(id, upload, selection){
+dataset_server <- function(id, upload, add){
   moduleServer(id, function(input, output, session){
-    ds <- reactiveValues(run = NULL, version = 0, results = list())
+    ds <- reactiveValues(origin = NULL, run = NULL, version = 0, results = list())
 
     # its UI is the Dataset's "I. Pre-processing" tab
-    preprocessing <- preprocessing_server(
-      "preprocessing",
-      upload = upload$raw,
-      omic_type = upload$omic_type,
-      selected = selection$selected,
-      selection_added = selection$added,
-      upload_done = upload$done,
-      organism = upload$organism
-    )
+    preprocessing <- preprocessing_server("preprocessing", origin = reactive(ds$origin))
 
     # every change of the Dataset goes through here: the modules' results are
     # of the old run, and the new version tells the modules to clear
@@ -40,14 +34,22 @@ dataset_server <- function(id, upload, selection){
       ds$version <- ds$version + 1
     }
 
-    observeEvent(upload$done(), set_run(NULL))
-    observeEvent(upload$cleared(), set_run(NULL))
-    observeEvent(upload$annotated(), set_run(NULL))
-    # "Add as Dataset" opens the Dataset's Pre-processing tab
-    observeEvent(selection$added(), {
-      set_run(NULL)
+    # the Dataset's tab is in the app's top-level tabset, outside its namespace
+    app <- session$rootScope()
+    observeEvent(add(), {
+      origin <- add()
+      create_dataset_dir(session, id, dataset_report_lines(origin))
+      ds$origin <- origin
+      showTab(inputId = "tabsetPanel1", target = id, select = TRUE, session = app)
       updateTabsetPanel(session, "tabs", selected = "preprocessing")
     })
+    observeEvent(c(upload$done(), upload$cleared(), upload$annotated()), {
+      ds$origin <- NULL
+      remove_dataset_dir(session, id)
+      hideTab(inputId = "tabsetPanel1", target = id, session = app)
+    })
+    # a new origin or none: no run
+    observeEvent(ds$origin, set_run(NULL), ignoreNULL = FALSE, ignoreInit = TRUE)
     observeEvent(preprocessing$failed(), set_run(NULL))
     observeEvent(preprocessing$result(), set_run(preprocessing$result()))
 

@@ -31,9 +31,10 @@ test_that("Upload, Selection and the Dataset's Pre-processing fill Dataset 1", {
     selection <- line_of(dataset_report, "**Selection**")
     preprocessing <- line_of(dataset_report, "**Pre-processing** - Procedure: log10")
     expect_true(upload < selection && selection < preprocessing)
-    # the session's report has no lines of the Dataset
+    # the session's report has the Upload's lines only
     session_report <- readLines(file.path("www", session$token, "Report.md"))
-    expect_false(is.na(line_of(session_report, "**Selection**")))
+    expect_false(is.na(line_of(session_report, "**Upload**")))
+    expect_true(is.na(line_of(session_report, "**Selection**")))
     expect_true(is.na(line_of(session_report, "**Pre-processing**")))
   })
 })
@@ -132,11 +133,13 @@ test_that("a second 'Add as Dataset' with a run asks first: Cancel keeps Dataset
     expect_null(dataset$processed())
     preprocess(3)
     expect_equal(ncol(dataset$processed()), 12)
-    # the new Dataset's report: the Upload and Selection lines, none of the
-    # replaced Dataset's Pre-processing
+    # the new Dataset's report: the Upload's lines, its own Selection only and
+    # none of the replaced Dataset's Pre-processing
     report <- readLines(file.path("www", session$token, "dataset_1", "Report.md"))
     expect_length(grep("**Pre-processing** - Procedure: log10", report, fixed = TRUE), 1)
-    expect_true(any(grepl("**Selection**", report, fixed = TRUE)))
+    expect_length(grep("The following selection was conducted", report, fixed = TRUE), 1)
+    expect_length(grep("**Upload**", report, fixed = TRUE), 1)
+    expect_match(paste(report, collapse = "\n"), "All samples with diet being CD_CD_HFD, HFD_HFD_CD were selected.", fixed = TRUE)
   })
 })
 
@@ -155,5 +158,9 @@ test_that("a new Upload drops Dataset 1 until the next 'Add as Dataset'", {
     expect_length(modals(), 0)
     preprocess(2)
     expect_equal(ncol(dataset$processed()), 28)
+    # the report: the new Upload's lines and Selection only
+    report <- readLines(file.path("www", session$token, "dataset_1", "Report.md"))
+    expect_length(grep("**Upload**", report, fixed = TRUE), 1)
+    expect_length(grep("The following selection was conducted", report, fixed = TRUE), 1)
   })
 })
