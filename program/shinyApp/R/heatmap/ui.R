@@ -186,13 +186,5 @@ heatmap_main_ui <- function(ns){
  
 heatmap_ui <- function(id){
   ns <- NS(id)
-  heatmap_panel <- tabPanel(
-    title = tagList(tags$span(module_tab_title("heatmap"))),
-    value = module_tab_value("heatmap"),
-    id = ns("tab"),
-    fluid = T,
-    h4(module_title("heatmap")),
-    heatmap_sidebar_ui(ns),
-    heatmap_main_ui(ns)
-  )
+  module_tab_panel("heatmap", heatmap_sidebar_ui(ns), heatmap_main_ui(ns))
 }

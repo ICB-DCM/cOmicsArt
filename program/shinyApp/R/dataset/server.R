@@ -14,7 +14,7 @@ dataset_server <- function(id, upload, selection){
   moduleServer(id, function(input, output, session){
     ds <- reactiveValues(run = NULL, version = 0, results = list())
 
-    # its UI stays in the "Pre-processing" tab of the app
+    # its UI is the Dataset's "I. Pre-processing" tab
     preprocessing <- preprocessing_server(
       "preprocessing",
       upload = upload$raw,
@@ -24,9 +24,6 @@ dataset_server <- function(id, upload, selection){
       upload_done = upload$done,
       organism = upload$organism
     )
-    observeEvent(preprocessing$start_discovering(), {
-      guide_startDiscover$init()$start()
-    })
 
     # every change of the Dataset goes through here: the modules' results are
     # of the old run, and the new version tells the modules to clear

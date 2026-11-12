@@ -74,7 +74,7 @@ changeable_dataset <- function(omic_type = "Lipidomics"){
 local_fake_preprocessing <- function(env = parent.frame()){
   rlang::local_bindings(
     preprocessing_server = function(id, ...) list(
-      result = reactiveVal(NULL), failed = reactiveVal(NULL), start_discovering = reactiveVal(NULL)
+      result = reactiveVal(NULL), failed = reactiveVal(NULL)
     ),
     .env = environment(dataset_server), .frame = env
   )

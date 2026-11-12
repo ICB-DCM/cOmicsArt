@@ -264,15 +264,5 @@ ml_main_ui <- function(ns){
 
 ml_ui <- function(id){
   ns <- NS(id)
-
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("ml"))),
-    value = module_tab_value("ml"),
-    id = ns("tab"),
-    fluid = TRUE,
-
-    h4(module_title("ml")),
-    ml_sidebar_ui(ns),
-    ml_main_ui(ns)
-  )
+  module_tab_panel("ml", ml_sidebar_ui(ns), ml_main_ui(ns))
 }

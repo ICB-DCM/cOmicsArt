@@ -270,30 +270,27 @@ check_and_install_packages <- function(package_names) {
   }
 }
 
-hide_tabs <- function(){
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("differential"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("enrichment"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
+# The analysis tabs of a Dataset: every tab of DATASET_TABS but
+# Pre-processing
+analysis_tabs <- function() setdiff(DATASET_TABS, "preprocessing")
+
+# hide_tabs() and show_tabs() act on the Dataset's tabset `tabset`, an input
+# id such as "dataset_1-tabs".
+# No analysis tabs: before a successful Pre-processing
+hide_tabs <- function(tabset){
+  for (id in analysis_tabs()) hideTab(inputId = tabset, target = id)
 }
 
 # The analysis tabs after a successful Pre-processing; Enrichment Analysis
 # only for Transcriptomics.
-show_tabs <- function(omic_type){
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("differential"))
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
-  if (omic_type == "Transcriptomics") {
-    showTab(inputId = "tabsetPanel1", target = module_tab_value("enrichment"))
-  } else {
-    hideTab(inputId = "tabsetPanel1", target = module_tab_value("enrichment"))
+show_tabs <- function(tabset, omic_type){
+  for (id in analysis_tabs()) {
+    if (id == "enrichment" && omic_type != "Transcriptomics") {
+      hideTab(inputId = tabset, target = id)
+    } else {
+      showTab(inputId = tabset, target = id)
+    }
   }
-  showTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
 }
 
 # The warning toast after a run: what the procedure did and, if rows with

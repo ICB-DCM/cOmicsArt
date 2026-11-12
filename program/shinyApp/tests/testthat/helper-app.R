@@ -6,6 +6,7 @@
 # Precise behaviour belongs in unit tests.
 
 HEATMAP <- list(
+  tab = "heatmap",
   go = "dataset_1-heatmap-Do_Heatmap",
   out = "#dataset_1-heatmap-HeatmapPlot",
   rcode = "#dataset_1-heatmap-getR_Code_Heatmap",
@@ -23,9 +24,13 @@ AIRWAY <- list(
 )
 
 IDS <- list(
+  # the top-level tabs: Welcome, Upload, Dataset 1; Dataset 1's own tabs have
+  # the module ids as values
   tabs = "tabsetPanel1",
-  data_tab = "Data selection",
-  pre_tab = "Pre-processing",
+  upload_tab = "upload",
+  dataset_tab = "dataset_1",
+  dataset_tabs = "dataset_1-tabs",
+  pre_tab = "preprocessing",
   upload_sidebar = "upload-sidebar",
   status = "upload-debug",
   # One entry per Upload source: sidebar `tab`, omic-type input, `files`
@@ -101,25 +106,29 @@ IDS <- list(
                  ".modal-title font[color='red']"),  # error_modal() title
   # One entry per analysis tab: `go` button; CSS selectors for an `out` that
   # must show content and the R-code download `rcode`; optional `set` inputs
-  # and `after` selectors clicked after `go` (if present); `tab` if the name
-  # is not the tab value.
+  # and `after` selectors clicked after `go` (if present); `tab` is the
+  # module's tab in Dataset 1 (its id).
   modules = list(
     "Sample Correlation" = list(
+      tab = "sample_correlation",
       go = "dataset_1-sample_correlation-Do_SampleCorrelation",
       out = "#dataset_1-sample_correlation-SampleCorrelationPlot",
       rcode = "#dataset_1-sample_correlation-getR_SampleCorrelation"
     ),
     "PCA" = list(
+      tab = "pca",
       go = "dataset_1-pca-Do_PCA",
       out = "#dataset_1-pca-PCA_plot",
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "ML Classification" = list(
+      tab = "ml",
       go = "dataset_1-ml-run_clustering",
       out = "#dataset_1-ml-cluster_plot",
       rcode = "#dataset_1-ml-getR_Code_cluster"
     ),
     "Differential Analysis" = list(
+      tab = "differential",
       go = "dataset_1-differential-significanceGo",
       # one results tab per comparison, IDs derived from the group names
       after = "#dataset_1-differential-Significance_div a[data-value='Volcano']",
@@ -127,7 +136,7 @@ IDS <- list(
       rcode = "#dataset_1-differential-Significance_div [id$='-getR_Code_Volcano']"
     ),
     "ML Classification (supervised)" = list(
-      tab = "ML Classification",
+      tab = "ml",
       set = list("dataset_1-ml-ml_method_type" = "supervised"),
       go = "dataset_1-ml-run_classification",
       out = "#dataset_1-ml-svm_plot",
@@ -136,7 +145,7 @@ IDS <- list(
     # the overview of several comparisons is only shown for more than one;
     # the comparisons are Lipidomics diet groups
     "Differential Analysis (2 comparisons)" = list(
-      tab = "Differential Analysis",
+      tab = "differential",
       # Student's t-test: with the default Welch, the raw Lipidomics data have no
       # adjusted hit in HFD_CD_CD:CD_CD_CD, so the overview would have nothing to draw
       set = list(
@@ -150,14 +159,14 @@ IDS <- list(
     "Heatmap" = HEATMAP,
     # after a pre-processing with a batch column
     "PCA (batch corrected)" = list(
-      tab = "PCA",
+      tab = "pca",
       set = list("dataset_1-pca-UseBatch" = "batch_corrected"),
       go = "dataset_1-pca-Do_PCA",
       out = "#dataset_1-pca-PCA_plot",
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "Differential Analysis (batch corrected)" = list(
-      tab = "Differential Analysis",
+      tab = "differential",
       set = list("dataset_1-differential-UseBatch" = "batch_corrected"),
       go = "dataset_1-differential-significanceGo",
       after = "#dataset_1-differential-Significance_div a[data-value='Volcano']",
@@ -166,7 +175,7 @@ IDS <- list(
     ),
     # Transcriptomics: 'all' rows is too slow; the gene list feeds Enrichment
     "Heatmap (top K)" = modifyList(HEATMAP, list(
-      tab = "Heatmap",
+      tab = "heatmap",
       set = list(
         "dataset_1-heatmap-row_selection_options" = "Top K",
         # significant genes: by DESeq2's fold change alone (issue 58) the top
@@ -177,7 +186,7 @@ IDS <- list(
       after = c(HEATMAP$after, "#dataset_1-heatmap-SaveGeneList_Heatmap")
     )),
     "Heatmap (top K, significant)" = modifyList(HEATMAP, list(
-      tab = "Heatmap",
+      tab = "heatmap",
       set = list(
         "dataset_1-heatmap-row_selection_options" = "Top K",
         "dataset_1-heatmap-TopK_order" = "LogFoldChange and Significant",
@@ -185,11 +194,13 @@ IDS <- list(
       )
     )),
     "Single Entity" = list(
+      tab = "single_entity",
       go = "dataset_1-single_entity-singleEntityGo",
       out = "#dataset_1-single_entity-SingleEntityPlot",
       rcode = "#dataset_1-single_entity-getR_Code_SingleEntity"
     ),
     "Enrichment Analysis" = list(
+      tab = "enrichment",
       set = list(
         "dataset_1-enrichment-organism_choice_ea" = "Human genes (GRCh38.p14)",
         "dataset_1-enrichment-ORA_or_GSE" = "OverRepresentation_Analysis",
@@ -225,11 +236,11 @@ click_and_wait <- function(app, id) {
   app$wait_for_idle(duration = 1000, timeout = TIMEOUT)
 }
 
-# Open one Upload source in the Data selection sidebar, choose the omic type
+# Open one Upload source in the Upload tab's sidebar, choose the omic type
 # and fill its file inputs (no upload yet).
 fill_source <- function(app, source, omic) {
   s <- IDS$sources[[source]]
-  set_and_wait(app, !!IDS$tabs := IDS$data_tab)
+  set_and_wait(app, !!IDS$tabs := IDS$upload_tab)
   app$run_js(sprintf(
     "document.querySelector(\"#%s a[data-value='%s']\").click()",
     IDS$upload_sidebar, s$tab
@@ -238,16 +249,30 @@ fill_source <- function(app, source, omic) {
   for (id in names(s$files)) app$upload_file(!!id := s$files[[id]])
 }
 
+# Open the tab of the module `module` (its id) in Dataset 1.
+open_tab <- function(app, module) {
+  set_and_wait(app, !!IDS$tabs := IDS$dataset_tab)
+  set_and_wait(app, !!IDS$dataset_tabs := module)
+}
+
+# The open tab: Dataset 1's tab of the module, or the top-level tab if it
+# isn't Dataset 1
+open_tab_value <- function(app) {
+  tab <- app$get_value(input = IDS$tabs)
+  if (identical(tab, IDS$dataset_tab)) app$get_value(input = IDS$dataset_tabs) else tab
+}
+
 # Click "Go to Pre-processing" after a successful Upload. Waits for the tab
 # to change (the switch can outlast the idle wait); without a change, the
 # failure shows the app's log lines since the click.
 go_to_preprocessing <- function(app) {
   n_logs <- nrow(as.data.frame(app$get_logs()))
   click_and_wait(app, IDS$to_pre)
-  tab <- tryCatch(
-    app$wait_for_value(input = IDS$tabs, ignore = list(NULL, "", IDS$data_tab), timeout = TIMEOUT),
-    error = function(e) app$get_value(input = IDS$tabs)
+  tryCatch(
+    app$wait_for_value(input = IDS$tabs, ignore = list(NULL, "", IDS$upload_tab), timeout = TIMEOUT),
+    error = function(e) NULL
   )
+  tab <- open_tab_value(app)
   logs <- as.data.frame(app$get_logs())
   expect(identical(tab, IDS$pre_tab), paste0(
     "Pre-processing tab selected, not ", deparse(tab), "; app log since the click:\n",
@@ -286,7 +311,7 @@ select_subset <- function(app, samples, rows) {
   set_and_wait(app, !!s$rows := rows$values)
   expect_no_app_errors(app, "Selection")
   click_and_wait(app, s$go)
-  expect_equal(app$get_value(input = IDS$tabs), IDS$pre_tab)
+  expect_equal(open_tab_value(app), IDS$pre_tab)
 }
 
 # The Pre-processing summary reports these dimensions of the processed data.
@@ -306,7 +331,7 @@ expect_processed_dim <- function(app, n_rows, n_samples) {
 # e.g. list(threshold = 100, batch = "batch_factor").
 preprocess <- function(app, type = NULL, procedure = NULL, options = list()) {
   # also when coming back from an analysis tab: hidden outputs don't update
-  set_and_wait(app, !!IDS$tabs := IDS$pre_tab)
+  open_tab(app, IDS$pre_tab)
   if (!is.null(type)) set_and_wait(app, !!IDS$processing_type := type)
   if (!is.null(procedure)) set_and_wait(app, !!IDS$procedure := procedure)
   for (name in names(options)) set_and_wait(app, !!IDS$pre[[name]] := options[[name]])
@@ -320,7 +345,7 @@ preprocess <- function(app, type = NULL, procedure = NULL, options = list()) {
 # Returns the tab's R-code zip (invisibly).
 visit_tab <- function(app, tab) {
   m <- IDS$modules[[tab]]
-  set_and_wait(app, !!IDS$tabs := if (is.null(m$tab)) tab else m$tab)
+  open_tab(app, m$tab)
   for (id in names(m$set)) set_and_wait(app, !!id := m$set[[id]])
   click_and_wait(app, m$go)
   for (sel in m$after) {

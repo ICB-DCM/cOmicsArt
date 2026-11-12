@@ -19,12 +19,17 @@ server <- function(input,output,session){
   
   
 # Layout upon Start ----
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
-  hide_tabs()
+  # Dataset 1 shows after an Upload, its analysis tabs after a Pre-processing
+  # the input id of Dataset 1's tabset (dataset_ui())
+  dataset_1_tabs <- NS("dataset_1", "tabs")
+  hideTab(inputId = "tabsetPanel1", target = "dataset_1")
+  hide_tabs(dataset_1_tabs)
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----
-  # Define the guide
+  # Define the guide; the tours (this one, `guide` and `guide_startDiscover`
+  # in R/C.R) are not started until the move to multi-datasets is done, their buttons
+  # are hidden
   # Note do this in here to avoid setting a global upon close
   guide_welcome <- Cicerone$
     new(id = "guide",
@@ -66,14 +71,9 @@ server <- function(input,output,session){
     ")
   })
 
-  # If it is the user's first visit, start the guide
+  # A first visit stays on the Welcome tab, later ones go to the Upload
   observeEvent(input$first_visit, {
-    # shinytest2 runs the app in test mode: skip the welcome tour there
-    if (input$first_visit && !isTRUE(getShinyOption("testmode"))) {
-      guide_welcome$init()$start()
-    } else {
-      showTab(inputId = "tabsetPanel1", target = "Data selection", select = TRUE)
-    }
+    if (!input$first_visit) updateTabsetPanel(session, "tabsetPanel1", selected = "upload")
   })
   
   # Delete the cookie if the toggle input is checked
@@ -82,18 +82,6 @@ server <- function(input,output,session){
       showNotification("Cookie 'hasBeenBefore' deleted. Please refresh the page.")
   })
 
-  # Start the tour when the "Start Tour" button is clicked
-  observeEvent(input$start_tour, {
-    print("Star Tour")
-    shinyjs::runjs("document.querySelector('.driver-close-btn').click();")
-    guide$init()$start()
-  })
-
-  observeEvent(input$guide_cicerone_next, {
-    print("Next")
-    shinyjs::runjs("document.querySelector('.driver-close-btn').click();")
-    showTab(inputId = "tabsetPanel1",target = "Data selection",select = T)
-  })
   
   output$help_tab_info <- renderText({
     HTML(paste0(
@@ -136,7 +124,7 @@ server <- function(input,output,session){
   })
 
   observeEvent(input$NextPanel_tutorial,{
-    showTab(inputId = "tabsetPanel1",target = "Data selection",select = T)
+    updateTabsetPanel(session, "tabsetPanel1", selected = "upload")
   })
 
 
@@ -192,17 +180,17 @@ server <- function(input,output,session){
 # Upload ----
   upload <- upload_server("upload")
 
-  # Show the Selection controls and the Pre-processing tab
+  # Show the Selection controls and the Dataset tab (its Pre-processing)
   observeEvent(upload$done(), {
     shinyjs::showElement("selection-mainPanel_other")
     if(upload$source() != "testdata"){
-      showTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
+      showTab(inputId = "tabsetPanel1", target = "dataset_1")
     }
   })
   observeEvent(upload$cleared(), {
-    # as before the first Upload: no Selection controls, no Pre-processing tab
+    # as before the first Upload: no Selection controls, no Dataset tab
     shinyjs::hideElement("selection-mainPanel_other")
-    hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
+    hideTab(inputId = "tabsetPanel1", target = "dataset_1")
   })
 
 # Selection ----
@@ -236,7 +224,8 @@ server <- function(input,output,session){
       organism = upload$organism()
     ))
     fun_LogIt(session, message = "<br>")
-    showTab(inputId = "tabsetPanel1",target = module_tab_value("preprocessing"),select = T)
+    showTab(inputId = "tabsetPanel1", target = "dataset_1", select = TRUE)
+    updateTabsetPanel(session, dataset_1_tabs, selected = "preprocessing")
   })
   
 # Dataset ----
@@ -254,7 +243,7 @@ server <- function(input,output,session){
   # controls
   observeEvent(datasets[["1"]]$version(), {
     dataset <- datasets[["1"]]
-    if (is.null(dataset$processed())) hide_tabs() else show_tabs(dataset$omic_type())
+    if (is.null(dataset$processed())) hide_tabs(dataset_1_tabs) else show_tabs(dataset_1_tabs, dataset$omic_type())
   })
 
 }

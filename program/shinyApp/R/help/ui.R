@@ -46,7 +46,8 @@ help_sidebar_ui <- function() sidebarPanel(
 help_main_ui <- function() mainPanel(
   id = "mainPanel_help_tab",
   h4("Main Panel",id = "Test"),
-  actionButton(
+  # the tours are off until dataset ui changes are done
+  hidden(actionButton(
     "start_tour", 
     span(icon("hand-pointer"),"Tour around cOmicsArt"),
     style = "
@@ -56,7 +57,7 @@ help_main_ui <- function() mainPanel(
     border-radius: 10px; 
     font-size: 15px;
     font-weight: bold;
-    transition: transform 0.2s;"),
+    transition: transform 0.2s;")),
   div(
     id = "help_tab_info",
     htmlOutput(outputId = "help_tab_info", container = pre),
@@ -114,7 +115,7 @@ help_main_ui <- function() mainPanel(
 
 help_ui <- function() tabPanel(
   title = tagList(icon("home"), tags$span(module_title("help"))),
-  value = module_tab_value("help"),
+  value = "help",
   id = "help_tab",
   fluid = T,
   h4("User Help"),

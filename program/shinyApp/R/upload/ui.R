@@ -1,5 +1,5 @@
 ### Upload module UI
-# Two pieces that sit in the "1. Data selection" tab: the sidebar with the four
+# Two pieces that sit in the Upload tab: the sidebar with the four
 # sources, and the top of the main panel (status box, gene annotation and
 # "Save file input to upload later").
 

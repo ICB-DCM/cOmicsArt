@@ -8,12 +8,11 @@ data_selection_main_panel <- mainPanel(
 )
 
 
+# The Upload tab: Upload and Selection
 data_selection_panel <- tabPanel(
-  title = tagList(tags$span("1. Data selection")), 
-  value = "Data selection",
-  id = "Data_selection",
-  fluid = T,
-  h4("Data Selection"),
+  title = tagList(tags$span(module_title("upload"))),
+  value = "upload",
+  h4(module_title("upload")),
   ################################################################################
   # Data Selection
   ################################################################################
