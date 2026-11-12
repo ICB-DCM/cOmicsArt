@@ -9,6 +9,8 @@ enrichment_geneset_server <- function(id, result, params, dataset){
     id,
     function(input,output,session){
       file_path <- paste0("/www/",session$token,"/")
+      # the gene set in download names, e.g. "GOBP" for "GO_BP"
+      item <- gsub("_", "", id)
       result_elements <- c(
         "EnrichmentPlot", "only2Report", "getR_Code", "SavePlot", "file_ext",
         "Notes", "NotesHelper", "copy_EnrichmentPlot"
@@ -39,16 +41,15 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # result table, every row in the exports
       output$EnrichmentTable <- DT::renderDataTable({
         res <- req(result())
-        results_datatable(res@result, download_name("enrichment", NULL, gsub("_", "", id)))
+        results_datatable(res@result, download_name("enrichment", NULL, item))
       }, server = FALSE)
 
       # download R Code for further plotting
       output$getR_Code <- dataset$rcode_download(
-        "enrichment", gsub("_", "", id),
+        "enrichment", item,
         pipeline = function() {
           if (params()$ora_or_gse == "GeneSetEnrichment") ENRICHMENT_GSEA_PIPELINE else ENRICHMENT_ORA_PIPELINE
         },
-        section = "enrichment",
         params = function() c(params(), list(enrich_set = id)),
         # the Ensembl objects the translation uses
         extra_files = c(EnsemblObjects.rds = file.path("www", "EnsemblObjects.RDS"))
@@ -57,7 +58,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
-          download_name("enrichment", input$file_ext, gsub("_", "", id))
+          download_name("enrichment", input$file_ext, item)
         },
         content = function(file){
           ggsave(
@@ -299,7 +300,7 @@ enrichment_server <- function(id, dataset){
         })
         if (is.null(results)) return()
 
-        fun_LogIt(session, message = paste0("## ", module_title("enrichment"), "{.tabset .tabset-fade}"))
+        fun_LogIt(session, message = report_heading(module_title("enrichment")))
         fun_LogIt(session, message = "### Info")
         fun_LogIt(session, message = module_report_line("enrichment", "The analysed gene set size: ", length(params$tmp_genes)))
         fun_LogIt(session, message = module_report_line("enrichment", "Chosen Organism (needed for translation): ", params$organism))
@@ -331,7 +332,7 @@ enrichment_server <- function(id, dataset){
         ))
         fun_LogIt(session, message = "### Publication Snippet")
         fun_LogIt(session, message = snippet_enrichment(data = NULL, params = list(enrichment = params)))
-        fun_LogIt(session, message = paste0("## Enrichment results {.tabset .tabset-fade}"))
+        fun_LogIt(session, message = report_heading("Enrichment results"))
 
         computed <- results[grep("^EnrichmentRes_", names(results))]
         names(computed) <- sub("^EnrichmentRes_", "", names(computed))

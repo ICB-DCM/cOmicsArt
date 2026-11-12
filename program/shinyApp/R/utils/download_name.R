@@ -7,9 +7,6 @@
 # no extension (DT's CSV/Excel buttons add their own).
 # `item` names the download within the module; NULL for the module's main plot.
 download_name <- function(module, ext, item = NULL){
-  if(!module %in% names(MODULES)){
-    stop("download_name(): unknown module '", module, "'")
-  }
   if(!is.null(item) && !grepl("^[A-Za-z0-9]+$", item)){
     stop("download_name(): item must be letters and digits only, got '", item, "'")
   }

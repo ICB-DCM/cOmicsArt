@@ -113,7 +113,7 @@ help_main_ui <- function() mainPanel(
 
 
 help_ui <- function() tabPanel(
-  title = tagList(icon("home"), tags$span(module_title("help"))), 
+  title = tagList(icon("home"), tags$span(module_title("help"))),
   value = module_tab_value("help"),
   id = "help_tab",
   fluid = T,

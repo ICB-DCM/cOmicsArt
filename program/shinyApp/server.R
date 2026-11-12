@@ -23,13 +23,7 @@ server <- function(input,output,session){
   
 # Layout upon Start ----
   hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("sample_correlation"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("differential"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("pca"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("heatmap"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("single_entity"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("enrichment"))
-  hideTab(inputId = "tabsetPanel1", target = module_tab_value("ml"))
+  hide_tabs()
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----

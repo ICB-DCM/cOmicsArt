@@ -23,7 +23,7 @@ enrichment_geneset_ui <- function(
               class = "btn-info"
             )
           )
-        ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
+        ) %>% helper(type = "markdown", content = shared_help("downloads")),
         splitLayout(
           style = "border: 1px solid silver:",
           cellWidths = c("70%", "30%"),
@@ -72,7 +72,7 @@ enrichment_geneset_ui <- function(
             label = "Notes:",
             placeholder = NOTES_PlACEHOLDER,
             width = "1000px"
-          ) %>% helper(type = "markdown", content = module_help("help", "notes")),
+          ) %>% helper(type = "markdown", content = shared_help("notes")),
           helpText(NOTES_HELP)),
           NULL
         ),
@@ -188,7 +188,7 @@ enrichment_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span(module_tab_title("enrichment"))), 
+    title = tagList(tags$span(module_tab_title("enrichment"))),
     value = module_tab_value("enrichment"),
     fluid = TRUE,
     h4(module_title("enrichment")),

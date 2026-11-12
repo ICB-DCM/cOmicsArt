@@ -245,7 +245,7 @@ pca_server <- function(id, dataset){
     # lapply, not for: each download keeps its own plot
     lapply(plots, function(plot){
       output[[plot$code]] <- dataset$rcode_download(
-        "pca", plot$item, plot$pipeline, "pca",
+        "pca", plot$item, plot$pipeline,
         params = function() result$get()$params
       )
       output[[plot$save]] <- plot_download(

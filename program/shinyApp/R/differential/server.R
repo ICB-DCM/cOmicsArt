@@ -424,7 +424,7 @@ differential_server <- function(id, dataset){
         print(sig_ana_reactive$plot_last)
         dev.off()
 
-        fun_LogIt(session, message = paste0("## ", module_title("differential"), " {.tabset .tabset-fade}"))
+        fun_LogIt(session, message = report_heading(module_title("differential")))
         fun_LogIt(session, message = "### Info")
         # log which tests were performed
         if(identical(params$method, "DESeq2")){

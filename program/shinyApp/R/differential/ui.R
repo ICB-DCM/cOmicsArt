@@ -78,7 +78,7 @@ differential_main_ui <- function(ns){
               label = "Send only to Report",
               class = "btn-info"
             )
-          ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
+          ) %>% helper(type = "markdown", content = shared_help("downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -125,7 +125,7 @@ differential_main_ui <- function(ns){
               label = "Notes:",
               placeholder = NOTES_PlACEHOLDER,
               width = "1000px"
-            ) %>% helper(type = "markdown", content = module_help("help", "notes")),
+            ) %>% helper(type = "markdown", content = shared_help("notes")),
             helpText(NOTES_HELP)),
             NULL
           )
@@ -140,7 +140,7 @@ differential_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span(module_tab_title("differential"))), 
+    title = tagList(tags$span(module_tab_title("differential"))),
     value = module_tab_value("differential"),
     id = ns("tab"),
     fluid = T,

@@ -276,7 +276,7 @@ snippet_enrichment <- function(
                     print(clean_citation(citation('biomaRt')), style = "text"), "). ")
   snippet <- paste0(snippet, "The predefined sets to test enrichment for were: ", 
                     paste0(
-                      names(unlist(params$enrichment$enrichments2do))[unlist(params$enrichment$enrichments2do)], 
+                      names(unlist(params$enrichment$enrichments2do))[unlist(params$enrichment$enrichments2do)],
                       collapse = ", "
                       ), ". "
                     )
