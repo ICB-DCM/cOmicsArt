@@ -104,9 +104,8 @@ ui <- shiny::fluidPage(
     ################################################################################
     help_ui(),
     # Upload and Selection
-    data_selection_panel,
-    # the modules of Dataset 1 (dataset_server("dataset_1"))
-    dataset_ui("dataset_1", "Dataset 1")
+    data_selection_panel
+    # then a tab per Dataset (dataset_registry())
   ),
   hidden(selectInput(
     "element_02",

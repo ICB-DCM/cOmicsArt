@@ -20,7 +20,7 @@ run_app_preprocessed <- function(expr){
 
 test_that("changing the Selection after pre-processing keeps the processed data", {
   run_app_preprocessed({
-    processed <- datasets[["1"]]$processed()
+    processed <- datasets$live()$dataset_1$handle$processed()
     expect_lt(max(SummarizedExperiment::assay(processed)), 10)  # log10
     invisible(output$`dataset_1-preprocessing-violin_color_ui`)
     session$setInputs(
@@ -28,7 +28,7 @@ test_that("changing the Selection after pre-processing keeps the processed data"
       `selection-sample_selection` = c("CD_CD_HFD", "HFD_HFD_CD")
     )
     invisible(output$`dataset_1-preprocessing-violin_color_ui`)
-    expect_identical(datasets[["1"]]$processed(), processed)
+    expect_identical(datasets$live()$dataset_1$handle$processed(), processed)
   })
 })
 

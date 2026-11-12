@@ -10,8 +10,8 @@ run_all <- preprocessing_run(all_lipids, "Lipidomics", LOG10)
 # a run on a Selection of the whole Upload, after a gene annotation
 run_two_diets <- preprocessing_run(two_diets, "Lipidomics", LOG10, run = 2, raw = lipids, organism = "Mouse")
 
-# the Upload's events and "Add as Dataset" (dataset_args()); `origin(...)`
-# is an "Add as Dataset" of the Lipidomics test data (test_origin())
+# "Add as Dataset" (dataset_args()); `origin(...)` is an "Add as Dataset" of
+# the Lipidomics test data (test_origin())
 module_args <- dataset_args
 origin <- function(...) test_origin("Lipidomics", ...)
 # counts an event reactiveVal up, like count_up() and the buttons do
@@ -33,58 +33,28 @@ test_that("before a run the Dataset is empty", {
   testServer(dataset_server, args = module_args(), {
     session$flushReact()
     handle <- session$returned
-    # the module's id ("1" in the app)
+    # the module's id (dataset_<k> in the app)
     expect_equal(handle$id, id)
     for (value in accessors(handle)) expect_null(value)
     expect_equal(handle$results(), list())
   })
 })
 
-# testServer() on Dataset 1 after an Upload and an "Add as Dataset" of
-# `added` (an origin), in a session folder; `expr` runs in the calling test
-# with `handle`, `add` and, unless
+# testServer() on Dataset 1 of the origin `added`, with its folder as the
+# registry makes it; `expr` runs in the calling test with `handle` and, unless
 # `fake = FALSE`, the fake Pre-processing (preprocessing$result(run))
 test_added <- function(added, expr, fake = TRUE){
   expr <- substitute(expr)
   test_env <- parent.frame()
   if (fake) local_fake_preprocessing(test_env)
-  eval(bquote(testServer(dataset_server, args = c(module_args(), id = "dataset_1"), {
+  eval(bquote(testServer(dataset_server, args = list(id = "dataset_1", origin = .(added)), {
     local_session_report(session, .(test_env))
-    # the Upload's event first, as in the app
-    session$flushReact()
-    add(.(added))
+    create_dataset_dir(session, "dataset_1", dataset_report_lines(.(added)))
     session$flushReact()
     handle <- session$returned
     .(expr)
   })), test_env)
 }
-
-test_that("'Add as Dataset' makes the folder; its report starts with the Upload's and the Selection's lines", {
-  test_added(origin(two_diets, upload_report = c("upload line", "annotation line")), {
-    report <- readLines(file.path(folder(session), "Report.md"))
-    report <- report[report != ""]
-    expect_match(report[1], "# cOmicsArt Report", fixed = TRUE)
-    upload <- which(report == "upload line")
-    expect_equal(report[upload + 1], "annotation line")
-    selection <- grep("**Selection**", report, fixed = TRUE)
-    expect_true(all(selection > upload))
-    expect_match(paste(report, collapse = "\n"), "All samples with diet being CD_CD_HFD, HFD_HFD_CD were selected.", fixed = TRUE)
-  })
-})
-
-test_that("another 'Add as Dataset' makes the folder anew: one Selection, nothing of the replaced Dataset", {
-  test_added(origin(all_lipids, upload_report = "upload line"), {
-    fun_LogIt(session$makeScope("pca"), message = "pca line")
-    writeLines("png", file.path(folder(session), "plot.png"))
-    add(origin(two_diets, n = 2, upload_report = "upload line"))
-    session$flushReact()
-    report <- readLines(file.path(folder(session), "Report.md"))
-    expect_length(grep("The following selection was conducted", report, fixed = TRUE), 1)
-    expect_length(grep("upload line", report, fixed = TRUE), 1)
-    expect_false("pca line" %in% report)
-    expect_false(file.exists(file.path(folder(session), "plot.png")))
-  })
-})
 
 test_that("the Dataset's own Pre-processing runs on its origin and reaches processed()", {
   test_added(origin(two_diets, organism = "Mouse"), fake = FALSE, {
@@ -103,18 +73,6 @@ test_that("the Dataset's own Pre-processing runs on its origin and reaches proce
     # its report lines go into the Dataset's report
     report <- readLines(file.path(folder(session), "Report.md"))
     expect_true(any(grepl("**Pre-processing** - Procedure: log10", report, fixed = TRUE)))
-  })
-})
-
-test_that("'Add as Dataset' empties the Dataset, also with the same Selection", {
-  test_added(origin(all_lipids), {
-    preprocessing$result(run_all)
-    session$flushReact()
-    run_version <- handle$version()
-    add(origin(all_lipids, n = 2))
-    session$flushReact()
-    for (value in accessors(handle)) expect_null(value)
-    expect_gt(handle$version(), run_version)
   })
 })
 
@@ -169,23 +127,6 @@ test_that("the Dataset's Upload context is its run's", {
     expect_equal(handle$selection(), all_lipids$params)
     expect_equal(handle$code_context()$parameters$organism, "Human")
   })
-})
-
-test_that("a new Upload, Clear or gene annotation drops the Dataset and its folder", {
-  for (event in c("done", "cleared", "annotated")) {
-    test_added(origin(all_lipids), {
-      expect_true(dir.exists(folder(session)))
-      preprocessing$result(run_all)
-      session$flushReact()
-      run_version <- handle$version()
-      fire(upload[[event]])
-      session$flushReact()
-      for (value in accessors(handle)) expect_null(value)
-      expect_equal(handle$results(), list())
-      expect_gt(handle$version(), run_version)
-      expect_false(dir.exists(folder(session)))
-    })
-  }
 })
 
 test_that("code_context() is the context of the Dataset's run, none before a run", {
