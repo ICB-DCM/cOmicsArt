@@ -49,12 +49,12 @@ rcode_zip <- function(
   zip::zip(zipfile = file, files = dir(dir), root = dir)
 }
 
-# The downloadHandler of an R-code zip, named download_name(`tab`, "rcode",
-# `item`); `write_zip(file)` writes it (rcode_zip()) behind the loading
-# screen.
-rcode_download <- function(tab, item = NULL, write_zip){
+# The downloadHandler of an R-code zip of the module `module` (an id of
+# MODULES), named download_name(`module`, "rcode", `item`); `write_zip(file)`
+# writes it (rcode_zip()) behind the loading screen.
+rcode_download <- function(module, item = NULL, write_zip){
   downloadHandler(
-    filename = function() download_name(tab, "rcode", item),
+    filename = function() download_name(module, "rcode", item),
     content = function(file) with_loading(write_zip(file)),
     contentType = "application/zip"
   )

@@ -438,7 +438,7 @@ correct_upload_names <- function(Matrix, sample_table, annotation_rows){
 # dims: dim() of the raw data
 upload_report <- function(source, omic_type, files, dims){
   log <- c(
-    "## Data Selection {.tabset .tabset-fade}",
+    report_heading("Data Selection"),
     "### Info",
     module_report_line("upload", "Uploaded Omic Type: ", omic_type)
   )

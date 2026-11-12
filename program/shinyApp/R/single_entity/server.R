@@ -201,7 +201,7 @@ single_entity_server <- function(id, dataset){
 
       ## Download R code and data
       output$getR_Code_SingleEntity <- dataset$rcode_download(
-        "single_entity", NULL, SINGLE_ENTITY_PIPELINE, "single_entity",
+        "single_entity", NULL, SINGLE_ENTITY_PIPELINE,
         params = function() result$get()$params
       )
 

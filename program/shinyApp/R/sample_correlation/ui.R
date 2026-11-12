@@ -43,7 +43,7 @@ sample_correlation_main_ui <- function(ns){
           class = "btn-info"
         )
       )
-    ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
+    ) %>% helper(type = "markdown", content = shared_help("downloads")),
     splitLayout(
       style = "border: 1px solid silver:", cellWidths = c("70%", "30%"),
       NULL,
@@ -90,7 +90,7 @@ sample_correlation_main_ui <- function(ns){
         label = "Notes:",
         placeholder = NOTES_PlACEHOLDER,
         width = "1000px"
-      ) %>% helper(type = "markdown", content = module_help("help", "notes")),
+      ) %>% helper(type = "markdown", content = shared_help("notes")),
       helpText(NOTES_HELP)),
       NULL
     ),

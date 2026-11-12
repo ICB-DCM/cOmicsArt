@@ -129,7 +129,7 @@ heatmap_main_ui <- function(ns){
             class = "btn-info"
           )
         )
-      ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
+      ) %>% helper(type = "markdown", content = shared_help("downloads")),
       splitLayout(
         style = "border: 1px solid silver:", cellWidths = c("70%", "30%"),
         NULL,
@@ -176,7 +176,7 @@ heatmap_main_ui <- function(ns){
           label = "Notes:",
           placeholder = NOTES_PlACEHOLDER,
           width = "1000px"
-        ) %>% helper(type = "markdown", content = module_help("help", "notes")),
+        ) %>% helper(type = "markdown", content = shared_help("notes")),
         helpText(NOTES_HELP)),
         NULL
       ),
@@ -187,7 +187,7 @@ heatmap_main_ui <- function(ns){
 heatmap_ui <- function(id){
   ns <- NS(id)
   heatmap_panel <- tabPanel(
-    title = tagList(tags$span(module_tab_title("heatmap"))), 
+    title = tagList(tags$span(module_tab_title("heatmap"))),
     value = module_tab_value("heatmap"),
     id = ns("tab"),
     fluid = T,

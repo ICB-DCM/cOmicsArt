@@ -308,7 +308,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")
 
 ## Log preprocessing ----
-      fun_LogIt(session, paste0("## ", module_title("preprocessing"), " {.tabset .tabset-fade}"))
+      fun_LogIt(session, report_heading(module_title("preprocessing")))
       fun_LogIt(session, message = "### Info")
       for (line in preprocessing_log_lines(run$params, dim(data))) {
         fun_LogIt(session, message = line)
@@ -392,7 +392,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
           paste0(file_stem, "_", format(Sys.time(), "%Y_%m_%d_%H_%M_%S"), input[[ext_id]])
         )
         save_plot(tmp_filename)
-        fun_LogIt(session, message = paste0("## ", heading, "{.tabset .tabset-fade}"))
+        fun_LogIt(session, message = report_heading(heading))
         fun_LogIt(session, message = "### Info")
         fun_LogIt(session, message = info())
         fun_LogIt(session,

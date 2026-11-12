@@ -60,7 +60,7 @@ results_tab_ui <- function(id, title, value, contrast, annotations) {
           )
         ),
         item_row(function(item, spec) h5(spec$label)) %>%
-          helper(type = "markdown", content = module_help("help", "downloads")),
+          helper(type = "markdown", content = shared_help("downloads")),
         item_row(function(item, spec) actionButton(
           ns(paste0("only2Report_", item)), "Send only to Report", class = "btn-info"
         )),

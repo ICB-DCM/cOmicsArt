@@ -279,7 +279,7 @@ heatmap_server <- function(id, dataset){moduleServer(
     })
 
     output$getR_Code_Heatmap <- dataset$rcode_download(
-      "heatmap", NULL, HEATMAP_PIPELINE, "heatmap",
+      "heatmap", NULL, HEATMAP_PIPELINE,
       params = function() result$get()$params
     )
 

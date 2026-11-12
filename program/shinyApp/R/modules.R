@@ -4,8 +4,6 @@
 # (parameters$<id>). The title is what users see: the tab, the report and,
 # without spaces, the download names. Changing a title or an id is one line
 # here; the strings below are derived from it.
-# The tabbed modules are in tab order: Upload and Selection share the first
-# tab ("Data selection"), so the tab number is the position minus one.
 MODULES <- c(
   upload = "Upload",
   selection = "Selection",
@@ -23,7 +21,8 @@ MODULES <- c(
   report = "Report"
 )
 
-# The modules with a numbered tab of their own
+# The modules with a numbered tab of their own, in tab order; their numbers
+# start at 2, after the "Data selection" tab of Upload and Selection
 MODULE_TABS <- c(
   "preprocessing", "sample_correlation", "pca", "ml", "differential",
   "heatmap", "single_entity", "enrichment"
@@ -54,10 +53,28 @@ module_download_label <- function(id) gsub("[^A-Za-z0-9]", "", module_title(id))
 module_report_prefix <- function(id) paste0("**", module_title(id), "**")
 # A report line of the module: its prefix, " - " and the pasted `...`
 module_report_line <- function(id, ...) paste0(module_report_prefix(id), " - ", ...)
+# A section heading of the report, e.g. report_heading(module_title("pca")):
+# its subsections (### Info, ### Publication Snippet) become tabs
+report_heading <- function(title) paste0("## ", title, " {.tabset .tabset-fade}")
 
 # A help file of the module (helpfiles/<id>_<topic>.md), as shinyhelper's
-# `content`, e.g. module_help("pca", "choices")
+# `content`, e.g. module_help("pca", "choices"). An unknown module or a
+# missing file is an error, so that no help link is empty.
 module_help <- function(id, topic){
   module_title(id)
-  paste0(id, "_", topic)
+  help_file(paste0(id, "_", topic))
+}
+# A help file every module shows (helpfiles/shared_<topic>.md), e.g.
+# shared_help("downloads")
+shared_help <- function(topic) help_file(paste0("shared_", topic))
+# The help files (helpfiles/<name>.md), by name; read once when the app code
+# loads (in the app folder), so that modules building UI later, from any
+# working directory, check against it
+HELP_FILES <- sub("\\.md$", "", list.files("helpfiles", pattern = "\\.md$"))
+# `name` after checking that helpfiles/<name>.md exists
+help_file <- function(name){
+  if (!name %in% HELP_FILES) {
+    stop("No help file helpfiles/", name, ".md", call. = FALSE)
+  }
+  name
 }

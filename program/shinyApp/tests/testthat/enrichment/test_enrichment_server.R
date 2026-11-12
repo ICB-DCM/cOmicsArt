@@ -275,7 +275,7 @@ test_that("a run reports its info, the analysis and the snippet once it succeede
   testServer(enrichment_server, args = list(dataset = ds), {
     start_enrichment(session, ORA_HALLMARKS)
     lines <- REPORT_LINES$lines
-    expect_equal(lines[1:2], c("## Enrichment Analysis{.tabset .tabset-fade}", "### Info"))
+    expect_equal(lines[1:2], c("## Enrichment Analysis {.tabset .tabset-fade}", "### Info"))
     expect_true(any(grepl("analysed gene set size: 300", lines, fixed = TRUE)))
     expect_true(any(grepl("**Enrichment Analysis** - ORA: The genes were taken from: heatmap_genes", lines, fixed = TRUE)))
     expect_equal(tail(lines, 1), "## Enrichment results {.tabset .tabset-fade}")

@@ -73,7 +73,7 @@ sample_correlation_server <- function(id, dataset){
 
       # Download Section ----
       output$getR_SampleCorrelation <- dataset$rcode_download(
-        "sample_correlation", NULL, SAMPLE_CORRELATION_PIPELINE, "sample_correlation",
+        "sample_correlation", NULL, SAMPLE_CORRELATION_PIPELINE,
         params = function() result$get()$params
       )
 

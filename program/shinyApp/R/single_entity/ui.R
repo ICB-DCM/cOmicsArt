@@ -8,7 +8,7 @@ single_entity_sidebar_ui<- function(ns){
     uiOutput(outputId = ns("Select_Gene_ui")),
 
     actionButton(
-      inputId = ns("singleEntityGo"), 
+      inputId = ns("singleEntityGo"),
       label = "Get Single Entity Visualisation",
       icon = icon("fas fa-mouse-pointer")
       ),
@@ -39,7 +39,7 @@ single_entity_main_ui <- function(ns){
           label = "Send only to Report",
           class = "btn-info"
         )
-      ) %>% helper(type = "markdown", content = module_help("help", "downloads")),
+      ) %>% helper(type = "markdown", content = shared_help("downloads")),
       splitLayout(
         style = "border: 1px solid silver:",
         cellWidths = c("70%", "30%"),
@@ -85,7 +85,7 @@ single_entity_main_ui <- function(ns){
           label = "Notes:",
           placeholder = NOTES_PlACEHOLDER,
           width = "1000px"
-        ) %>% helper(type = "markdown", content = module_help("help", "notes")),
+        ) %>% helper(type = "markdown", content = shared_help("notes")),
         helpText(NOTES_HELP)),
         NULL
       ),
@@ -97,7 +97,7 @@ single_entity_main_ui <- function(ns){
 single_entity_ui <- function(id){
   ns <- NS(id)
   single_entity_panel <- tabPanel(
-    title = tagList(tags$span(module_tab_title("single_entity"))), 
+    title = tagList(tags$span(module_tab_title("single_entity"))),
     value = module_tab_value("single_entity"),
     id = ns("tab"),
     fluid = TRUE,

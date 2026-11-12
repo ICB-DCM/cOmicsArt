@@ -195,7 +195,7 @@ ml_server <- function(id, dataset){
         save = function(file) save_report_plot(file, cluster_plot()),
         info = c(
           module_report_line("ml", "k-means Clustering - Number of clusters: k=", params$k_clusters),
-          if (params$filter_genes_unsupervised) module_report_line("ml", 
+          if (params$filter_genes_unsupervised) module_report_line("ml",
             "k-means - Filtered to top ", params$n_genes_unsupervised, " variable genes"
           ),
           if (!is.null(run_overlay())) module_report_line("ml", "k-means - Overlay condition: ", run_overlay())
@@ -211,7 +211,7 @@ ml_server <- function(id, dataset){
     )
 
     output$getR_Code_cluster <- dataset$rcode_download(
-      "ml", "KMeans", ML_KMEANS_PIPELINE, "ml",
+      "ml", "KMeans", ML_KMEANS_PIPELINE,
       params = function() kmeans_result$get()$params
     )
 
@@ -226,7 +226,7 @@ ml_server <- function(id, dataset){
           module_report_line("ml", "SVM Classification - Predicting: ", params$condition_column_supervised),
           module_report_line("ml", "SVM - Training accuracy: ", round(svm$accuracy * 100, 1), "%"),
           module_report_line("ml", "SVM - Note: This is training accuracy only (no validation). Results are exploratory."),
-          if (params$filter_genes_supervised) module_report_line("ml", 
+          if (params$filter_genes_supervised) module_report_line("ml",
             "SVM - Filtered to top ", params$n_genes_supervised, " variable genes"
           )
         )
@@ -241,7 +241,7 @@ ml_server <- function(id, dataset){
     )
 
     output$getR_Code_svm <- dataset$rcode_download(
-      "ml", "SVM", ML_SVM_PIPELINE, "ml",
+      "ml", "SVM", ML_SVM_PIPELINE,
       params = function() svm_result$get()$params
     )
 
