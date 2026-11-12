@@ -33,20 +33,21 @@ dataset_report_lines <- function(origin){
 }
 
 ### Dataset handle
-# What every module reads a Dataset through: a view of its run. `get(name)`
-# returns one piece of the Dataset's private state:
+# What every module reads a Dataset through: its id and name (the registry's,
+# dataset_name()) and a view of its run. `get(piece)` returns one piece of the
+# Dataset's private state:
 #   run: the last successful Pre-processing run (new_preprocessing_run()),
 #     NULL before one and after a failed one
 #   version: counts up on every change of the run, also to NULL; never reset
 #   results: what the modules returned, by module
-# Every accessor but id, version() and results() is NULL without a run.
+# Every accessor but id, name(), version() and results() is NULL without a run.
 # dataset_server() reads the state from reactiveValues, fake_dataset() from a
 # list.
-dataset_handle <- function(id, get){
+dataset_handle <- function(id, name, get){
   run <- function() get("run")
   list(
     id = id,
-    name = function() run()$omic_type,
+    name = function() name,
     omic_type = function() run()$omic_type,
     organism = function() run()$organism,
     # the data of a stage of DATA_STAGES; anything else is an error

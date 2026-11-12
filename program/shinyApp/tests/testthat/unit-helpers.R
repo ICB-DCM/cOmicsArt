@@ -54,7 +54,7 @@ fake_dataset <- function(omic_type = "Lipidomics", procedure = "log10", batch_co
       })
     ), list(...))
     state <- dataset_state(data, omic_type, options, batch_column)
-    fake_dataset_cache[[key]] <- dataset_handle("fake", function(name) state[[name]])
+    fake_dataset_cache[[key]] <- dataset_handle("fake", dataset_name(omic_type, 1), function(piece) state[[piece]])
   }
   fake_dataset_cache[[key]]
 }
@@ -64,7 +64,7 @@ fake_dataset <- function(omic_type = "Lipidomics", procedure = "log10", batch_co
 # is fixed). Returns list(state, handle).
 changeable_dataset <- function(omic_type = "Lipidomics"){
   state <- do.call(reactiveValues, dataset_state(test_data(omic_type), omic_type))
-  list(state = state, handle = dataset_handle("dataset_1", function(name) state[[name]]))
+  list(state = state, handle = dataset_handle("dataset_1", dataset_name(omic_type, 1), function(piece) state[[piece]]))
 }
 
 # Replaces the Pre-processing module that dataset_server() starts by a fake
@@ -81,10 +81,10 @@ local_fake_preprocessing <- function(env = parent.frame()){
 }
 
 # Arguments for testServer(dataset_server, ...): an "Add as Dataset" of all
-# of the Lipidomics test data. The registry makes the Dataset's folder, so
-# without one a test can set the Dataset's run with preprocessing$result(...)
-# after local_fake_preprocessing()
-dataset_args <- function() list(origin = test_origin())
+# of the Lipidomics test data, the session's first Dataset. The registry
+# makes the Dataset's folder, so without one a test can set the Dataset's run
+# with preprocessing$result(...) after local_fake_preprocessing()
+dataset_args <- function() list(name = "Lipidomics_1", origin = test_origin())
 
 # The origin (new_dataset_origin()) of an "Add as Dataset" of all of the test
 # data for `omic_type`, or of its `selection`
@@ -168,4 +168,23 @@ rcode_parameters <- function(zip_file){
   dir <- unpack_zip(zip_file)
   expect_true(all(c("Code.R", "Data.rds") %in% list.files(dir)))
   readRDS(file.path(dir, "Data.rds"))$parameters
+}
+
+# Records the soft-cap warnings shown (dataset_cap_server()) and the JavaScript run (the cookie) instead of
+# messaging the browser, until `env` ends. Returns the record: `warnings`
+# (a count) and `js`.
+local_cap_ui <- function(env = parent.frame()){
+  seen <- new.env()
+  seen$warnings <- 0
+  seen$js <- character()
+  local_mocked_bindings(
+    showModal = function(...) seen$warnings <- seen$warnings + 1,
+    removeModal = function(...) invisible(),
+    .package = "shiny", .env = env
+  )
+  local_mocked_bindings(
+    runjs = function(code) seen$js <- c(seen$js, code),
+    .package = "shinyjs", .env = env
+  )
+  seen
 }

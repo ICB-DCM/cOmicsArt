@@ -2,14 +2,13 @@
 # Runs the Pre-processing on the Dataset's Selection and shows, saves and
 # reports it.
 # Arguments:
-#   origin: reactive, the Dataset's origin (new_dataset_origin()), NULL
-#     without one: a run pre-processes its Selection's data with its omic type
+#   origin: the Dataset's origin (new_dataset_origin()), fixed for its
+#     lifetime: a run pre-processes its Selection's data with its omic type
 #     and keeps its raw data and organism; the controls offer choices for it.
-#     A new origin or none clears the result.
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
-#     after a failed run or a new origin; set once at the end of a successful
-#     run, so a new run is the done event
+#     after a failed run; set once at the end of a successful run, so a new
+#     run is the done event
 #   failed: counts up after each run that failed
 preprocessing_server <- function(id, origin){
   moduleServer(id, function(input, output, session){
@@ -26,11 +25,9 @@ preprocessing_server <- function(id, origin){
     react_mean_sd_plot <- reactiveVal(NULL)
 
     # the Selection's data the controls offer choices for
-    selection_data <- reactive(req(origin())$selection$data)
-    omic_type <- reactive(req(origin())$omic_type)
-    raw <- reactive(req(origin())$raw)
-    # a new origin or none: the run is not of it
-    observeEvent(origin(), result(NULL), ignoreNULL = FALSE, ignoreInit = TRUE)
+    selection_data <- origin$selection$data
+    omic_type <- origin$omic_type
+    raw <- origin$raw
 
 ## UI section ----
     # Dynamically update second dropdown based on Processing Type
@@ -66,7 +63,7 @@ preprocessing_server <- function(id, origin){
       req(input$preprocessing_procedure)
       filter <- filter_inputs(
         input$preprocessing_procedure, input$preprocessing_filtering,
-        omic_type(), ncol(selection_data())
+        omic_type, ncol(selection_data)
       )
       if (is.null(filter)) return(NULL)
       if (filter$kind == "global") {
@@ -109,14 +106,14 @@ preprocessing_server <- function(id, origin){
         inputId = ns("batch_column"),
         label = "[optional] Select Batch Effect Column",
         choices = batch_column_choices(
-          raw(), input$preprocessing_procedure, input$deseq_factors
+          raw, input$preprocessing_procedure, input$deseq_factors
         ),
         selected = "NULL"
       )
     })
     output$formula_sub_ui <- renderUI({
       req(input$preprocessing_procedure)
-      design <- design_inputs(selection_data(), input$preprocessing_procedure)
+      design <- design_inputs(selection_data, input$preprocessing_procedure)
       if (is.null(design)) return(NULL)
       if(design$kind == "deseq"){
         div(style = "margin-left: 30px;",
@@ -158,8 +155,8 @@ preprocessing_server <- function(id, origin){
       selectInput(
         inputId = ns("violin_color"),
         label = "Color the violin plot by:",
-        choices = c(colnames(colData(raw()))),
-        selected = c(colnames(colData(raw())))[1],
+        choices = c(colnames(colData(raw))),
+        selected = c(colnames(colData(raw)))[1],
         multiple = F
       )
     })
@@ -253,8 +250,7 @@ preprocessing_server <- function(id, origin){
       )
       # the input's "NULL" choice is none
       batch_column <- if (!identical(input$batch_column, "NULL")) input$batch_column
-      dataset <- origin()
-      if (is.null(dataset)) return()
+      dataset <- origin
       selection <- dataset$selection
       selected_data <- selection$data
 
