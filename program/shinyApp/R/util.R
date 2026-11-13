@@ -5,6 +5,12 @@
    if (!is.null(a)) return(a) else return(b)
 }
 
+# `value` when it is one of `choices` (all of it for several values) and not
+# empty, else `default`; a control's start value that its choices may lack
+one_of <- function(value, choices, default = NULL){
+  if (length(value) && all(value %in% choices)) value else default
+}
+
 # The session's folder, www/<token>/ (relative to the app folder)
 session_dir <- function(session) file.path("www", session$token)
 

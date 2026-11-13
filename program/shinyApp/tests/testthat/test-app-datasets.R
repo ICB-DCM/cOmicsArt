@@ -4,7 +4,7 @@
 # goes on.
 
 # The text of the Dataset `dataset`'s header (its k): the path to the open
-# tab, then "Remove Dataset"
+# tab, then "New Dataset from this one" and "Remove Dataset"
 header_text <- function(app, dataset = 1) {
   app$get_js(sprintf(
     "document.querySelector('%s').parentElement.innerText", dataset_ids(dataset)$header

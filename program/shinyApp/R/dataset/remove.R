@@ -9,18 +9,11 @@
 DATASET_REMOVE_ID <- "dataset_remove"
 
 # "Remove Dataset" in the header of the Dataset `dataset_id`; its element id
-# is <dataset_id>-remove. The Datasets' scopes are made by the registry, which
-# the removal reads, so the button sends the root input
-# <DATASET_REMOVE_ID>-request instead of an input of its own.
+# is <dataset_id>-remove (dataset_request_button())
 dataset_remove_button <- function(dataset_id){
-  tags$button(
-    id = NS(dataset_id, "remove"), type = "button",
-    class = "btn btn-danger btn-sm dataset-remove",
-    onclick = sprintf(
-      "Shiny.setInputValue('%s', '%s', {priority: 'event'})",
-      NS(DATASET_REMOVE_ID, "request"), dataset_id
-    ),
-    icon("trash"), "Remove Dataset"
+  dataset_request_button(
+    dataset_id, "remove", DATASET_REMOVE_ID, "Remove Dataset", icon("trash"),
+    "btn-danger dataset-remove"
   )
 }
 

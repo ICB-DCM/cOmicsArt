@@ -32,7 +32,7 @@ test_that("before a run the Dataset is empty", {
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     session$flushReact()
-    handle <- session$returned
+    handle <- session$returned$handle
     # the module's id (dataset_<k> in the app) and the registry's name
     expect_equal(handle$id, id)
     expect_equal(handle$name(), "Lipidomics_1")
@@ -52,7 +52,7 @@ test_added <- function(added, expr, fake = TRUE){
     local_session_report(session, .(test_env))
     create_dataset_dir(session, "dataset_1", dataset_report_lines(.(added)))
     session$flushReact()
-    handle <- session$returned
+    handle <- session$returned$handle
     .(expr)
   })), test_env)
 }
@@ -119,7 +119,7 @@ test_that("a new run replaces the Dataset's run in one step", {
 test_that("the Dataset's Upload context is its run's", {
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
+    handle <- session$returned$handle
     preprocessing$result(preprocessing_run(all_lipids, "Lipidomics", LOG10, organism = "Human"))
     session$flushReact()
     expect_equal(handle$organism(), "Human")
@@ -142,7 +142,7 @@ test_that("code_context() is the context of the Dataset's run, none before a run
 test_that("fake_dataset() has the accessors of the real handle", {
   local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
-    expect_named(fake_dataset(), names(session$returned))
+    expect_named(fake_dataset(), names(session$returned$handle))
   })
   fake <- fake_dataset()
   expect_equal(fake$omic_type(), "Lipidomics")

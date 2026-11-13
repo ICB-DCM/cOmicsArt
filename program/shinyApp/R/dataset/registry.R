@@ -19,13 +19,16 @@ DATASET_COLOURS <- c("#00897B", "#3F51B5", "#6D4C41", "#9E9D24", "#455A64")
 dataset_colour <- function(k) DATASET_COLOURS[(k - 1) %% length(DATASET_COLOURS) + 1]
 
 # The registry of the root `session`. Returns
-#   add(origin): adds a Dataset of the origin (new_dataset_origin()) and
-#     opens its tab
+#   add(origin, replace = NULL): adds a Dataset of the origin
+#     (new_dataset_origin()) and opens its tab; then removes the Datasets
+#     `replace` (ids), noting by which one. Returns the new Dataset's entry
 #   remove(id, note = NULL): removes the Dataset `id`, with an optional note
 #     on why
+#   open(tab): opens the top-level tab `tab`, a Dataset's id or "upload"
 #   datasets(): reactive, the Datasets by id, in the order they were added;
-#     each list(id, name, colour, origin, handle) with its colour
-#     (dataset_colour()) and handle (dataset_handle())
+#     each list(id, name, colour, origin, handle, settings) with its colour
+#     (dataset_colour()), handle (dataset_handle()) and Pre-processing
+#     controls (settings(), preprocessing_server()'s)
 #   removed(): reactive, the removed Datasets in the order they were removed,
 #     each list(id, name, colour, omic_type, selection, note); `selection` is
 #     selection_summary() of its Selection, `note` NULL without one
@@ -42,17 +45,22 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     if (length(ids)) ids[length(ids)]
   }
 
-  add <- function(origin){
+  add <- function(origin, replace = NULL){
     k <<- k + 1
     id <- paste0("dataset_", k)
-    name <- dataset_name(origin$omic_type, k)
+    name <- dataset_name(origin$upload$omic_type, k)
     colour <- dataset_colour(k)
     create_dataset_dir(session, id, dataset_report_lines(origin))
     # the tab first: dataset_server() hides its analysis tabs on start
     insertTab("tabsetPanel1", dataset_ui(id, name, colour), select = TRUE, session = session)
-    handle <- dataset_server(id, name, origin)
-    dataset <- list(id = id, name = name, colour = colour, origin = origin, handle = handle)
+    started <- dataset_server(id, name, origin)
+    dataset <- list(
+      id = id, name = name, colour = colour, origin = origin,
+      handle = started$handle, settings = started$settings
+    )
     datasets(c(datasets(), setNames(list(dataset), id)))
+    for (replaced in replace) remove(replaced, note = paste("Replaced by", name))
+    invisible(dataset)
   }
 
   remove <- function(id, note = NULL){
@@ -64,13 +72,15 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     datasets(datasets()[names(datasets()) != id])
     record <- list(
       id = id, name = dataset$name, colour = dataset$colour,
-      omic_type = dataset$origin$omic_type,
+      omic_type = dataset$origin$upload$omic_type,
       selection = selection_summary(dataset$origin$selection$params),
       note = note
     )
     removed(c(removed(), list(record)))
-    updateTabsetPanel(session, "tabsetPanel1", selected = last() %||% "upload")
+    open(last() %||% "upload")
   }
+
+  open <- function(tab) updateTabsetPanel(session, "tabsetPanel1", selected = tab)
 
   current <- reactive({
     open <- session$input$tabsetPanel1
@@ -78,7 +88,7 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
   })
 
   list(
-    add = add, remove = remove, datasets = reactive(datasets()),
+    add = add, remove = remove, open = open, datasets = reactive(datasets()),
     removed = reactive(removed()), current = current
   )
 }

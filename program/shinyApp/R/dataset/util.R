@@ -14,21 +14,20 @@ data_stage_label <- function(stage){
 
 ### A Dataset's origin
 # What "Add as Dataset" makes a Dataset of, fixed for its lifetime: the
-# Selection (resolve_selection()) and the Upload it is of, with the Upload's
-# raw data, omic type, organism (NULL without a gene annotation) and report
-# lines.
-new_dataset_origin <- function(selection, raw, omic_type, organism = NULL, upload_report = NULL){
-  list(
-    selection = selection, raw = raw, omic_type = omic_type, organism = organism,
-    upload_report = upload_report
-  )
+# Selection (resolve_selection()) and the Upload it is of (upload_server()'s
+# current()). A Dataset from another one ("New Dataset from this one") also
+# has the other's Pre-processing controls to start with (`preprocessing`,
+# preprocessing_server()'s settings(); NULL for none).
+new_dataset_origin <- function(selection, upload, preprocessing = NULL){
+  list(selection = selection, upload = upload, preprocessing = preprocessing)
 }
 
 # The lines a Dataset's report starts with: its Upload's, then its Selection's
 dataset_report_lines <- function(origin){
+  upload <- origin$upload
   c(
-    origin$upload_report,
-    selection_report_lines(origin$selection, origin$raw, origin$omic_type, origin$organism)
+    upload$report,
+    selection_report_lines(origin$selection, upload$raw, upload$omic_type, upload$organism)
   )
 }
 
@@ -109,4 +108,29 @@ show_tabs <- function(omic_type){
       showTab(inputId = "tabs", target = id)
     }
   }
+}
+
+
+### Shared by the Datasets' header buttons and dialogs
+
+# A button in the header of the Dataset `dataset_id` (element id
+# <dataset_id>-<name>). The Datasets' scopes are made by the registry, which
+# the module `module_id` reads, so the button sends that module's root input
+# <module_id>-request with the Dataset's id instead of an input of its own.
+dataset_request_button <- function(dataset_id, name, module_id, label, icon, class){
+  tags$button(
+    id = NS(dataset_id, name), type = "button",
+    class = paste("btn btn-sm", class),
+    onclick = sprintf(
+      "Shiny.setInputValue('%s', '%s', {priority: 'event'})",
+      NS(module_id, "request"), dataset_id
+    ),
+    icon, label
+  )
+}
+
+# The Datasets of `datasets` (the registry's datasets()) of the Upload `key`
+# (upload_server()'s current()$key)
+datasets_of_upload <- function(datasets, key){
+  Filter(function(dataset) identical(dataset$origin$upload$key, key), datasets)
 }

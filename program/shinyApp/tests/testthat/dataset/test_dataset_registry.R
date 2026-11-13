@@ -2,16 +2,19 @@
 # (dataset_registry()); removing one destroys its module scope. The soft cap
 # before the registry: test_dataset_cap.R
 
-# The Lipidomics test data uploaded, no warning before 5 Datasets; `expr`
+# The Lipidomics test data uploaded, no warning before 5 Datasets and no
+# prompt for Datasets of the same Upload (unless `same_source`); `expr`
 # runs in the app's testServer() with `add()` ("Add as Dataset"),
 # `remove(id)` ("Remove Dataset" and its confirmation), `ids()` (the ids of
 # the Datasets), `handle(id)` and `folder(id)`
-with_registry <- function(expr){
+with_registry <- function(expr, same_source = FALSE){
   expr <- substitute(expr)
   withr::local_dir(app_dir)
   withr::local_options(shiny.testmode = TRUE, cOmicsArt.max_datasets = 5)
-  local_remove_ui()
+  seen <- local_remove_ui()
   eval(bquote(testServer(shinyAppDir("."), {
+    seen <- .(seen)
+    session$setInputs(`dataset_source-skip` = .(!same_source))
     on.exit(unlink(file.path("www", session$token), recursive = TRUE), add = TRUE)
     clicks <- 0
     add <- function() {
@@ -53,7 +56,7 @@ test_that("'Add as Dataset' adds a Dataset each time, with its folder and a defa
     expect_equal(ids(), c("dataset_1", "dataset_2"))
     expect_equal(registry$datasets()$dataset_2$name, "Lipidomics_2")
     expect_equal(handle("dataset_2")$name(), "Lipidomics_2")
-    expect_equal(registry$datasets()$dataset_2$origin$omic_type, "Lipidomics")
+    expect_equal(registry$datasets()$dataset_2$origin$upload$omic_type, "Lipidomics")
     expect_true(file.exists(file.path(folder("dataset_1"), "Report.md")))
     expect_true(file.exists(file.path(folder("dataset_2"), "Report.md")))
     # each its own Pre-processing
@@ -165,6 +168,7 @@ test_that("the app warns before a Dataset beyond the cap", {
   testServer(shinyAppDir("."), {
     on.exit(unlink(file.path("www", session$token), recursive = TRUE), add = TRUE)
     session$setInputs(`upload-omic_type_testdata` = "Lipidomics", first_visit = FALSE)
+    session$setInputs(`dataset_source-skip` = TRUE)
     session$setInputs(`upload-EasyTestForUser` = 1)
     session$setInputs(`selection-add_dataset` = 1)
     session$setInputs(`selection-add_dataset` = 2)
@@ -181,4 +185,94 @@ test_that("each Dataset has its own colour, none of the logo's red and magenta",
   expect_false(any(toupper(colours) %in% c("#EC0014", "#EF0089")))
   # beyond the palette the colours repeat
   expect_equal(dataset_colour(length(DATASET_COLOURS) + 1), dataset_colour(1))
+})
+
+test_that("'New Dataset from this one' brings back its Upload and Selection; the new one starts from its controls, unrun", {
+  with_registry({
+    session$setInputs(
+      `selection-providedSampleAnnotationTypes` = "diet",
+      `selection-sample_selection` = c("CD_CD_HFD", "HFD_HFD_CD")
+    )
+    add()
+    preprocess_inputs(session, "dataset_1", 1)
+    # the Upload tab's Selection moves on
+    session$setInputs(`selection-sample_selection` = "all")
+
+    session$setInputs(`dataset_derive-request` = "dataset_1")
+    expect_equal(seen$modals, 0)
+    expect_match(
+      output$`selection-sample_selection_ui`$html, '<option value="HFD_HFD_CD" selected>', fixed = TRUE
+    )
+    expect_equal(upload$current()$key, registry$datasets()$dataset_1$origin$upload$key)
+
+    add()
+    expect_equal(ids(), c("dataset_1", "dataset_2"))
+    expect_equal(registry$datasets()$dataset_2$name, "Lipidomics_2")
+    inherited <- registry$datasets()$dataset_2$origin$preprocessing
+    expect_equal(inherited$preprocessing_procedure, "log10")
+    expect_equal(inherited$processing_type, "Log-Based")
+    expect_null(handle("dataset_2")$processed())
+    session$setInputs(`dataset_2-preprocessing-processing_type` = "Log-Based")
+    expect_match(
+      output$`dataset_2-preprocessing-dynamic_options_ui`$html, '<option value="log10" selected>', fixed = TRUE
+    )
+  })
+})
+
+test_that("'New Dataset from this one' over an Upload no Dataset uses asks first", {
+  with_registry({
+    add()
+    lipids_key <- upload$current()$key
+    session$setInputs(`upload-omic_type_testdata` = "Metabolomics")
+    session$setInputs(`upload-EasyTestForUser` = 2)
+    session$setInputs(`dataset_derive-request` = "dataset_1")
+    expect_equal(seen$modals, 1)
+    expect_equal(upload$current()$omic_type, "Metabolomics")
+    session$setInputs(`dataset_derive-confirm` = 1)
+    expect_equal(upload$current()$key, lipids_key)
+    expect_equal(upload$current()$omic_type, "Lipidomics")
+  })
+})
+
+test_that("the inheritance is for one Dataset, of the parent's Upload", {
+  with_registry({
+    add()
+    preprocess_inputs(session, "dataset_1", 1)
+    session$setInputs(`dataset_derive-request` = "dataset_1")
+    add()
+    add()
+    expect_false(is.null(registry$datasets()$dataset_2$origin$preprocessing))
+    expect_null(registry$datasets()$dataset_3$origin$preprocessing)
+  })
+})
+
+test_that("a new Upload ends the inheritance: its Datasets start from the defaults", {
+  with_registry({
+    add()
+    preprocess_inputs(session, "dataset_1", 1)
+    session$setInputs(`dataset_derive-request` = "dataset_1")
+    session$setInputs(`upload-omic_type_testdata` = "Metabolomics")
+    session$setInputs(`upload-EasyTestForUser` = 2)
+    add()
+    expect_null(registry$datasets()$dataset_2$origin$preprocessing)
+  })
+})
+
+test_that("the same Upload again: Replace removes the ticked Datasets, Keep both keeps them", {
+  with_registry(same_source = TRUE, {
+    add()
+    add()
+    expect_equal(seen$modals, 1)
+    expect_equal(ids(), "dataset_1")
+    session$setInputs(`dataset_source-keep` = 1)
+    expect_equal(ids(), c("dataset_1", "dataset_2"))
+
+    add()
+    session$setInputs(`dataset_source-replace` = c("dataset_1", "dataset_2"))
+    session$setInputs(`dataset_source-replace_ticked` = 1)
+    expect_equal(ids(), "dataset_3")
+    expect_equal(seen$modals, 2)
+    expect_equal(registry$removed()[[1]]$note, "Replaced by Lipidomics_3")
+    expect_equal(registry$current(), "dataset_3")
+  })
 })

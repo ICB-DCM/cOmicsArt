@@ -74,7 +74,7 @@ changeable_dataset <- function(omic_type = "Lipidomics"){
 local_fake_preprocessing <- function(env = parent.frame()){
   rlang::local_bindings(
     preprocessing_server = function(id, ...) list(
-      result = reactiveVal(NULL), failed = reactiveVal(NULL)
+      result = reactiveVal(NULL), failed = reactiveVal(NULL), settings = reactiveVal(NULL)
     ),
     .env = environment(dataset_server), .frame = env
   )
@@ -86,14 +86,23 @@ local_fake_preprocessing <- function(env = parent.frame()){
 # with preprocessing$result(...) after local_fake_preprocessing()
 dataset_args <- function() list(name = "Lipidomics_1", origin = test_origin())
 
+# An Upload of `data` as upload_server()'s current() gives it, of the
+# File Input, with the key `key`
+test_upload <- function(data, omic_type, organism = NULL, report = NULL, key = "upload_1"){
+  list(
+    key = key, source = "file_input", raw = data, omic_type = omic_type,
+    organism = organism, report = report
+  )
+}
+
 # The origin (new_dataset_origin()) of an "Add as Dataset" of all of the test
 # data for `omic_type`, or of its `selection`
 test_origin <- function(omic_type = "Lipidomics", selection = NULL, organism = NULL,
                         upload_report = NULL){
   data <- test_data(omic_type)
   new_dataset_origin(
-    selection %||% resolve_selection(data, list()), data, omic_type, organism,
-    upload_report = upload_report
+    selection %||% resolve_selection(data, list()),
+    test_upload(data, omic_type, organism, upload_report)
   )
 }
 
@@ -109,7 +118,7 @@ expect_collected <- function(key, run_module, version_of = function(result) resu
     run_all <- preprocessing_run(resolve_selection(test_data("Lipidomics"), list()), "Lipidomics", LOG10)
     preprocessing$result(run_all)
     session$flushReact()
-    handle <- session$returned
+    handle <- session$returned$handle
     run_module(session, handle)
     collected <<- handle$results()[[key]]
     expect_equal(version_of(collected), handle$version())

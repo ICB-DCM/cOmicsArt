@@ -198,9 +198,14 @@ $(document).ready(function() {
   });
 });
 // The cookies the server reads, once the session starts: the first visit
-// (server.R) and "Don't show again" of the warning beyond the soft cap on
-// Datasets (dataset_cap_server("dataset_cap"))
+// (server.R) and "Don't show again" of a module's dialog: the cookie
+// skip-<module id> is the input <module id>-skip (skippable_prompt())
 $(document).on('shiny:connected', function() {
   Shiny.setInputValue('first_visit', !checkHasBeenBeforeCookie());
-  Shiny.setInputValue('dataset_cap-skip', getCookie('skipDatasetCapWarning') === 'true');
+  document.cookie.split(';').forEach(function(cookie) {
+    const [name, value] = cookie.trim().split('=');
+    if (name.startsWith('skip-') && value === 'true') {
+      Shiny.setInputValue(name.slice('skip-'.length) + '-skip', true);
+    }
+  });
 });
