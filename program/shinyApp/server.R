@@ -192,8 +192,9 @@ server <- function(input,output,session){
     "dataset_cap", n = reactive(length(registry$datasets())), requested = requested
   )
   observeEvent(confirmed(), registry$add(confirmed()))
-  # the id of a Dataset to remove (no button yet)
-  observeEvent(input$remove_dataset, registry$remove(input$remove_dataset))
+  # "Remove Dataset" in a Dataset's header, confirmed; the Upload tab lists
+  # the removed Datasets
+  removed <- dataset_remove_server("dataset_remove", registry)
 
 # Download Report ----
   # the report of the open Dataset, else of the last one added

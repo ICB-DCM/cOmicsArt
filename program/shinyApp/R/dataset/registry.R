@@ -9,12 +9,21 @@
 # A Dataset's default name, <omic type>_<k>
 dataset_name <- function(omic_type, k) paste0(omic_type, "_", k)
 
+# The Datasets' colours, by k (dataset_colour()): apart from the module
+# colours (www/styles.css) and the logo's (its red #EC0014 and magenta
+# #EF0089 are left out)
+DATASET_COLOURS <- c("#00897B", "#3F51B5", "#6D4C41", "#9E9D24", "#455A64")
+
+# The colour of the Dataset dataset_<k>; beyond DATASET_COLOURS they repeat
+dataset_colour <- function(k) DATASET_COLOURS[(k - 1) %% length(DATASET_COLOURS) + 1]
+
 # The registry of the root `session`. Returns
 #   add(origin): adds a Dataset of the origin (new_dataset_origin()) and
 #     opens its tab
 #   remove(id): removes the Dataset `id`
 #   datasets(): reactive, the Datasets by id, in the order they were added;
-#     each list(id, name, origin, handle) with its handle (dataset_handle())
+#     each list(id, name, colour, origin, handle) with its colour
+#     (dataset_colour()) and handle (dataset_handle())
 #   current(): reactive, the id of the open Dataset, else of the last one
 #     added; NULL without a Dataset
 dataset_registry <- function(session = getDefaultReactiveDomain()){
@@ -31,11 +40,12 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     k <<- k + 1
     id <- paste0("dataset_", k)
     name <- dataset_name(origin$omic_type, k)
+    colour <- dataset_colour(k)
     create_dataset_dir(session, id, dataset_report_lines(origin))
     # the tab first: dataset_server() hides its analysis tabs on start
-    insertTab("tabsetPanel1", dataset_ui(id, name), select = TRUE, session = session)
+    insertTab("tabsetPanel1", dataset_ui(id, name, colour), select = TRUE, session = session)
     handle <- dataset_server(id, name, origin)
-    dataset <- list(id = id, name = name, origin = origin, handle = handle)
+    dataset <- list(id = id, name = name, colour = colour, origin = origin, handle = handle)
     datasets(c(datasets(), setNames(list(dataset), id)))
   }
 

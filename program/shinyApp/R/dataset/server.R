@@ -8,11 +8,16 @@
 # Analysis) in the Dataset's namespace; what the analysis modules return is in
 # results(), by module. Each writes its report lines into the Dataset's folder
 # (report_dir(), made by the registry). Shows its analysis tabs while it is
-# pre-processed.
+# pre-processed. Its header shows the path to the open tab, e.g.
+# "Lipidomics_1 / III. PCA".
 # Returns the Dataset handle (dataset_handle())
 dataset_server <- function(id, name, origin){
   moduleServer(id, function(input, output, session){
     ds <- reactiveValues(run = NULL, version = 0, results = list())
+
+    output$path <- renderText(
+      paste(name, "/", module_tab_title(input$tabs %||% DATASET_TABS[1]))
+    )
 
     # its UI is the Dataset's "I. Pre-processing" tab
     preprocessing <- preprocessing_server("preprocessing", origin = origin)

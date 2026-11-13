@@ -146,3 +146,32 @@ body, label, input, button, select, h4, h3, h2 {
   justify-content: flex-end;
   height: 100%;
 }
+/* Datasets (R/dataset/ui.R): a dot in the Dataset's colour in its tab label
+   and header; a light tint of the colour over the Dataset, no frame */
+.dataset-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dataset-area {
+  background-color: color-mix(in srgb, var(--dataset-colour) 7%, transparent);
+  padding: 0 10px 10px 10px;
+  border-radius: 4px;
+}
+.dataset-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+.dataset-header .dataset-remove {
+  margin-left: auto;
+}
+.removed-datasets {
+  margin-top: 20px;
+  color: #555;
+}

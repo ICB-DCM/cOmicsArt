@@ -188,3 +188,26 @@ local_cap_ui <- function(env = parent.frame()){
   )
   seen
 }
+
+# Records the confirmations (showModal(): a count `modals` and the text of the
+# last, `modal_text`) and the toasts (shinyWidgets::show_toast(): their
+# titles, `toasts`) instead of messaging the browser, until `env` ends
+local_remove_ui <- function(env = parent.frame()){
+  seen <- new.env()
+  seen$modals <- 0
+  seen$modal_text <- NULL
+  seen$toasts <- character()
+  local_mocked_bindings(
+    showModal = function(ui, ...) {
+      seen$modals <- seen$modals + 1
+      seen$modal_text <- as.character(ui)
+    },
+    removeModal = function(...) invisible(),
+    .package = "shiny", .env = env
+  )
+  local_mocked_bindings(
+    show_toast = function(title, ...) seen$toasts <- c(seen$toasts, title),
+    .package = "shinyWidgets", .env = env
+  )
+  seen
+}
