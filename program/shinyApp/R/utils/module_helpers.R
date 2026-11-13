@@ -68,14 +68,16 @@ try_run <- function(expr, error_prefix = "", ...){
   )
 }
 
-# The "Save plot" download of a module's plot, named download_name(`module`,
-# ext(), `item`) with `ext` the reactive file extension (".png", ...).
+# The "Save plot" download of a module's plot on the Dataset named
+# `dataset_name` (dataset$name()), named download_name(`module`, ext(),
+# `item`, `dataset_name`)
+# with `ext` the reactive file extension (".png", ...).
 # `save(file, device)` writes the plot (device without the dot); then the
 # module's "Send only to Report" button (`report_button`, a namespaced id)
 # is clicked, so the plot also goes to the report.
-plot_download <- function(module, item = NULL, ext, save, report_button){
+plot_download <- function(module, dataset_name, item = NULL, ext, save, report_button){
   downloadHandler(
-    filename = function() download_name(module, ext(), item),
+    filename = function() download_name(module, ext(), item, dataset_name),
     content = function(file){
       save(file, gsub("\\.", "", ext()))
       shinyjs::click(report_button)

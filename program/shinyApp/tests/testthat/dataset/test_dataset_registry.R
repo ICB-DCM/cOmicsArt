@@ -100,14 +100,17 @@ test_that("a removed Dataset leaves a record, listed in the Upload tab with the 
   })
 })
 
-test_that("current() is the open Dataset, else the last one added", {
+test_that("current() is the open Dataset, else the last one added; current_dataset() its entry", {
   with_registry({
+    expect_null(registry$current_dataset())
     add()
     add()
     session$setInputs(tabsetPanel1 = "dataset_1")
     expect_equal(registry$current(), "dataset_1")
+    expect_equal(registry$current_dataset()$name, "Lipidomics_1")
     session$setInputs(tabsetPanel1 = "upload")
     expect_equal(registry$current(), "dataset_2")
+    expect_equal(registry$current_dataset()$id, "dataset_2")
   })
 })
 

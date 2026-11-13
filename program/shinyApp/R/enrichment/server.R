@@ -3,7 +3,7 @@
 # Arguments:
 #   result: reactive, the enrichResult/gseaResult of this gene set or NULL
 #   params: function, the Enrichment's run parameters (parameters$enrichment)
-#   dataset: the Dataset handle, for the R-code download
+#   dataset: the Dataset handle, for the R-code download and the download names
 enrichment_geneset_server <- function(id, result, params, dataset){
   moduleServer(
     id,
@@ -40,7 +40,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # result table, every row in the exports
       output$EnrichmentTable <- DT::renderDataTable({
         res <- req(result())
-        results_datatable(res@result, download_name("enrichment", NULL, item))
+        results_datatable(res@result, download_name("enrichment", NULL, item, dataset$name()))
       }, server = FALSE)
 
       # download R Code for further plotting
@@ -57,7 +57,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
-          download_name("enrichment", input$file_ext, item)
+          download_name("enrichment", input$file_ext, item, dataset$name())
         },
         content = function(file){
           ggsave(
