@@ -207,7 +207,7 @@ single_entity_server <- function(id, dataset){
 
       ## Save plot
       output$SavePlot_singleEntity <- plot_download(
-        "single_entity", NULL,
+        "single_entity", dataset$name(),
         ext = reactive(input$file_ext_singleEntity),
         save = function(file, device){
           req(result$get())

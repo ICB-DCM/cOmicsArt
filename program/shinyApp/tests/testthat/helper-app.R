@@ -420,7 +420,8 @@ expect_no_app_errors <- function(app, label) {
   )
 }
 
-# The download behind `selector` is a non-empty file named by download_name().
+# The download behind `selector` is a non-empty file named by download_name()
+# after its Dataset (<omic type>_<k>, dataset_name()).
 # Waits until the link is usable first: Shiny sets its href once the output
 # is bound, and some links are enabled only after a run (shinyjs), which can
 # arrive after the output the test checked. Returns the file's path (NA if it
@@ -445,7 +446,7 @@ expect_download <- function(app, selector) {
   )
   if (!is.na(file)) expect_match(
     basename(file),
-    "^cOmicsArt_[A-Za-z0-9_]+_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.[A-Za-z]+$",
+    "^cOmicsArt_[A-Za-z]+_\\d+_[A-Za-z0-9_]+_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.[A-Za-z]+$",
     label = paste0("download ", selector, " name")
   )
   invisible(file)
@@ -467,6 +468,10 @@ expect_report <- function(app) {
     paste(utils::tail(logs$message[seq_len(nrow(logs)) > n_logs], 60), collapse = "\n")
   ))
   href <- app$get_js(link)
+  expect_match(
+    app$get_js("document.querySelector('.modal a[download]').getAttribute('download')"),
+    "^cOmicsArt_[A-Za-z]+_\\d+_Report_.*\\.html$"
+  )
   res <- httr::GET(paste0(sub("/?(\\?.*)?$", "/", app$get_url()), href))
   expect_equal(httr::status_code(res), 200L)
   expect_gt(length(httr::content(res, as = "raw")), 0)

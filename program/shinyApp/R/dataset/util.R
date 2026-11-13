@@ -71,7 +71,7 @@ dataset_handle <- function(id, name, get){
     # the download starts (Enrichment: ORA or GSEA); `extra_files` go into
     # the zip (rcode_zip())
     rcode_download = function(module, item = NULL, pipeline, params, extra_files = NULL){
-      rcode_download(module, item, function(file){
+      rcode_download(module, name, item, function(file){
         module_params <- params()
         rcode_zip(
           file, code_context(run()), if (is.function(pipeline)) pipeline() else pipeline,

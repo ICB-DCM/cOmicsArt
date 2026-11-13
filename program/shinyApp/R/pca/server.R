@@ -249,7 +249,7 @@ pca_server <- function(id, dataset){
         params = function() result$get()$params
       )
       output[[plot$save]] <- plot_download(
-        "pca", plot$item,
+        "pca", dataset$name(), plot$item,
         ext = reactive(input[[plot$ext]]),
         save = function(file, device) ggsave(filename = file, plot = plot$plot(), device = device),
         report_button = ns(plot$report)

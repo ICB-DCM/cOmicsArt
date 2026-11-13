@@ -34,6 +34,8 @@ dataset_colour <- function(k) DATASET_COLOURS[(k - 1) %% length(DATASET_COLOURS)
 #     selection_summary() of its Selection, `note` NULL without one
 #   current(): reactive, the id of the open Dataset, else of the last one
 #     added; NULL without a Dataset
+#   current_dataset(): reactive, the entry of current() in datasets(); NULL
+#     without a Dataset
 dataset_registry <- function(session = getDefaultReactiveDomain()){
   datasets <- reactiveVal(list())
   removed <- reactiveVal(list())
@@ -87,8 +89,14 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     if (isTRUE(open %in% names(datasets()))) open else last()
   })
 
+  current_dataset <- reactive({
+    id <- current()
+    if (!is.null(id)) datasets()[[id]]
+  })
+
   list(
     add = add, remove = remove, open = open, datasets = reactive(datasets()),
-    removed = reactive(removed()), current = current
+    removed = reactive(removed()), current = current,
+    current_dataset = current_dataset
   )
 }

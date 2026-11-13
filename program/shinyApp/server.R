@@ -197,6 +197,6 @@ server <- function(input,output,session){
 
 # Download Report ----
   # the report of the open Dataset, else of the last one added
-  report_server("report", registry$current)
+  report_server("report", registry$current_dataset)
 
 }
