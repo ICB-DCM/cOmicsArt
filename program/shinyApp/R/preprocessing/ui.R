@@ -13,17 +13,7 @@ preprocessing_sidebar_ui <- function(id){
     #########################################
     # this could be enhanced with personalized procedures
     # First dropdown: Choose Processing Type
-    selectInput(
-      inputId = ns("processing_type"),
-      label = "Choose Processing Type",
-      choices = c("No pre-processing",
-                  "Filtering",
-                  "Omic-Specific",
-                  "Log-Based",
-                  "Miscellaneous"),
-      selected = NULL,
-      multiple = FALSE
-    ) %>% helper(type = "markdown", content = module_help("preprocessing", "procedures")),
+    uiOutput(outputId = ns("processing_type_ui")),
 
     # Second dropdown: Options based on Processing Type
     uiOutput(outputId = ns("dynamic_options_ui")),

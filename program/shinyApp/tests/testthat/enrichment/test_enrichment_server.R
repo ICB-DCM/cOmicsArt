@@ -184,7 +184,7 @@ test_that("Enrichment reads the Heatmap's saved genes from dataset_server()'s re
     )
     preprocessing$result(run_all)
     session$flushReact()
-    handle <- session$returned
+    handle <- session$returned$handle
     # a Heatmap of the top 300 genes, saved by their Ensembl IDs
     groups <- unique(colData(handle$processed())$condition)
     session$setInputs(

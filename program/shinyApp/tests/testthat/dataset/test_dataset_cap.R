@@ -2,20 +2,23 @@
 # (dataset_cap_server()): beyond max_datasets() a warning, "Add anyway" and
 # "Don't show again"
 
-# The cap's arguments with `n` Datasets: request(origin) is an "Add as
-# Dataset" of `origin`, as often as it is called
+# The cap's arguments with `n` Datasets: request(origin, replace) is an
+# "Add as Dataset" of `origin` replacing the Datasets `replace`, as often as
+# it is called
 cap_args <- function(n){
   click <- reactiveVal(NULL)
   list(
     n = reactiveVal(n),
-    requested = reactive(req(click())$origin),
-    request = function(origin) click(list(origin = origin, n = (click()$n %||% 0) + 1))
+    requested = reactive(req(click())$request),
+    request = function(origin, replace = character(0)) click(list(
+      request = list(origin = origin, replace = replace), n = (click()$n %||% 0) + 1
+    ))
   )
 }
 
 # testServer() on the cap with a cap of `max`; `expr` runs with `n` (the
-# number of Datasets, a reactiveVal), `request(origin)`, `added` (the origins
-# passed so far) and `seen` (local_cap_ui())
+# number of Datasets, a reactiveVal), `request(origin, replace)`, `added`
+# (the origins passed so far) and `seen` (local_cap_ui())
 test_cap <- function(expr, n = 1, max = 1){
   expr <- substitute(expr)
   test_env <- parent.frame()
@@ -26,9 +29,9 @@ test_cap <- function(expr, n = 1, max = 1){
     seen <- .(seen)
     n <- .(args$n)
     added <- list()
-    observeEvent(session$returned(), added[[length(added) + 1]] <<- session$returned())
-    request <- function(origin) {
-      .(args$request)(origin)
+    observeEvent(session$returned(), added[[length(added) + 1]] <<- session$returned()$origin)
+    request <- function(origin, replace = character(0)) {
+      .(args$request)(origin, replace)
       session$flushReact()
     }
     .(expr)
@@ -76,7 +79,7 @@ test_that("'Don't show again' skips the warning for this session or, by a cookie
   test_cap({
     request("a")
     session$setInputs(dont_show = "always", add_anyway = 1)
-    expect_match(seen$js, "setCookie('skipDatasetCapWarning'", fixed = TRUE)
+    expect_match(seen$js, sprintf("setCookie('skip-%s'", sub("-$", "", session$ns(""))), fixed = TRUE)
     request("b")
     expect_equal(seen$modals, 1)
   })
@@ -86,5 +89,15 @@ test_that("'Don't show again' skips the warning for this session or, by a cookie
     request("a")
     expect_equal(added, list("a"))
     expect_equal(seen$modals, 0)
+  })
+})
+
+test_that("the Datasets a request replaces don't count", {
+  test_cap(n = 2, max = 2, {
+    request("a", replace = "dataset_1")
+    expect_equal(added, list("a"))
+    expect_equal(seen$modals, 0)
+    request("b")
+    expect_equal(seen$modals, 1)
   })
 })

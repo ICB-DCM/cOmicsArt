@@ -318,6 +318,21 @@ filter_inputs <- function(procedure, filtering, omic_type, n_samples){
   NULL
 }
 
+# The choices of the control "Choose Processing Type"; procedure_choices()
+# gives each one's procedures
+PROCESSING_TYPES <- c(
+  "No pre-processing", "Filtering", "Omic-Specific", "Log-Based", "Miscellaneous"
+)
+
+# The Pre-processing controls by input id: what a Dataset from another one
+# starts with (preprocessing_server()'s settings())
+PREPROCESSING_SETTINGS <- c(
+  "processing_type", "preprocessing_procedure", "preprocessing_filtering",
+  "filter_threshold", "filter_threshold_samplewise", "filter_samplesize",
+  "deseq_factors", "limma_intercept", "limma_formula", "batch_column",
+  "violin_color"
+)
+
 # Batch-column choices: "NULL" for none (the run turns it into NULL) and the
 # sample annotation columns with repeated values; for DESeq2 without its
 # design factors.

@@ -4,12 +4,15 @@
 # Arguments:
 #   origin: the Dataset's origin (new_dataset_origin()), fixed for its
 #     lifetime: a run pre-processes its Selection's data with its omic type
-#     and keeps its raw data and organism; the controls offer choices for it.
+#     and keeps its raw data and organism; the controls offer choices for it
+#     and start from its `preprocessing` settings (PREPROCESSING_SETTINGS),
+#     without running them.
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
 #     after a failed run; set once at the end of a successful run, so a new
 #     run is the done event
 #   failed: counts up after each run that failed
+#   settings: the controls as they are, by input id (PREPROCESSING_SETTINGS)
 preprocessing_server <- function(id, origin){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
@@ -26,10 +29,26 @@ preprocessing_server <- function(id, origin){
 
     # the Selection's data the controls offer choices for
     selection_data <- origin$selection$data
-    omic_type <- origin$omic_type
-    raw <- origin$raw
+    omic_type <- origin$upload$omic_type
+    raw <- origin$upload$raw
+    # the start value of the control `id`: its inherited value
+    # (origin$preprocessing) if it is one of `choices` (any with `choices`
+    # NULL), else `default`
+    inherited <- function(id, default = NULL, choices = NULL){
+      value <- origin$preprocessing[[id]]
+      if (is.null(choices)) value %||% default else one_of(value, choices, default)
+    }
 
 ## UI section ----
+    output$processing_type_ui <- renderUI({
+      selectInput(
+        inputId = ns("processing_type"),
+        label = "Choose Processing Type",
+        choices = PROCESSING_TYPES,
+        selected = inherited("processing_type", choices = PROCESSING_TYPES),
+        multiple = FALSE
+      ) %>% helper(type = "markdown", content = module_help("preprocessing", "procedures"))
+    })
     # Dynamically update second dropdown based on Processing Type
     output$dynamic_options_ui <- renderUI({
       req(input$processing_type)  # Ensure input exists
@@ -42,7 +61,9 @@ preprocessing_server <- function(id, origin){
               label = "Choose Filtering",
               choices = c("global Filtering" = "filterOnly",
                           "sample-wise Filtering" = "filterPerSample"),
-              selected = NULL,
+              selected = inherited(
+                "preprocessing_filtering", choices = c("filterOnly", "filterPerSample")
+              ),
               multiple = FALSE
             )
         )
@@ -52,7 +73,7 @@ preprocessing_server <- function(id, origin){
           inputId = ns("preprocessing_procedure"),
           label = "Choose Processing Option",
           choices = choices$procedures,
-          selected = NULL,
+          selected = inherited("preprocessing_procedure", choices = choices$procedures),
           multiple = FALSE
         )
       )
@@ -72,7 +93,7 @@ preprocessing_server <- function(id, origin){
             numericInput(
               inputId = ns("filter_threshold"),
               label = "Specifcy the minimum sum of counts/concentration across all samples for an entity to be kept in the analysis.",
-              value = filter$threshold,
+              value = inherited("filter_threshold", filter$threshold),
               min = 0
             )
           )
@@ -83,12 +104,12 @@ preprocessing_server <- function(id, origin){
           numericInput(
               inputId = ns("filter_threshold_samplewise"),
               label = "Specifcy theFiltering threshold of counts/concentration for an entity",
-              value = filter$threshold
+              value = inherited("filter_threshold_samplewise", filter$threshold)
             ),
           numericInput(
               inputId = ns("filter_samplesize"),
               label = "Number of Samples that need to pass the Filtering threshold",
-              value = filter$samplesize,
+              value = min(inherited("filter_samplesize", filter$samplesize), filter$max_samplesize),
               min = 1,
               max = filter$max_samplesize,
               step = 1
@@ -102,13 +123,14 @@ preprocessing_server <- function(id, origin){
 
     # Update the batch effect UI based on the available columns
     output$batch_effect_ui <- renderUI({
+      choices <- batch_column_choices(
+        raw, input$preprocessing_procedure, input$deseq_factors
+      )
       selectInput(
         inputId = ns("batch_column"),
         label = "[optional] Select Batch Effect Column",
-        choices = batch_column_choices(
-          raw, input$preprocessing_procedure, input$deseq_factors
-        ),
-        selected = "NULL"
+        choices = choices,
+        selected = inherited("batch_column", "NULL", unlist(choices))
       )
     })
     output$formula_sub_ui <- renderUI({
@@ -125,7 +147,7 @@ preprocessing_server <- function(id, origin){
             ),
             choices = design$choices,
             multiple = T,
-            selected = design$selected
+            selected = inherited("deseq_factors", design$selected, unlist(design$choices))
           )) %>% helper(type = "markdown", content = module_help("preprocessing", "deseq"))
       }else{
         div(style = "margin-left: 30px;",
@@ -135,7 +157,7 @@ preprocessing_server <- function(id, origin){
               inputId = ns("limma_intercept"),
               label = "Include Intercept?",
               choices = c("Yes" = "TRUE", "No" = "FALSE"),
-              selected = "TRUE"
+              selected = inherited("limma_intercept", "TRUE", c("TRUE", "FALSE"))
             ),
           selectInput(
             inputId = ns("limma_formula"),
@@ -144,7 +166,7 @@ preprocessing_server <- function(id, origin){
             ),
             choices = design$choices,
             multiple = T,
-            selected = design$selected
+            selected = inherited("limma_formula", design$selected, unlist(design$choices))
           ) %>% helper(type = "markdown", content = module_help("preprocessing", "voom"))
           )
         )
@@ -156,7 +178,7 @@ preprocessing_server <- function(id, origin){
         inputId = ns("violin_color"),
         label = "Color the violin plot by:",
         choices = c(colnames(colData(raw))),
-        selected = c(colnames(colData(raw)))[1],
+        selected = inherited("violin_color", colnames(colData(raw))[1], colnames(colData(raw))),
         multiple = F
       )
     })
@@ -250,8 +272,8 @@ preprocessing_server <- function(id, origin){
       )
       # the input's "NULL" choice is none
       batch_column <- if (!identical(input$batch_column, "NULL")) input$batch_column
-      dataset <- origin
-      selection <- dataset$selection
+      upload <- origin$upload
+      selection <- origin$selection
       selected_data <- selection$data
 
       # returns NULL for `res`
@@ -265,7 +287,7 @@ preprocessing_server <- function(id, origin){
       res <- tryCatch(
         run_preprocessing(
           data = selected_data,
-          omic_type = dataset$omic_type,
+          omic_type = upload$omic_type,
           options = options,
           batch_column = batch_column
         ),
@@ -279,14 +301,14 @@ preprocessing_server <- function(id, origin){
       if (is.null(res)) return()
       run <- new_preprocessing_run(
         res, options, batch_column, selection,
-        raw = dataset$raw, omic_type = dataset$omic_type, organism = dataset$organism,
+        raw = upload$raw, omic_type = upload$omic_type, organism = upload$organism,
         run = input$get_preprocessing
       )
       data <- run_data(run)
 
       # everything that can fail before anything is shown or returned
       summary <- preprocessing_summary(
-        dim(dataset$raw), data, options$preprocessing_procedure, res$warnings
+        dim(upload$raw), data, options$preprocessing_procedure, res$warnings
       )
       mean_and_obj <- vsn::meanSdPlot(as.matrix(assay(data)), plot=FALSE)
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")
@@ -425,7 +447,10 @@ preprocessing_server <- function(id, origin){
 
     list(
       result = reactive(result()),
-      failed = reactive(failed())
+      failed = reactive(failed()),
+      settings = reactive(
+        setNames(lapply(PREPROCESSING_SETTINGS, function(id) input[[id]]), PREPROCESSING_SETTINGS)
+      )
     )
   })
 }

@@ -171,27 +171,26 @@ server <- function(input,output,session){
   observeEvent(upload$cleared(), shinyjs::hideElement("selection-mainPanel_other"))
 
 # Selection ----
-  selection <- selection_server(
-    "selection",
-    raw = upload$raw,
-    upload_done = upload$done
-  )
+  selection <- selection_server("selection", upload = upload$current)
 
 # Datasets ----
   # every "Add as Dataset" adds a Dataset of the Upload and its current
   # Selection (dataset_registry()); the Upload's Selection keeps its state
   registry <- dataset_registry(session)
+  # "New Dataset from this one" in a Dataset's header: the Upload tab gets
+  # its Upload and Selection, the next Dataset of it its Pre-processing
+  # controls
+  derive <- dataset_derive_server(DATASET_DERIVE_ID, registry, upload, selection)
   requested <- eventReactive(selection$add(), {
-    new_dataset_origin(
-      selection$selected(), upload$raw(), upload$omic_type(), upload$organism(),
-      upload_report = upload$report()
-    )
+    derive$origin(selection$selected(), upload$current())
   })
+  # with other Datasets of the same Upload: Replace or Keep both
+  sourced <- dataset_source_server(DATASET_SOURCE_ID, registry$datasets, requested)
   # beyond the soft cap only after a warning
   confirmed <- dataset_cap_server(
-    "dataset_cap", n = reactive(length(registry$datasets())), requested = requested
+    "dataset_cap", n = reactive(length(registry$datasets())), requested = sourced
   )
-  observeEvent(confirmed(), registry$add(confirmed()))
+  observeEvent(confirmed(), registry$add(confirmed()$origin, replace = confirmed()$replace))
   # "Remove Dataset" in a Dataset's header, confirmed; the Upload tab lists
   # the removed Datasets
   dataset_remove_server(DATASET_REMOVE_ID, registry)

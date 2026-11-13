@@ -9,7 +9,9 @@
 # results(), by module. Each writes its report lines into the Dataset's folder
 # (report_dir(), made by the registry). Shows its analysis tabs while it is
 # pre-processed. Its header shows the open tab's title, e.g. "III. PCA".
-# Returns the Dataset handle (dataset_handle())
+# Returns list(handle, settings): the Dataset handle (dataset_handle()) and
+# its Pre-processing controls (preprocessing_server()'s settings()), what a
+# Dataset from this one starts with
 dataset_server <- function(id, name, origin){
   moduleServer(id, function(input, output, session){
     ds <- reactiveValues(run = NULL, version = 0, results = list())
@@ -59,6 +61,6 @@ dataset_server <- function(id, name, origin){
     # reads the genes the Heatmap saved from results()$heatmap
     collect("enrichment", enrichment_server("enrichment", handle))
 
-    handle
+    list(handle = handle, settings = preprocessing$settings)
   })
 }

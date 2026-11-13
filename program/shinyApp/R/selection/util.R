@@ -27,6 +27,14 @@ sample_choices <- function(data, column){
   c("all", unique(colData(data)[, column]))
 }
 
+# What a value control on the annotation column `column` starts with: the
+# restored Selection's values (`restored_values`, chosen on the column
+# `restored_column`; NULL for none) when they were chosen on this column and
+# are all among `choices`, else "all"
+restored_values <- function(column, restored_column, restored_values, choices){
+  if (identical(column, restored_column)) one_of(restored_values, choices, "all") else "all"
+}
+
 # The Selection for the given inputs (any of them may be missing):
 # row_selection, sample_selection, row_type, sample_type.
 # Returns list(data, params): the selected object, and the Selection as the

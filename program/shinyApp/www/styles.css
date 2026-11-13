@@ -168,8 +168,10 @@ body, label, input, button, select, h4, h3, h2 {
   font-size: 16px;
   font-weight: bold;
 }
-.dataset-header .dataset-remove {
+.dataset-header .dataset-actions {
   margin-left: auto;
+  display: flex;
+  gap: 6px;
 }
 .removed-datasets {
   margin-top: 20px;

@@ -51,10 +51,14 @@ test_that("gene annotation works after 'Use the Data' from visual inspection", {
     session$setInputs(DoVisualDataInspection = 1)
     session$setInputs(usingVIdata = 1)
     expect_false(is.null(session$returned$done()))
+    before <- session$returned$current()
     session$setInputs(AddGeneSymbols = 1)
     session$setInputs(AddGeneSymbols_organism = "Mouse genes (GRCm39)", do_annotation = 1)
     expect_equal(session$returned$annotated(), 1)
-    expect_equal(session$returned$organism(), "Mouse genes (GRCm39)")
+    expect_equal(session$returned$current()$organism, "Mouse genes (GRCm39)")
+    # other data: a new key; the rest of the Upload stays
+    expect_false(identical(session$returned$current()$key, before$key))
+    expect_equal(session$returned$current()$source, before$source)
   })
 })
 
@@ -120,7 +124,7 @@ test_that("a failed Ensembl query keeps the Upload and says so", {
   test_upload_server(values = list(files = files), {
     do.call(session$setInputs, c(list(omic_type_file_input = "Transcriptomics"), files))
     session$setInputs(refresh_file_input = 1)
-    raw_before <- session$returned$raw()
+    raw_before <- session$returned$current()$raw
     session$setInputs(AddGeneSymbols = 1)
     session$setInputs(
       AddGeneSymbols_organism = "Human genes (GRCh38.p14)",
@@ -129,9 +133,9 @@ test_that("a failed Ensembl query keeps the Upload and says so", {
     )
     session$setInputs(do_annotation = 1)
     expect_match(output$debug, "Gene annotation failed")
-    expect_identical(session$returned$raw(), raw_before)
+    expect_identical(session$returned$current()$raw, raw_before)
     expect_null(session$returned$annotated())
-    expect_null(session$returned$organism())
+    expect_null(session$returned$current()$organism)
   })
 })
 
@@ -139,17 +143,17 @@ test_that("an Upload sets its data and a new done", {
   test_upload_server({
     session$setInputs(omic_type_testdata = "Lipidomics")
     session$setInputs(EasyTestForUser = 1)
-    expect_equal(dim(session$returned$raw()), c(660, 28))
-    expect_equal(session$returned$omic_type(), "Lipidomics")
+    expect_equal(dim(session$returned$current()$raw), c(660, 28))
+    expect_equal(session$returned$current()$omic_type, "Lipidomics")
     expect_equal(session$returned$done(), 1)
     session$setInputs(omic_type_testdata = "Metabolomics")
     session$setInputs(EasyTestForUser = 2)
     expect_equal(session$returned$done(), 2)
-    expect_equal(dim(session$returned$raw()), c(108, 35))
+    expect_equal(dim(session$returned$current()$raw), c(108, 35))
   })
 })
 
-test_that("a failed Upload sets done back to NULL and keeps the last Upload", {
+test_that("a failed Upload sets done and current back to NULL", {
   test_upload_server({
     session$setInputs(omic_type_testdata = "Lipidomics")
     session$setInputs(EasyTestForUser = 1)
@@ -158,11 +162,34 @@ test_that("a failed Upload sets done back to NULL and keeps the last Upload", {
     session$setInputs(omic_type_file_input = "Transcriptomics")
     session$setInputs(refresh_file_input = 1)
     expect_null(session$returned$done())
-    expect_equal(session$returned$omic_type(), "Lipidomics")
-    expect_equal(session$returned$source(), "testdata")
-    expect_equal(dim(session$returned$raw()), c(660, 28))
+    expect_null(session$returned$current())
     # the next successful Upload gets a new done
     session$setInputs(EasyTestForUser = 2)
     expect_equal(session$returned$done(), 3)
+  })
+})
+
+test_that("every Upload has its own key; restore() brings an Upload back with a new done", {
+  test_upload_server({
+    session$setInputs(omic_type_testdata = "Lipidomics")
+    session$setInputs(EasyTestForUser = 1)
+    lipids <- session$returned$current()
+    expect_equal(lipids[c("source", "omic_type")], list(source = "testdata", omic_type = "Lipidomics"))
+    expect_equal(dim(lipids$raw), c(660, 28))
+    session$setInputs(omic_type_testdata = "Metabolomics")
+    session$setInputs(EasyTestForUser = 2)
+    expect_false(identical(session$returned$current()$key, lipids$key))
+
+    session$returned$restore(lipids, "Lipidomics_1")
+    session$flushReact()
+    expect_equal(session$returned$current(), lipids)
+    expect_equal(session$returned$done(), 3)
+    expect_match(output$debug, "Back to the Upload of Lipidomics_1", fixed = TRUE)
+  })
+})
+
+test_that("no current Upload before one", {
+  test_upload_server({
+    expect_null(session$returned$current())
   })
 })
