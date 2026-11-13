@@ -4,7 +4,9 @@ data_selection_sidebar_panel <- upload_sidebar_ui("upload")
 data_selection_main_panel <- mainPanel(
   id = "mainPanel_DataSelection",
   upload_main_ui("upload"),
-  selection_ui("selection")
+  selection_ui("selection"),
+  # the Datasets removed in this session (dataset_remove_server())
+  dataset_remove_ui("dataset_remove")
 )
 
 

@@ -33,6 +33,13 @@ IDS <- list(
   dataset_tab = "dataset_1",
   dataset_tabs = "dataset_1-tabs",
   pre_tab = "preprocessing",
+  # a Dataset's header: the path to its open tab and "Remove Dataset"
+  # (a selector); the confirmation and the Upload tab's removed Datasets
+  path = "dataset_1-path",
+  remove = "#dataset_1-remove",
+  remove_note = "dataset_remove-note",
+  remove_confirm = "dataset_remove-confirm",
+  removed = "dataset_remove-removed",
   upload_sidebar = "upload-sidebar",
   status = "upload-debug",
   # One entry per Upload source: sidebar `tab`, omic-type input, `files`

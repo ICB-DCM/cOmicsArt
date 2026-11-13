@@ -4,12 +4,13 @@
 
 # The Lipidomics test data uploaded, no warning before 5 Datasets; `expr`
 # runs in the app's testServer() with `add()` ("Add as Dataset"),
-# `remove(id)`, `ids()` (the ids of the Datasets), `handle(id)` and
-# `folder(id)`
+# `remove(id)` ("Remove Dataset" and its confirmation), `ids()` (the ids of
+# the Datasets), `handle(id)` and `folder(id)`
 with_registry <- function(expr){
   expr <- substitute(expr)
   withr::local_dir(app_dir)
   withr::local_options(shiny.testmode = TRUE, cOmicsArt.max_datasets = 5)
+  local_remove_ui()
   eval(bquote(testServer(shinyAppDir("."), {
     on.exit(unlink(file.path("www", session$token), recursive = TRUE), add = TRUE)
     clicks <- 0
@@ -17,7 +18,12 @@ with_registry <- function(expr){
       clicks <<- clicks + 1
       session$setInputs(`selection-add_dataset` = clicks)
     }
-    remove <- function(id) session$setInputs(remove_dataset = id)
+    confirmed <- 0
+    remove <- function(id) {
+      confirmed <<- confirmed + 1
+      session$setInputs(`dataset_remove-request` = id)
+      session$setInputs(`dataset_remove-confirm` = confirmed)
+    }
     ids <- function() names(registry$datasets())
     handle <- function(id) registry$datasets()[[id]]$handle
     folder <- function(id) file.path("www", session$token, id)
@@ -54,6 +60,30 @@ test_that("'Add as Dataset' adds a Dataset each time, with its folder and a defa
     preprocess_inputs(session, "dataset_2", 1)
     expect_null(handle("dataset_1")$processed())
     expect_equal(ncol(handle("dataset_2")$processed()), 28)
+  })
+})
+
+test_that("each Dataset has its colour; its header shows the path to the open tab", {
+  with_registry({
+    add()
+    add()
+    expect_equal(registry$datasets()$dataset_2$colour, dataset_colour(2))
+    session$setInputs(`dataset_2-tabs` = "preprocessing")
+    expect_equal(output$`dataset_2-path`, "Lipidomics_2 / I. Pre-processing")
+    session$setInputs(`dataset_2-tabs` = "pca")
+    expect_equal(output$`dataset_2-path`, "Lipidomics_2 / III. PCA")
+  })
+})
+
+test_that("a removed Dataset keeps an entry in the Upload tab, with the note", {
+  with_registry({
+    add()
+    add()
+    session$setInputs(`dataset_remove-note` = "only one diet")
+    remove("dataset_1")
+    expect_equal(ids(), "dataset_2")
+    expect_equal(removed()[[1]]$name, "Lipidomics_1")
+    expect_equal(removed()[[1]]$note, "only one diet")
   })
 })
 
@@ -133,4 +163,12 @@ test_that("the app warns before a Dataset beyond the cap", {
     session$setInputs(`dataset_cap-add_anyway` = 1)
     expect_equal(names(registry$datasets()), c("dataset_1", "dataset_2"))
   })
+})
+
+test_that("each Dataset has its own colour, none of the logo's red and magenta", {
+  colours <- vapply(1:5, dataset_colour, character(1))
+  expect_length(unique(colours), 5)
+  expect_false(any(toupper(colours) %in% c("#EC0014", "#EF0089")))
+  # beyond the palette the colours repeat
+  expect_equal(dataset_colour(length(DATASET_COLOURS) + 1), dataset_colour(1))
 })
