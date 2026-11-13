@@ -194,7 +194,7 @@ server <- function(input,output,session){
   observeEvent(confirmed(), registry$add(confirmed()))
   # "Remove Dataset" in a Dataset's header, confirmed; the Upload tab lists
   # the removed Datasets
-  removed <- dataset_remove_server("dataset_remove", registry)
+  dataset_remove_server(DATASET_REMOVE_ID, registry)
 
 # Download Report ----
   # the report of the open Dataset, else of the last one added
