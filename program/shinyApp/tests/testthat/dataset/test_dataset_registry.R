@@ -63,27 +63,37 @@ test_that("'Add as Dataset' adds a Dataset each time, with its folder and a defa
   })
 })
 
-test_that("each Dataset has its colour; its header shows the path to the open tab", {
+test_that("each Dataset has its colour; its header shows the open tab's title", {
   with_registry({
     add()
     add()
     expect_equal(registry$datasets()$dataset_2$colour, dataset_colour(2))
     session$setInputs(`dataset_2-tabs` = "preprocessing")
-    expect_equal(output$`dataset_2-path`, "Lipidomics_2 / I. Pre-processing")
+    expect_equal(output$`dataset_2-tab_title`, "I. Pre-processing")
     session$setInputs(`dataset_2-tabs` = "pca")
-    expect_equal(output$`dataset_2-path`, "Lipidomics_2 / III. PCA")
+    expect_equal(output$`dataset_2-tab_title`, "III. PCA")
   })
 })
 
-test_that("a removed Dataset keeps an entry in the Upload tab, with the note", {
+test_that("a removed Dataset leaves a record, listed in the Upload tab with the note", {
   with_registry({
     add()
     add()
     session$setInputs(`dataset_remove-note` = "only one diet")
     remove("dataset_1")
     expect_equal(ids(), "dataset_2")
-    expect_equal(removed()[[1]]$name, "Lipidomics_1")
-    expect_equal(removed()[[1]]$note, "only one diet")
+    record <- registry$removed()[[1]]
+    expect_equal(record[c("id", "name", "colour", "omic_type", "note")], list(
+      id = "dataset_1", name = "Lipidomics_1", colour = dataset_colour(1),
+      omic_type = "Lipidomics", note = "only one diet"
+    ))
+    expect_named(record$selection, c("samples", "entities"))
+    listed <- output$`dataset_remove-removed`$html
+    expect_match(listed, "Lipidomics_1", fixed = TRUE)
+    expect_match(listed, "only one diet", fixed = TRUE)
+    # removed without a note
+    registry$remove("dataset_2")
+    expect_null(registry$removed()[[2]]$note)
   })
 })
 
@@ -158,7 +168,7 @@ test_that("the app warns before a Dataset beyond the cap", {
     session$setInputs(`upload-EasyTestForUser` = 1)
     session$setInputs(`selection-add_dataset` = 1)
     session$setInputs(`selection-add_dataset` = 2)
-    expect_equal(seen$warnings, 1)
+    expect_equal(seen$modals, 1)
     expect_equal(names(registry$datasets()), "dataset_1")
     session$setInputs(`dataset_cap-add_anyway` = 1)
     expect_equal(names(registry$datasets()), c("dataset_1", "dataset_2"))

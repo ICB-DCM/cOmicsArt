@@ -5,10 +5,10 @@
 dataset_dot <- function(colour) span(class = "dataset-dot", style = paste0("background-color: ", colour, ";"))
 
 # The Dataset's top-level tab: its label a dot in its `colour` and its
-# `name`; a light tint of the colour over the whole Dataset; on top its
-# header with the path to the open tab (dataset_server()'s <id>-path) and
-# "Remove Dataset" (the root input dataset_remove-request,
-# dataset_remove_server()); below a nested tabset (input id <id>-tabs) with
+# `name`; a light tint of the colour over the whole Dataset. On top its
+# header: the path "<name> / <open tab>" (the tab's title is
+# dataset_server()'s <id>-tab_title) and "Remove Dataset"
+# (dataset_remove_button()). Below a nested tabset (input id <id>-tabs) with
 # the tab of every module of DATASET_TABS, in their order, each in the
 # Dataset's namespace (<id>-<module>), as dataset_server() runs them.
 dataset_ui <- function(id, name, colour){
@@ -22,14 +22,8 @@ dataset_ui <- function(id, name, colour){
       div(
         class = "dataset-header",
         dataset_dot(colour),
-        textOutput(ns("path"), inline = TRUE),
-        tags$button(
-          id = ns("remove"), type = "button", class = "btn btn-danger btn-sm dataset-remove",
-          onclick = sprintf(
-            "Shiny.setInputValue('dataset_remove-request', '%s', {priority: 'event'})", id
-          ),
-          icon("trash"), "Remove Dataset"
-        )
+        span(class = "dataset-path", paste(name, "/"), textOutput(ns("tab_title"), inline = TRUE)),
+        dataset_remove_button(id)
       ),
       do.call(tabsetPanel, c(
         list(id = ns("tabs")),

@@ -6,7 +6,7 @@ data_selection_main_panel <- mainPanel(
   upload_main_ui("upload"),
   selection_ui("selection"),
   # the Datasets removed in this session (dataset_remove_server())
-  dataset_remove_ui("dataset_remove")
+  dataset_remove_ui(DATASET_REMOVE_ID)
 )
 
 

@@ -40,18 +40,18 @@ test_that("below the cap an origin passes at once, also the same one twice", {
     request("a")
     request("a")
     expect_equal(added, list("a", "a"))
-    expect_equal(seen$warnings, 0)
+    expect_equal(seen$modals, 0)
   })
 })
 
 test_that("at the cap a warning: Cancel passes nothing, 'Add anyway' the waiting origin, once", {
   test_cap({
     request("a")
-    expect_equal(seen$warnings, 1)
+    expect_equal(seen$modals, 1)
     expect_length(added, 0)
     # Cancel only closes the dialog; the next "Add" asks again
     request("b")
-    expect_equal(seen$warnings, 2)
+    expect_equal(seen$modals, 2)
     session$setInputs(add_anyway = 1)
     expect_equal(added, list("b"))
     # a second click adds nothing
@@ -60,7 +60,7 @@ test_that("at the cap a warning: Cancel passes nothing, 'Add anyway' the waiting
     # shown again: the default choice
     n(2)
     request("c")
-    expect_equal(seen$warnings, 3)
+    expect_equal(seen$modals, 3)
   })
 })
 
@@ -70,7 +70,7 @@ test_that("'Don't show again' skips the warning for this session or, by a cookie
     session$setInputs(dont_show = "session", add_anyway = 1)
     request("b")
     expect_equal(added, list("a", "b"))
-    expect_equal(seen$warnings, 1)
+    expect_equal(seen$modals, 1)
     expect_length(seen$js, 0)
   })
   test_cap({
@@ -78,13 +78,13 @@ test_that("'Don't show again' skips the warning for this session or, by a cookie
     session$setInputs(dont_show = "always", add_anyway = 1)
     expect_match(seen$js, "setCookie('skipDatasetCapWarning'", fixed = TRUE)
     request("b")
-    expect_equal(seen$warnings, 1)
+    expect_equal(seen$modals, 1)
   })
   # the cookie, read when the page starts
   test_cap({
     session$setInputs(skip = TRUE)
     request("a")
     expect_equal(added, list("a"))
-    expect_equal(seen$warnings, 0)
+    expect_equal(seen$modals, 0)
   })
 })

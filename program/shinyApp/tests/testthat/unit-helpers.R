@@ -170,33 +170,13 @@ rcode_parameters <- function(zip_file){
   readRDS(file.path(dir, "Data.rds"))$parameters
 }
 
-# Records the soft-cap warnings shown (dataset_cap_server()) and the JavaScript run (the cookie) instead of
-# messaging the browser, until `env` ends. Returns the record: `warnings`
-# (a count) and `js`.
-local_cap_ui <- function(env = parent.frame()){
-  seen <- new.env()
-  seen$warnings <- 0
-  seen$js <- character()
-  local_mocked_bindings(
-    showModal = function(...) seen$warnings <- seen$warnings + 1,
-    removeModal = function(...) invisible(),
-    .package = "shiny", .env = env
-  )
-  local_mocked_bindings(
-    runjs = function(code) seen$js <- c(seen$js, code),
-    .package = "shinyjs", .env = env
-  )
-  seen
-}
-
-# Records the confirmations (showModal(): a count `modals` and the text of the
-# last, `modal_text`) and the toasts (shinyWidgets::show_toast(): their
-# titles, `toasts`) instead of messaging the browser, until `env` ends
-local_remove_ui <- function(env = parent.frame()){
+# Records the dialogs shown (showModal(): a count `modals` and the text of
+# the last, `modal_text`) instead of messaging the browser, until `env` ends.
+# Returns the record, an environment the helpers below add to.
+local_modal_ui <- function(env = parent.frame()){
   seen <- new.env()
   seen$modals <- 0
   seen$modal_text <- NULL
-  seen$toasts <- character()
   local_mocked_bindings(
     showModal = function(ui, ...) {
       seen$modals <- seen$modals + 1
@@ -205,6 +185,26 @@ local_remove_ui <- function(env = parent.frame()){
     removeModal = function(...) invisible(),
     .package = "shiny", .env = env
   )
+  seen
+}
+
+# local_modal_ui() for the soft-cap warning (dataset_cap_server()); also
+# records the JavaScript run (the cookie) in `js`
+local_cap_ui <- function(env = parent.frame()){
+  seen <- local_modal_ui(env)
+  seen$js <- character()
+  local_mocked_bindings(
+    runjs = function(code) seen$js <- c(seen$js, code),
+    .package = "shinyjs", .env = env
+  )
+  seen
+}
+
+# local_modal_ui() for the removal (dataset_remove_server()); also records
+# the toasts' titles (shinyWidgets::show_toast()) in `toasts`
+local_remove_ui <- function(env = parent.frame()){
+  seen <- local_modal_ui(env)
+  seen$toasts <- character()
   local_mocked_bindings(
     show_toast = function(title, ...) seen$toasts <- c(seen$toasts, title),
     .package = "shinyWidgets", .env = env

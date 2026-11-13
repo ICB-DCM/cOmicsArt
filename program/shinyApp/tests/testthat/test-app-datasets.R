@@ -3,13 +3,21 @@
 # with a note) destroys it and leaves an entry in the Upload tab, the other
 # goes on.
 
+# The text of the Dataset `dataset`'s header (its k): the path to the open
+# tab, then "Remove Dataset"
+header_text <- function(app, dataset = 1) {
+  app$get_js(sprintf(
+    "document.querySelector('%s').parentElement.innerText", dataset_ids(dataset)$header
+  ))
+}
+
 test_that("Datasets: two from different Uploads; removing one leaves the other working", {
   app <- start_app("datasets-two")
   on.exit(app$stop(), add = TRUE)
   load_test_data(app, "Lipidomics")
   preprocess(app)
   visit_tab(app, "PCA")
-  expect_equal(app$get_value(output = IDS$path), "Lipidomics_1 / III. PCA")
+  expect_match(header_text(app), "Lipidomics_1 / III. PCA", fixed = TRUE)
 
   # a new Upload adds dataset_2 next to dataset_1
   load_test_data(app, "Metabolomics")
@@ -17,9 +25,9 @@ test_that("Datasets: two from different Uploads; removing one leaves the other w
   preprocess(app, dataset = 2)
   visit_tab(app, "PCA", dataset = 2)
 
-  expect_equal(app$get_value(output = dataset_ids(2)$path), "Metabolomics_2 / III. PCA")
+  expect_match(header_text(app, 2), "Metabolomics_2 / III. PCA", fixed = TRUE)
   open_tab(app, "sample_correlation", dataset = 2)
-  expect_equal(app$get_value(output = dataset_ids(2)$path), "Metabolomics_2 / II. Sample Correlation")
+  expect_match(header_text(app, 2), "Metabolomics_2 / II. Sample Correlation", fixed = TRUE)
 
   # "Remove Dataset" in dataset_1's header, confirmed with a note
   open_tab(app, "pca")

@@ -3,7 +3,8 @@
 # with the id dataset_<k>: its folder (create_dataset_dir()), its top-level tab
 # in "tabsetPanel1" (dataset_ui()) and its module scope (dataset_server()).
 # Removing one destroys its scope with every module in it (session$destroy()),
-# its tab and its folder, and drops it from the registry. k counts the
+# its tab and its folder, and drops it from the registry, which keeps a record
+# of it as text (no data). k counts the
 # Datasets of the session; an id is never reused, a name may be.
 
 # A Dataset's default name, <omic type>_<k>
@@ -20,14 +21,19 @@ dataset_colour <- function(k) DATASET_COLOURS[(k - 1) %% length(DATASET_COLOURS)
 # The registry of the root `session`. Returns
 #   add(origin): adds a Dataset of the origin (new_dataset_origin()) and
 #     opens its tab
-#   remove(id): removes the Dataset `id`
+#   remove(id, note = NULL): removes the Dataset `id`, with an optional note
+#     on why
 #   datasets(): reactive, the Datasets by id, in the order they were added;
 #     each list(id, name, colour, origin, handle) with its colour
 #     (dataset_colour()) and handle (dataset_handle())
+#   removed(): reactive, the removed Datasets in the order they were removed,
+#     each list(id, name, colour, omic_type, selection, note); `selection` is
+#     selection_summary() of its Selection, `note` NULL without one
 #   current(): reactive, the id of the open Dataset, else of the last one
 #     added; NULL without a Dataset
 dataset_registry <- function(session = getDefaultReactiveDomain()){
   datasets <- reactiveVal(list())
+  removed <- reactiveVal(list())
   k <- 0
 
   # the id of the last Dataset added, NULL without one
@@ -49,12 +55,20 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     datasets(c(datasets(), setNames(list(dataset), id)))
   }
 
-  remove <- function(id){
-    if (is.null(datasets()[[id]])) return(invisible())
+  remove <- function(id, note = NULL){
+    dataset <- datasets()[[id]]
+    if (is.null(dataset)) return(invisible())
     removeTab("tabsetPanel1", id, session = session)
     session$destroy(id)
     remove_dataset_dir(session, id)
     datasets(datasets()[names(datasets()) != id])
+    record <- list(
+      id = id, name = dataset$name, colour = dataset$colour,
+      omic_type = dataset$origin$omic_type,
+      selection = selection_summary(dataset$origin$selection$params),
+      note = note
+    )
+    removed(c(removed(), list(record)))
     updateTabsetPanel(session, "tabsetPanel1", selected = last() %||% "upload")
   }
 
@@ -63,5 +77,8 @@ dataset_registry <- function(session = getDefaultReactiveDomain()){
     if (isTRUE(open %in% names(datasets()))) open else last()
   })
 
-  list(add = add, remove = remove, datasets = reactive(datasets()), current = current)
+  list(
+    add = add, remove = remove, datasets = reactive(datasets()),
+    removed = reactive(removed()), current = current
+  )
 }

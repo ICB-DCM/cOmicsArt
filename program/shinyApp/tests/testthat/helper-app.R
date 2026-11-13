@@ -33,9 +33,10 @@ IDS <- list(
   dataset_tab = "dataset_1",
   dataset_tabs = "dataset_1-tabs",
   pre_tab = "preprocessing",
-  # a Dataset's header: the path to its open tab and "Remove Dataset"
-  # (a selector); the confirmation and the Upload tab's removed Datasets
-  path = "dataset_1-path",
+  # a Dataset's header (its text: the path to the open tab) and its
+  # "Remove Dataset", as selectors; the confirmation and the Upload tab's
+  # removed Datasets
+  header = "#dataset_1-tab_title",
   remove = "#dataset_1-remove",
   remove_note = "dataset_remove-note",
   remove_confirm = "dataset_remove-confirm",
