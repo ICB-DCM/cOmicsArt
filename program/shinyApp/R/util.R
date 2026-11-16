@@ -36,6 +36,22 @@ create_session_dir <- function(session){
   session_dir(session)
 }
 
+# Deletes the session folders in `www` (32 hex characters, as session
+# tokens) in which nothing changed for `hours`: sessions that did not end
+# (a killed process). Several R processes can share `www`, so a running
+# session's folder must stay; the age tells them apart.
+delete_abandoned_session_dirs <- function(www = "www", hours = 24){
+  folders <- list.files(www, pattern = "^[0-9a-f]{32}$", full.names = TRUE)
+  folders <- folders[dir.exists(folders)]
+  last_change <- function(folder){
+    max(file.mtime(c(folder, list.files(folder, recursive = TRUE, full.names = TRUE, include.dirs = TRUE))))
+  }
+  abandoned <- folders[vapply(folders, function(folder) {
+    difftime(Sys.time(), last_change(folder), units = "hours") > hours
+  }, logical(1))]
+  unlink(abandoned, recursive = TRUE)
+}
+
 # A Dataset's id (and its namespace and folder name): dataset_<k>
 DATASET_ID_PATTERN <- "dataset_[0-9]+"
 

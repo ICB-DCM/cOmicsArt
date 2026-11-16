@@ -74,10 +74,9 @@ test_that("a second run destroys the old comparison modules: one report entry pe
   })
 })
 
-test_that("a comparison returns its volcano settings and puts them into its R code", {
+test_that("a comparison puts its volcano settings into its R code", {
   testServer(results_tab_server, args = comparison_args(), {
     do.call(session$setInputs, VOLCANO(0.01))
-    expect_equal(session$returned(), list(th_psig = 0.01, th_lfc = 1, anno = VOLCANO()$anno))
     par <- rcode_parameters(output$getR_Code_Volcano)
     expect_equal(par$differential$comp, COMPARISONS[1])
     expect_equal(par$differential$th_psig, 0.01)

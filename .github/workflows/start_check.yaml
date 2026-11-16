@@ -194,7 +194,6 @@ jobs:
         run: |
           docker run -d --name comicsart_app -p 3838:3838 \
             -e MODE=app \
-            -e COMICSART_OFFLINE=true \
             -v "${{ github.workspace }}/program/shinyApp":/srv/shiny-server/shinyApp \
             "$TEST_IMAGE"
 
@@ -220,7 +219,6 @@ jobs:
           docker run --rm \
             -e CI=true \
             -e NOT_CRAN=true \
-            -e COMICSART_OFFLINE=true \
             -e SHINYTEST2_LOAD_TIMEOUT=300000 \
             -e SHINYTEST2_TIMEOUT=120000 \
             -v "${{ github.workspace }}/program/shinyApp":/srv/shiny-server/shinyApp \
@@ -276,7 +274,6 @@ jobs:
           docker run --rm \
             -e CI=true \
             -e NOT_CRAN=true \
-            -e COMICSART_OFFLINE=true \
             -e SHINYTEST2_LOAD_TIMEOUT=300000 \
             -e SHINYTEST2_TIMEOUT=120000 \
             -v "${{ github.workspace }}/program/shinyApp":/srv/shiny-server/shinyApp \

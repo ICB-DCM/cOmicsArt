@@ -64,7 +64,6 @@ run_svm_classification <- function(data,
     predictions = predictions,
     accuracy = accuracy,
     confusion = confusion,
-    data_matrix = data_matrix,
     X = X,
     y = y
   ))

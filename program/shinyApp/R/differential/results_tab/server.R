@@ -14,7 +14,7 @@
 #' @param run_params The run's parameters (parameters$differential in the R code)
 #' @param dataset The Dataset handle (dataset_handle()): its code_context()
 #'   for the R code, its downloads
-#' @return A reactive: the volcano's settings, list(th_psig, th_lfc, anno)
+#' @return Nothing
 results_tab_server <- function(id, contrast, result, alpha, deseq,
                                data, run_params, dataset) {
   moduleServer(id, function(input, output, session) {
@@ -95,7 +95,7 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
       }
     })
 
-    reactive(volcano()[c("th_psig", "th_lfc", "anno")])
+    invisible()
   })
 }
 
