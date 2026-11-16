@@ -88,11 +88,11 @@ sample_correlation_server <- function(id, dataset){
       observeEvent(input$only2Report_SampleCorrelation,{
         params <- req(result$get())$params
         plot_report(
-          session, module_title("sample_correlation"), "SampleCorrelation_",
+          session, "sample_correlation",
           save = function(file) save_complex_heatmap(figure(), filename = file, type = "png"),
           info = c(
-            module_report_line("sample_correlation", "The correlation method used was: ", params$correlation_method),
-            module_report_line("sample_correlation", "The heatmap samples were colored after ", paste(params$sample_annotations))
+            paste0("The correlation method used was: ", params$correlation_method),
+            paste0("The heatmap samples were colored after ", paste(params$sample_annotations))
           ),
           notes = input$NotesSampleCorrelation,
           snippet = snippet_sample_correlation(data = NULL, params = list(sample_correlation = params))

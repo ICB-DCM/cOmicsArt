@@ -76,9 +76,9 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
       report_button <- paste0("only2Report_", item)
       observeEvent(input[[report_button]], {
         plot_report(
-          session, paste(module_title("differential"), "- Volcano"), "VOLCANO_",
+          session, "differential", item,
           save = function(file) ggsave(file, plot = item_plot(item), device = "png"),
-          info = module_report_line("differential", "Underlying Volcano Comparison: ", contrast[1], " vs ", contrast[2]),
+          info = paste0("Underlying Volcano Comparison: ", contrast[1], " vs ", contrast[2]),
           snippet = snippet_differential(data = NULL, params = list(differential = item_params(item)))
         )
       })

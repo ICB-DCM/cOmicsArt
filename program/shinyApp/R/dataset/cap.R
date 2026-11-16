@@ -1,9 +1,9 @@
 ### Soft cap on Datasets
 # Beyond the soft cap, "Add as Dataset" warns first.
 
-# The soft cap: with this many Datasets, "Add as Dataset" warns. 1 until the
-# multi-Dataset UI is done; the option cOmicsArt.max_datasets sets it.
-MAX_DATASETS <- 1
+# The soft cap: with this many Datasets, "Add as Dataset" warns; the option
+# cOmicsArt.max_datasets sets it.
+MAX_DATASETS <- 5
 max_datasets <- function() getOption("cOmicsArt.max_datasets", MAX_DATASETS)
 
 # The warning with `n` Datasets, in the module's namespace `ns`

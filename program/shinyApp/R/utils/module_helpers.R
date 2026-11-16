@@ -103,24 +103,67 @@ annotation_picker <- function(id, label, ns, dataset, side = c("samples", "entit
   })
 }
 
-# Sends a module's plot to the report, behind a "Saving to Report..." note.
-# `save(file)` writes the png `file`, in the module's report_dir() and named
-# `stem` and the time. The report gets the section `title`: its Info, the
-# `info` lines and the image; the `notes` (the module's notes input), if
-# any; and the Publication Snippet `snippet`, if given.
-plot_report <- function(session, title, stem, save, info, notes = NULL, snippet = NULL){
-  note <- showNotification("Saving to Report...", duration = 0)
-  on.exit(removeNotification(note))
-  file <- report_file(session, paste0(stem, Sys.time(), ".png"))
-  save(file)
+# The title of the report section of `module`'s `item` (download_name()'s
+# item, NULL for the module's main plot or run): the module's title, then
+# the item with spaces between its words, e.g. "PCA - Loadings Matrix"
+report_section_title <- function(module, item = NULL){
+  label <- if (!is.null(item)) gsub("([a-z])([A-Z])", "\\1 \\2", item)
+  paste(c(module_title(module), label), collapse = " - ")
+}
+
+# Writes a section of `module`'s report (`item` as for
+# report_section_title()): its heading, its Info with the `info` sentences
+# (each a module_report_line()), the `details` as they are (markdown or
+# html, e.g. subheadings and tables), the `image` file, the `notes` (the
+# module's notes input), if any, and the Publication Snippet `snippet`, if
+# given. Info and Publication Snippet become tabs.
+report_section <- function(session, module, item = NULL, info, details = NULL, image = NULL,
+                           notes = NULL, snippet = NULL){
+  title <- report_section_title(module, item)
   lines <- c(
     report_heading(title),
     "### Info",
-    info,
-    paste0("![", title, "](", file, ")")
+    if (length(info)) module_report_line(module, info),
+    details,
+    if (!is.null(image)) paste0("![", title, "](", image, ")")
   )
   if (isTruthy(notes) && !isEmpty(notes)) lines <- c(lines, add_notes_report(shiny::markdown(notes)))
   if (!is.null(snippet)) lines <- c(lines, "### Publication Snippet", snippet)
   for (line in lines) fun_LogIt(session, message = line)
+}
+
+# A table in the report: the data frame `table` as a
+# striped html table in a scroll box
+report_table <- function(table, row.names = FALSE){
+  knitr::kable(table, format = "html", escape = FALSE, row.names = row.names) %>%
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
+    scroll_box(width = "100%", height = "300px")
+}
+
+# The file of a report image of `module`'s `item`, in the module's
+# report_dir(): download_name(module, ".png", item) (the folder is the
+# Dataset's, so without its name); "_2", "_3", ... before the extension when
+# an image of the same second is there, so that none is overwritten
+report_image_file <- function(session, module, item = NULL){
+  file <- report_file(session, download_name(module, ".png", item))
+  stem <- sub("\\.png$", "", file)
+  n <- 1
+  while (file.exists(file)) {
+    n <- n + 1
+    file <- paste0(stem, "_", n, ".png")
+  }
+  file
+}
+
+# Sends `module`'s plot `item` to the report, behind a "Saving to Report..."
+# note: `save(file)` writes the png `file` (report_image_file()); then
+# report_section() with the image and the other arguments.
+plot_report <- function(session, module, item = NULL, save, info, details = NULL,
+                        notes = NULL, snippet = NULL){
+  note <- showNotification("Saving to Report...", duration = 0)
+  on.exit(removeNotification(note))
+  file <- report_image_file(session, module, item)
+  save(file)
+  report_section(session, module, item, info, details, image = file, notes = notes, snippet = snippet)
   showNotification("Report Saved!", type = "message", duration = 1)
 }
