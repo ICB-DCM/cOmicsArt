@@ -1,7 +1,7 @@
 # Two Datasets side by side: one from each of two Uploads, a module
-# in each; the header's path follows the open tab; removing one (confirmed,
-# with a note) destroys it and leaves an entry in the Upload tab, the other
-# goes on.
+# in each; the header's path follows the open tab; the merged report has a
+# tab for each; removing one (confirmed, with a note) destroys it and leaves
+# an entry in the Upload tab, the other goes on.
 
 # The text of the Dataset `dataset`'s header (its k): the path to the open
 # tab, then "New Dataset from this one" and "Remove Dataset"
@@ -29,6 +29,11 @@ test_that("Datasets: two from different Uploads; removing one leaves the other w
   open_tab(app, "sample_correlation", dataset = 2)
   expect_match(header_text(app, 2), "Metabolomics_2 / II. Sample Correlation", fixed = TRUE)
 
+  # the merged report: both Datasets ticked, a tab each
+  expect_report(app, datasets = c("Lipidomics_1", "Metabolomics_2"))
+  app$run_js("$('.modal').modal('hide')")
+  app$wait_for_idle(duration = 1000, timeout = TIMEOUT)
+
   # "Remove Dataset" in dataset_1's header, confirmed with a note
   open_tab(app, "pca")
   app$run_js(sprintf("document.querySelector('%s').click()", IDS$remove))
@@ -50,7 +55,7 @@ test_that("Datasets: two from different Uploads; removing one leaves the other w
   expect_match(removed, "Lipidomics_1", fixed = TRUE)
   expect_match(removed, "smoke test", fixed = TRUE)
 
-  # dataset_2 still works, and its report is the one to download
+  # dataset_2 still works, and its report is the only one in the download
   visit_tab(app, "Sample Correlation", dataset = 2)
   expect_report(app)
 })
