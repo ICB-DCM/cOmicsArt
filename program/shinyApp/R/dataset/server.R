@@ -19,7 +19,7 @@ dataset_server <- function(id, name, origin){
     output$tab_title <- renderText(module_tab_title(input$tabs %||% DATASET_TABS[1]))
 
     # its UI is the Dataset's "I. Pre-processing" tab
-    preprocessing <- preprocessing_server("preprocessing", origin = origin, dataset_name = name)
+    preprocessing <- preprocessing_server("preprocessing", origin = origin, downloads = dataset_downloads(name))
 
     # every change of the Dataset goes through here: the modules' results are
     # of the old run, and the new version tells the modules to clear

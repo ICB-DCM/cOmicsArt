@@ -1,7 +1,7 @@
 # A results table with the look of the Differential tables: toolbar
 # with column picker, page length, copy, CSV and Excel; a filter row on top.
 # `filename` names the CSV/Excel export, without extension
-# (download_name(<module>, NULL, <item>, <Dataset name>)).
+# (dataset$download_name(<module>, NULL, <item>)).
 # Render it with DT::renderDataTable(..., server = FALSE) so the exports have
 # every row, not only the rows of the current page.
 # `options` are added to the DT options (e.g. order, columnDefs), `...` go to

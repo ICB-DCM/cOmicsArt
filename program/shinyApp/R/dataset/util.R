@@ -44,6 +44,7 @@ dataset_report_lines <- function(origin){
 # list.
 dataset_handle <- function(id, name, get){
   run <- function() get("run")
+  downloads <- dataset_downloads(name)
   list(
     id = id,
     name = function() name,
@@ -63,6 +64,12 @@ dataset_handle <- function(id, name, get){
     results = function() get("results"),
     # what the R-code download starts from (rcode_zip())
     code_context = function() code_context(run()),
+    # the name of a download of this Dataset, download_name(module, ext,
+    # item) with the Dataset's name
+    download_name = downloads$name,
+    # the "Save plot" download (plot_download(module, item, ext, save,
+    # report_button)) named after this Dataset
+    plot_download = downloads$plot,
     # the R-code download (downloadHandler) of `pipeline` of the module
     # `module` on this Dataset: params() are the module's params, stored
     # under its id (parameters$<module>);
@@ -71,7 +78,7 @@ dataset_handle <- function(id, name, get){
     # the download starts (Enrichment: ORA or GSEA); `extra_files` go into
     # the zip (rcode_zip())
     rcode_download = function(module, item = NULL, pipeline, params, extra_files = NULL){
-      rcode_download(module, name, item, function(file){
+      downloads$rcode(module, item, function(file){
         module_params <- params()
         rcode_zip(
           file, code_context(run()), if (is.function(pipeline)) pipeline() else pipeline,
@@ -79,7 +86,10 @@ dataset_handle <- function(id, name, get){
           module_params$data_stage %||% "processed", extra_files
         )
       })
-    }
+    },
+    # an R-code download of the module `module` whose zip the module writes
+    # itself (`write_zip(file)`, rcode_zip()), named after this Dataset
+    custom_rcode_download = downloads$rcode
   )
 }
 

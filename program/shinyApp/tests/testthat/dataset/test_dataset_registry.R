@@ -100,17 +100,16 @@ test_that("a removed Dataset leaves a record, listed in the Upload tab with the 
   })
 })
 
-test_that("current() is the open Dataset, else the last one added; current_dataset() its entry", {
+test_that("current() is the open Dataset's entry, else the last one added", {
   with_registry({
-    expect_null(registry$current_dataset())
+    expect_null(registry$current())
     add()
     add()
     session$setInputs(tabsetPanel1 = "dataset_1")
-    expect_equal(registry$current(), "dataset_1")
-    expect_equal(registry$current_dataset()$name, "Lipidomics_1")
+    expect_equal(registry$current()$id, "dataset_1")
+    expect_equal(registry$current()$name, "Lipidomics_1")
     session$setInputs(tabsetPanel1 = "upload")
-    expect_equal(registry$current(), "dataset_2")
-    expect_equal(registry$current_dataset()$id, "dataset_2")
+    expect_equal(registry$current()$id, "dataset_2")
   })
 })
 
@@ -276,6 +275,6 @@ test_that("the same Upload again: Replace removes the ticked Datasets, Keep both
     expect_equal(ids(), "dataset_3")
     expect_equal(seen$modals, 2)
     expect_equal(registry$removed()[[1]]$note, "Replaced by Lipidomics_3")
-    expect_equal(registry$current(), "dataset_3")
+    expect_equal(registry$current()$id, "dataset_3")
   })
 })
