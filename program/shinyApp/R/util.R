@@ -44,14 +44,15 @@ DATASET_ID_PATTERN <- "dataset_[0-9]+"
 dataset_dir <- function(session, id) file.path(session_dir(session), id)
 
 # Create the folder of the Dataset `id` (dataset_dir()) anew, without what an
-# earlier Dataset of the id left there. Its Report.md starts with the header
-# and `lines` (a line each, like fun_LogIt()); from then on fun_LogIt() writes
-# the Dataset's lines into it. Returns the folder's path.
+# earlier Dataset of the id left there. Its Report.md starts with `lines` (a
+# line each, like fun_LogIt()); from then on fun_LogIt() writes the Dataset's
+# lines into it. The report header comes with the merged report
+# (write_merged_report()). Returns the folder's path.
 create_dataset_dir <- function(session, id, lines = NULL){
   remove_dataset_dir(session, id)
   dir <- dataset_dir(session, id)
   dir.create(dir)
-  write(paste0(c(report_header(), lines), "\n"), file = file.path(dir, "Report.md"))
+  write(paste0(lines, "\n"), file = file.path(dir, "Report.md"))
   dir
 }
 

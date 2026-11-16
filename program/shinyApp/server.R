@@ -196,7 +196,7 @@ server <- function(input,output,session){
   dataset_remove_server(DATASET_REMOVE_ID, registry)
 
 # Download Report ----
-  # the report of the open Dataset, else of the last one added
-  report_server("report", registry$current)
+  # the merged report of the Datasets, a tab each
+  report_server("report", registry$datasets)
 
 }

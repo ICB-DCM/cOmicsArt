@@ -50,7 +50,6 @@ preprocess_inputs <- function(session, id, n){
 test_that("'Add as Dataset' adds a Dataset each time, with its folder and a default name", {
   with_registry({
     expect_length(ids(), 0)
-    expect_null(registry$current())
     add()
     add()
     expect_equal(ids(), c("dataset_1", "dataset_2"))
@@ -100,19 +99,6 @@ test_that("a removed Dataset leaves a record, listed in the Upload tab with the 
   })
 })
 
-test_that("current() is the open Dataset's entry, else the last one added", {
-  with_registry({
-    expect_null(registry$current())
-    add()
-    add()
-    session$setInputs(tabsetPanel1 = "dataset_1")
-    expect_equal(registry$current()$id, "dataset_1")
-    expect_equal(registry$current()$name, "Lipidomics_1")
-    session$setInputs(tabsetPanel1 = "upload")
-    expect_equal(registry$current()$id, "dataset_2")
-  })
-})
-
 test_that("removing a Dataset destroys its scope, inputs and folder; the others go on", {
   with_registry({
     add()
@@ -134,7 +120,7 @@ test_that("removing a Dataset destroys its scope, inputs and folder; the others 
     preprocess_inputs(session, "dataset_2", 1)
     expect_equal(ncol(handle("dataset_2")$processed()), 28)
     remove("dataset_2")
-    expect_null(registry$current())
+    expect_length(ids(), 0)
   })
 })
 
@@ -275,6 +261,5 @@ test_that("the same Upload again: Replace removes the ticked Datasets, Keep both
     expect_equal(ids(), "dataset_3")
     expect_equal(seen$modals, 2)
     expect_equal(registry$removed()[[1]]$note, "Replaced by Lipidomics_3")
-    expect_equal(registry$current()$id, "dataset_3")
   })
 })

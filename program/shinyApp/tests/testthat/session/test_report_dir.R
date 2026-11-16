@@ -22,7 +22,7 @@ test_that("a module inside a Dataset reports into the Dataset's folder, the othe
   expect_equal(report_dir(comparison), file.path("www", session$token, "dataset_12"))
 })
 
-test_that("a Dataset's report starts with the header and its lines; Upload lines go into the session's only", {
+test_that("a Dataset's report starts with its lines, without the header; Upload lines go into the session's only", {
   session <- local_session()
   fun_LogIt(session$makeScope("upload"), message = "upload line")
   dataset_dir <- create_dataset_dir(session, "dataset_1", c("upload line", "selection line"))
@@ -33,11 +33,7 @@ test_that("a Dataset's report starts with the header and its lines; Upload lines
   session_report <- read_report("www", session$token, "Report.md")
   dataset_report <- read_report(dataset_dir, "Report.md")
   expect_equal(session_report[session_report != ""], c("# header", "upload line", "next upload line"))
-  expect_match(dataset_report[1], "# cOmicsArt Report", fixed = TRUE)
-  expect_equal(
-    utils::tail(dataset_report[dataset_report != ""], 3),
-    c("upload line", "selection line", "pca line")
-  )
+  expect_equal(dataset_report[dataset_report != ""], c("upload line", "selection line", "pca line"))
 })
 
 test_that("the lines of one Dataset stay out of another Dataset's report", {

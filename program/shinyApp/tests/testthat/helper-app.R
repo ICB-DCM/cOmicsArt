@@ -113,6 +113,8 @@ IDS <- list(
   pre_out = "dataset_1-preprocessing-summary",
   pre_rcode = "#dataset_1-preprocessing-rcode_violin",
   report = "report-DownloadReport",
+  report_chosen = "report-chosen",  # with 2+ Datasets: a checkbox per Dataset
+  report_generate = "report-generate",
   errors = paste(".shiny-output-error:not(.shiny-output-error-validation),",
                  ".modal-title font[color='red']"),  # error_modal() title
   # One entry per analysis tab: `go` button; CSS selectors for an `out` that
@@ -454,10 +456,20 @@ expect_download <- function(app, selector) {
 
 # The report is rendered on click and linked from a modal. Waits for the link
 # (rendering can outlast the idle wait); without one, the failure shows the
-# app's log lines since the click.
-expect_report <- function(app) {
+# app's log lines since the click. With `datasets`, the names of 2+
+# Datasets: the click shows a checkbox per Dataset, all ticked, and
+# "Generate report" renders the merged report with a tab for each.
+expect_report <- function(app, datasets = NULL) {
   n_logs <- nrow(as.data.frame(app$get_logs()))
   click_and_wait(app, IDS$report)
+  if (length(datasets) > 1) {
+    ticked <- unlist(app$get_js(sprintf(
+      "Array.from(document.querySelectorAll('#%s input:checked')).map(b => b.parentElement.innerText.trim())",
+      IDS$report_chosen
+    )))
+    expect_equal(ticked, datasets)
+    click_and_wait(app, IDS$report_generate)
+  }
   link <- "document.querySelector('.modal a[download]')?.getAttribute('href')"
   shown <- tryCatch({
     app$wait_for_js(paste0("!!", link), timeout = TIMEOUT); TRUE
@@ -470,9 +482,11 @@ expect_report <- function(app) {
   href <- app$get_js(link)
   expect_match(
     app$get_js("document.querySelector('.modal a[download]').getAttribute('download')"),
-    "^cOmicsArt_[A-Za-z]+_\\d+_Report_.*\\.html$"
+    if (length(datasets) > 1) "^cOmicsArt_Report_.*\\.html$" else "^cOmicsArt_[A-Za-z]+_\\d+_Report_.*\\.html$"
   )
   res <- httr::GET(paste0(sub("/?(\\?.*)?$", "/", app$get_url()), href))
   expect_equal(httr::status_code(res), 200L)
-  expect_gt(length(httr::content(res, as = "raw")), 0)
+  html <- httr::content(res, as = "text", encoding = "UTF-8")
+  expect_gt(nchar(html), 0)
+  for (name in datasets) expect_match(html, paste0(">", name, "</h2>"), fixed = TRUE)
 }

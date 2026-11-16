@@ -7,3 +7,39 @@ add_notes_report <- function(notes) {
   html_notes <- gsub("__notes_placeholder__", notes, html_notes)
   return(html_notes)
 }
+
+# The merged report ----
+# The Datasets' reports in one: the header (report_header()), then a tab per
+# Dataset; inside a tab its report, its sections one heading level down.
+
+# `lines` with each markdown heading one level down ("## PCA" becomes
+# "### PCA"), outside code blocks
+shift_headings <- function(lines){
+  in_code <- cumsum(grepl("^\\s*(```|~~~)", lines)) %% 2 == 1
+  heading <- !in_code & grepl("^#{1,5} ", lines)
+  lines[heading] <- paste0("#", lines[heading])
+  lines
+}
+
+# The lines of the merged report of `reports`, each list(name, lines): a
+# Dataset's name and its report's lines; a tab each, in the order given
+merged_report_lines <- function(reports){
+  tabs <- lapply(reports, function(report) {
+    c(paste("##", report$name), "", shift_headings(report$lines))
+  })
+  c(report_header(), "", "# Datasets {.tabset}", "", unlist(tabs))
+}
+
+# Writes the merged report of `datasets` (registry entries, see
+# dataset_registry(); id and name are read) into the session's folder as
+# Report_merged.md, from the Report.md in each Dataset's folder; returns its
+# path
+write_merged_report <- function(session, datasets){
+  reports <- lapply(datasets, function(dataset) list(
+    name = dataset$name,
+    lines = readLines(file.path(dataset_dir(session, dataset$id), "Report.md"))
+  ))
+  file <- file.path(session_dir(session), "Report_merged.md")
+  writeLines(merged_report_lines(reports), file)
+  file
+}
