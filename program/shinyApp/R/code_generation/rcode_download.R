@@ -50,10 +50,11 @@ rcode_zip <- function(
 }
 
 # The downloadHandler of an R-code zip of the module `module` (an id of
-# MODULES) on the Dataset named `dataset_name` (dataset$name()), named
+# MODULES) on the Dataset named `dataset_name`, named
 # download_name(`module`, "rcode", `item`, `dataset_name`); `write_zip(file)`
-# writes it (rcode_zip()) behind the loading screen.
-rcode_download <- function(module, dataset_name, item = NULL, write_zip){
+# writes it (rcode_zip()) behind the loading screen. Modules reach it
+# through their Dataset (dataset$rcode_download(), dataset$custom_rcode_download()).
+rcode_download <- function(module, item = NULL, write_zip, dataset_name){
   downloadHandler(
     filename = function() download_name(module, "rcode", item, dataset_name),
     content = function(file) with_loading(write_zip(file)),

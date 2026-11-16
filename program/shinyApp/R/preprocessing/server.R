@@ -7,14 +7,15 @@
 #     and keeps its raw data and organism; the controls offer choices for it
 #     and start from its `preprocessing` settings (PREPROCESSING_SETTINGS),
 #     without running them.
-#   dataset_name: the Dataset's name, for the download names
+#   downloads: the Dataset's downloads (dataset_downloads()); the
+#     module starts before the Dataset handle
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
 #     after a failed run; set once at the end of a successful run, so a new
 #     run is the done event
 #   failed: counts up after each run that failed
 #   settings: the controls as they are, by input id (PREPROCESSING_SETTINGS)
-preprocessing_server <- function(id, origin, dataset_name){
+preprocessing_server <- function(id, origin, downloads){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
@@ -367,7 +368,7 @@ preprocessing_server <- function(id, origin, dataset_name){
       )
     }
     # "Save plot" (`save_id`) and "Send only to Report" (`report_id`) for
-    # `plot()`: downloaded as download_name("preprocessing", <ext>, `item`, `dataset_name`)
+    # `plot()`: downloaded as downloads$name("preprocessing", <ext>, `item`)
     # with the extension chosen in `ext_id`; saving also sends it to the
     # Report, stored there as `file_stem`_<time>. The Report gets `heading`,
     # the line `info()` and the plot, titled `title`.
@@ -384,7 +385,7 @@ preprocessing_server <- function(id, origin, dataset_name){
       }
       output[[save_id]] <- downloadHandler(
         filename = function() {
-          download_name("preprocessing", input[[ext_id]], item, dataset_name)
+          downloads$name("preprocessing", input[[ext_id]], item)
         },
         content = function(file) {
           save_plot(file)
@@ -424,7 +425,7 @@ preprocessing_server <- function(id, origin, dataset_name){
       info = function() module_report_line("preprocessing", "The Samples were plotted after: ", violin_color()),
       title = "Violin Plot"
     )
-    output$rcode_violin <- rcode_download("preprocessing", dataset_name, "ViolinPlot", function(file) {
+    output$rcode_violin <- downloads$rcode("preprocessing", "ViolinPlot", function(file) {
       rcode_zip(
         file, code_context(result()), PREPROCESSING_VIOLIN_PIPELINE,
         "ViolinPlot", list(violin_color = violin_color())
@@ -442,7 +443,7 @@ preprocessing_server <- function(id, origin, dataset_name){
       info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity.",
       title = "Mean and SD Plot"
     )
-    output$rcode_mean_sd <- rcode_download("preprocessing", dataset_name, "MeanSD", function(file) {
+    output$rcode_mean_sd <- downloads$rcode("preprocessing", "MeanSD", function(file) {
       rcode_zip(file, code_context(result()), PREPROCESSING_MEAN_SD_PIPELINE)
     })
 

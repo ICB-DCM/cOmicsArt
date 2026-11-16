@@ -15,15 +15,16 @@ report_ui <- function(id){
 # Renders the report of a Dataset, the Report.md in its folder
 # www/<token>/<dataset id>/, and links the html, named after the Dataset.
 # `current_dataset`: reactive, the Dataset's entry in the registry
-# (dataset_registry()'s current_dataset()); NULL without a Dataset
+# (dataset_registry()'s current()); NULL without a Dataset
 report_server <- function(id, current_dataset){
   moduleServer(
     id,
     function(input,output,session){
       observeEvent(input$DownloadReport,{
         dataset <- current_dataset()
-        report <- if (!is.null(dataset)) file.path(dataset_dir(session, dataset$id), "Report.md")
-        if(!is.null(report) && file.exists(report)){
+        report <- file.path(dataset_dir(session, dataset$id), "Report.md")
+        has_report <- !is.null(dataset) && file.exists(report)
+        if(has_report){
           show_toast(
             title = "Generating Report....please wait",
             type = "info",
@@ -39,7 +40,7 @@ report_server <- function(id, current_dataset){
             tags$h4(a(
               href=paste(session$token, dataset$id, "Report.html", sep = "/"),
               "Download report",
-              download=download_name("report", ".html", dataset_name = dataset$name),
+              download=dataset$handle$download_name("report", ".html"),
               target="_blank"
             )),
             footer=tagList(

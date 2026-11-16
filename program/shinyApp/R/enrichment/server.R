@@ -40,7 +40,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # result table, every row in the exports
       output$EnrichmentTable <- DT::renderDataTable({
         res <- req(result())
-        results_datatable(res@result, download_name("enrichment", NULL, item, dataset$name()))
+        results_datatable(res@result, dataset$download_name("enrichment", NULL, item))
       }, server = FALSE)
 
       # download R Code for further plotting
@@ -57,7 +57,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
-          download_name("enrichment", input$file_ext, item, dataset$name())
+          dataset$download_name("enrichment", input$file_ext, item)
         },
         content = function(file){
           ggsave(

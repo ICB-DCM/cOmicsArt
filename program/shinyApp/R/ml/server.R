@@ -102,7 +102,7 @@ ml_server <- function(id, dataset){
       if (!is.null(run_overlay())) {
         cluster_df$Condition <- as.data.frame(colData(dataset$processed()))[[run_overlay()]]
       }
-      results_datatable(cluster_df, download_name("ml", NULL, "KMeansResults", dataset$name()))
+      results_datatable(cluster_df, dataset$download_name("ml", NULL, "KMeansResults"))
     }, server = FALSE)
 
     ## SVM Section ----
@@ -173,7 +173,7 @@ ml_server <- function(id, dataset){
         Predicted_Label = as.character(svm$predictions),
         Correct = svm$predictions == svm$truth
       )
-      results_datatable(predictions_df, download_name("ml", NULL, "SVMPredictions", dataset$name())) %>%
+      results_datatable(predictions_df, dataset$download_name("ml", NULL, "SVMPredictions")) %>%
         DT::formatStyle(
           'Correct',
           backgroundColor = DT::styleEqual(c(TRUE, FALSE), c('#d4edda', '#f8d7da'))
@@ -203,8 +203,8 @@ ml_server <- function(id, dataset){
       )
     })
 
-    output$SavePlot_cluster <- plot_download(
-      "ml", dataset$name(), "KMeans",
+    output$SavePlot_cluster <- dataset$plot_download(
+      "ml", "KMeans",
       ext = reactive(input$file_ext_cluster),
       save = function(file, device) ggsave(file, plot = cluster_plot(), device = device),
       report_button = ns("only2Report_cluster")
@@ -233,8 +233,8 @@ ml_server <- function(id, dataset){
       )
     })
 
-    output$SavePlot_svm <- plot_download(
-      "ml", dataset$name(), "SVM",
+    output$SavePlot_svm <- dataset$plot_download(
+      "ml", "SVM",
       ext = reactive(input$file_ext_svm),
       save = function(file, device) ggsave(file, plot = svm_plot(), device = device),
       report_button = ns("only2Report_svm")

@@ -355,7 +355,7 @@ differential_server <- function(id, dataset){
       # download the intersect table
       output$downloadIntersections <- downloadHandler(
         filename = function(){
-          download_name("differential", ".csv", "IntersectionsList", dataset$name())
+          dataset$download_name("differential", ".csv", "IntersectionsList")
         },
         content = function(file){
           req(input$intersection_high)
@@ -392,7 +392,7 @@ differential_server <- function(id, dataset){
         }
       )
       
-      output$getR_Code_Sig <- rcode_download("differential", dataset$name(), "Intersections", function(file) {
+      output$getR_Code_Sig <- dataset$custom_rcode_download("differential", "Intersections", function(file) {
         params <- result$get()$params
         rcode_zip(
           file, dataset$code_context(), DIFFERENTIAL_UPSET_PIPELINE, "differential", params,
@@ -403,7 +403,7 @@ differential_server <- function(id, dataset){
       # Saving Plot
       output$SavePlot_Sig <- downloadHandler(
         filename = function() {
-          download_name("differential", input$file_ext_Sig, "Intersections", dataset$name())
+          dataset$download_name("differential", input$file_ext_Sig, "Intersections")
         },
         content = function(file){
           ggsave(

@@ -283,8 +283,8 @@ heatmap_server <- function(id, dataset){moduleServer(
       params = function() result$get()$params
     )
 
-    output$SavePlot_Heatmap <- plot_download(
-      "heatmap", dataset$name(),
+    output$SavePlot_Heatmap <- dataset$plot_download(
+      "heatmap", NULL,
       ext = reactive(input$file_ext_Heatmap),
       save = function(file, device){
         save_complex_heatmap(isolate(heatmap_plot()), filename = file, type = device)

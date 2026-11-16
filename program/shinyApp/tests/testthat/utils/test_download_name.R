@@ -8,13 +8,14 @@ test_that("a plot download is named after its Dataset, module, item and time", {
   )
 })
 
-test_that("a module download needs its Dataset", {
-  expect_error(download_name("pca", ".png", "Scree"), "Dataset 'none'")
-})
-
 test_that("an Upload download has no Dataset", {
   expect_match(download_name("upload", ".csv", "DataMatrix"), paste0("^cOmicsArt_Upload_DataMatrix_", TIMESTAMP, "\\.csv$"))
-  expect_error(download_name("upload", ".csv", "DataMatrix", dataset_name = "Lipidomics_1"), "Upload")
+})
+
+test_that("dataset_downloads() names every download of a Dataset after it", {
+  downloads <- dataset_downloads("Lipidomics_1")
+  expect_match(downloads$name("pca", ".png", "Scree"), paste0("^cOmicsArt_Lipidomics_1_PCA_Scree_", TIMESTAMP, "\\.png$"))
+  expect_match(downloads$name("ml", NULL, "KMeansResults"), paste0("^cOmicsArt_Lipidomics_1_MLClassification_KMeansResults_", TIMESTAMP, "$"))
 })
 
 test_that("the module is its title without spaces or hyphens", {
