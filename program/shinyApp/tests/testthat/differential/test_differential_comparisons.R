@@ -70,7 +70,7 @@ test_that("a second run destroys the old comparison modules: one report entry pe
     do.call(session$setInputs, new)
     do.call(session$setInputs, setNames(list(1), tab_id(2, 1, "only2Report_Volcano")))
     expect_equal(lengths(regmatches(report(), gregexpr("Underlying Volcano Comparison", report()))), 1)
-    expect_match(report(), "## Differential Analysis - Volcano {.tabset .tabset-fade}", fixed = TRUE)
+    expect_match(report(), "## Differential Analysis - Volcano plot padj {.tabset .tabset-fade}", fixed = TRUE)
   })
 })
 

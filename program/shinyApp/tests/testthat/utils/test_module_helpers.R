@@ -125,6 +125,8 @@ test_that("a report section's title is the module's title and the item's label",
   expect_equal(report_section_title("pca", "Scree"), "PCA - Scree")
   expect_equal(report_section_title("pca", "LoadingsMatrix"), "PCA - Loadings Matrix")
   expect_equal(report_section_title("ml", "SVM"), "ML Classification - SVM")
+  # a label where the item reads badly
+  expect_equal(report_section_title("ml", "KMeans", "k-means Clustering"), "ML Classification - k-means Clustering")
 })
 
 # a module with nothing but a report button: plot_report() of the PCA's

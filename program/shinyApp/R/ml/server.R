@@ -191,7 +191,7 @@ ml_server <- function(id, dataset){
     observeEvent(input$only2Report_cluster, {
       params <- req(kmeans_result$get())$params
       plot_report(
-        session, "ml", "KMeans",
+        session, "ml", "KMeans", label = "k-means Clustering",
         save = function(file) save_report_plot(file, cluster_plot()),
         info = c(
           paste0("k-means Clustering - Number of clusters: k=", params$k_clusters),

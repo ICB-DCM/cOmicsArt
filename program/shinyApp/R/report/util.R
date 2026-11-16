@@ -31,15 +31,17 @@ merged_report_lines <- function(reports){
 }
 
 # Writes the merged report of `datasets` (registry entries, see
-# dataset_registry(); id and name are read) into the session's folder as
-# Report_merged.md, from the Report.md in each Dataset's folder; returns its
-# path
+# dataset_registry(); id and name are read) into the session's folder, from
+# the Report.md in each Dataset's folder; returns its path. Named like its
+# download, download_name("report", ".md", <the Dataset's name when only one
+# goes in>), so that each report keeps its own file.
 write_merged_report <- function(session, datasets){
   reports <- lapply(datasets, function(dataset) list(
     name = dataset$name,
     lines = readLines(file.path(dataset_dir(session, dataset$id), "Report.md"))
   ))
-  file <- file.path(session_dir(session), "Report_merged.md")
+  dataset_name <- if (length(datasets) == 1) datasets[[1]]$name
+  file <- file.path(session_dir(session), download_name("report", ".md", dataset_name = dataset_name))
   writeLines(merged_report_lines(reports), file)
   file
 }

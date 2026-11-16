@@ -132,7 +132,7 @@ test_that("the overview's R-code zip carries the run's differential parameters",
   })
 })
 
-test_that("the overview's report: its section, the comparisons, then the plot's sentence and the plot", {
+test_that("the overview's report: its sentences in Info, then each comparison's top 5, then the plot", {
   lipid <- fake_dataset("Lipidomics", "log10")
   test_env <- environment()
   testServer(differential_server, args = list(dataset = lipid), {
@@ -152,10 +152,12 @@ test_that("the overview's report: its section, the comparisons, then the plot's 
       "## Differential Analysis - Intersections {.tabset .tabset-fade}", "### Info",
       "**Differential Analysis** - Differential Analysis was performed using T-Test"
     ))
-    comparison <- match(paste("####", LIPID_COMPARISONS[2]), lines)
-    overview <- grep("Overview plot: shown are Significant unadjusted", lines, fixed = TRUE)
+    counts <- grep(paste0("^\\*\\*Differential Analysis\\*\\* - ", LIPID_COMPARISONS[2], ": \\d+ significant entities before correction, \\d+ after$"), lines)
+    overview <- grep("**Differential Analysis** - Overview plot: shown are Significant unadjusted", lines, fixed = TRUE)
+    top5 <- match(paste("#### Top 5 significant entities:", LIPID_COMPARISONS[2]), lines)
     image <- grep("^!\\[Differential Analysis - Intersections\\]\\(.*cOmicsArt_DifferentialAnalysis_Intersections_.*\\.png\\)$", lines)
-    expect_true(comparison < overview && overview < image)
+    expect_length(counts, 1)
+    expect_true(counts < overview && overview < top5 && top5 < image)
     expect_equal(tail(lines, 2)[1], "### Publication Snippet")
   })
 })

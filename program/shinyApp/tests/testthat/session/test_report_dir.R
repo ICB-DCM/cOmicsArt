@@ -1,38 +1,32 @@
-# Where report lines go (issue 64): a Dataset's modules write into the
-# Dataset's folder www/<token>/<dataset>/, the others into the session's
+# Where report lines go: a Dataset's modules write into the Dataset's
+# folder www/<token>/<dataset>/; outside a Dataset nothing reports
 
-# A session with its folder www/<token>/ (the report header only) in a
-# temporary app folder, until `env` ends
+# A session with its folder www/<token>/ in a temporary app folder, until
+# `env` ends
 local_session <- function(env = parent.frame()){
   withr::local_dir(withr::local_tempdir(.local_envir = env), .local_envir = env)
   session <- MockShinySession$new()
   dir.create(file.path("www", session$token), recursive = TRUE)
-  write("# header", file.path("www", session$token, "Report.md"))
   session
 }
 read_report <- function(...) readLines(file.path(...))
 
-test_that("a module inside a Dataset reports into the Dataset's folder, the others into the session's", {
+test_that("a module inside a Dataset reports into the Dataset's folder; outside one it is an error", {
   session <- local_session()
-  expect_equal(report_dir(session), file.path("www", session$token))
-  expect_equal(report_dir(session$makeScope("upload")), file.path("www", session$token))
+  expect_error(report_dir(session), "not inside a Dataset")
+  expect_error(report_dir(session$makeScope("upload")), "upload- is not inside a Dataset")
   pca <- session$makeScope("dataset_1")$makeScope("pca")
   expect_equal(report_dir(pca), file.path("www", session$token, "dataset_1"))
   comparison <- session$makeScope("dataset_12")$makeScope("differential")$makeScope("comparison_1")
   expect_equal(report_dir(comparison), file.path("www", session$token, "dataset_12"))
 })
 
-test_that("a Dataset's report starts with its lines, without the header; Upload lines go into the session's only", {
+test_that("a Dataset's report starts with its lines, without the header, then its modules' lines", {
   session <- local_session()
-  fun_LogIt(session$makeScope("upload"), message = "upload line")
   dataset_dir <- create_dataset_dir(session, "dataset_1", c("upload line", "selection line"))
   expect_equal(dataset_dir, file.path("www", session$token, "dataset_1"))
-  fun_LogIt(session$makeScope("upload"), message = "next upload line")
   fun_LogIt(session$makeScope("dataset_1")$makeScope("pca"), message = "pca line")
-
-  session_report <- read_report("www", session$token, "Report.md")
   dataset_report <- read_report(dataset_dir, "Report.md")
-  expect_equal(session_report[session_report != ""], c("# header", "upload line", "next upload line"))
   expect_equal(dataset_report[dataset_report != ""], c("upload line", "selection line", "pca line"))
 })
 
@@ -63,5 +57,4 @@ test_that("report files go into the module's report folder", {
   session <- local_session()
   pca <- session$makeScope("dataset_3")$makeScope("pca")
   expect_equal(report_file(pca, "plot.png"), file.path(getwd(), "www", session$token, "dataset_3", "plot.png"))
-  expect_equal(report_file(session, "plot.png"), file.path(getwd(), "www", session$token, "plot.png"))
 })
