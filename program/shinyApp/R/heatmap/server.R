@@ -295,23 +295,23 @@ heatmap_server <- function(id, dataset){moduleServer(
     observeEvent(input$only2Report_Heatmap,{
       params <- req(result$get())$params
       plot_report(
-        session, module_title("heatmap"), "Heatmap_",
+        session, "heatmap",
         save = function(file) save_complex_heatmap(heatmap_plot(), filename = file, type = "png"),
         info = c(
-          module_report_line("heatmap", "The heatmap was constructed based on the following row selection: ", params$selection_type),
-          if (params$selection_type == "Select based on Annotation") module_report_line(
-            "heatmap", "The rows were subsetted based on ", params$select_by, " :",
+          paste0("The heatmap was constructed based on the following row selection: ", params$selection_type),
+          if (params$selection_type == "Select based on Annotation") paste0(
+            "The rows were subsetted based on ", params$select_by, " :",
             paste0(params$selection, collapse = ",")
           ),
           if (params$selection_type == "Top K") c(
-            module_report_line("heatmap", "The selection was reduced to the top entities. Total Number: ", params$n_top_k),
-            module_report_line("heatmap", "Note that the order depends on ", params$top_k_type),
-            module_report_line("heatmap", "Fold changes and p-values: ", params$comparison_method)
+            paste0("The selection was reduced to the top entities. Total Number: ", params$n_top_k),
+            paste0("Note that the order depends on ", params$top_k_type),
+            paste0("Fold changes and p-values: ", params$comparison_method)
           ),
-          module_report_line("heatmap", "The heatmap samples were colored after ", paste0(params$col_annotations, collapse = ", ")),
-          module_report_line("heatmap", "The heatmap entities were colored after ", paste0(params$row_annotations, collapse = ", ")),
-          if (isTRUE(params$cluster_cols)) module_report_line("heatmap", "columns were clustered based on: euclidean-distance & agglomeration method: complete"),
-          if (isTRUE(params$cluster_rows)) module_report_line("heatmap", "rows were clustered based on: euclidean-distance & agglomeration method: complete")
+          paste0("The heatmap samples were colored after ", paste0(params$col_annotations, collapse = ", ")),
+          paste0("The heatmap entities were colored after ", paste0(params$row_annotations, collapse = ", ")),
+          if (isTRUE(params$cluster_cols)) "columns were clustered based on: euclidean-distance & agglomeration method: complete",
+          if (isTRUE(params$cluster_rows)) "rows were clustered based on: euclidean-distance & agglomeration method: complete"
         ),
         notes = input$NotesHeatmap,
         snippet = snippet_heatmap(data = NULL, params = list(heatmap = params))

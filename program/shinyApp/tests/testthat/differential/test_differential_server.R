@@ -132,6 +132,34 @@ test_that("the overview's R-code zip carries the run's differential parameters",
   })
 })
 
+test_that("the overview's report: its section, the comparisons, then the plot's sentence and the plot", {
+  lipid <- fake_dataset("Lipidomics", "log10")
+  test_env <- environment()
+  testServer(differential_server, args = list(dataset = lipid), {
+    # the image goes into the session folder; the lines are recorded
+    local_session_report(session, test_env)
+    do.call(session$setInputs, T_TEST)
+    session$setInputs(
+      visualization_method = "UpSetR plot", comparisons_to_visualize = "all",
+      sig_to_look_at = "Significant unadjusted"
+    )
+    session$setInputs(significanceGo = 1)
+    REPORT_LINES$lines <- NULL
+    session$setInputs(only2Report_Sig = 1)
+    lines <- unlist(strsplit(REPORT_LINES$lines, "\n"))
+    lines <- lines[lines != ""]
+    expect_equal(lines[1:3], c(
+      "## Differential Analysis - Intersections {.tabset .tabset-fade}", "### Info",
+      "**Differential Analysis** - Differential Analysis was performed using T-Test"
+    ))
+    comparison <- match(paste("####", LIPID_COMPARISONS[2]), lines)
+    overview <- grep("Overview plot: shown are Significant unadjusted", lines, fixed = TRUE)
+    image <- grep("^!\\[Differential Analysis - Intersections\\]\\(.*cOmicsArt_DifferentialAnalysis_Intersections_.*\\.png\\)$", lines)
+    expect_true(comparison < overview && overview < image)
+    expect_equal(tail(lines, 2)[1], "### Publication Snippet")
+  })
+})
+
 test_that("the snippet names the test and the adjustment method", {
   t_test <- list(differential = list(
     method = "T-Test", test_method = "T-Test", padjust_method = "BH", significance_level = 0.05,

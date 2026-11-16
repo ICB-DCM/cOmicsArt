@@ -258,10 +258,10 @@ pca_server <- function(id, dataset){
 
     ## Report generators ----
     # what was computed, not what the controls say now
-    report <- function(title, stem, plot, info, notes = NULL, snippet){
+    report <- function(item, plot, info, notes = NULL, snippet){
       params <- req(result$get())$params
       plot_report(
-        session, title, stem,
+        session, "pca", item,
         save = function(file) ggsave(file, plot = plot(), device = "png"),
         info = info(params),
         notes = notes,
@@ -269,36 +269,36 @@ pca_server <- function(id, dataset){
       )
     }
     observeEvent(input$only2Report_pca, report(
-      module_title("pca"), "PCA_plot_", pca_plot,
+      NULL, pca_plot,
       info = function(params) c(
         if (!("all" %in% params$sample_selection)) c(
-          module_report_line("pca", "The following PCA-plot is based on a selection of the data. "),
-          module_report_line("pca", "All samples with ", params$sample_types, " being ", paste(params$sample_selection, collapse = ", "), " were selected.")
-        ) else module_report_line("pca", "The PCA was computed on the entire dataset."),
-        module_report_line("pca", "The following PCA-plot is colored after: ", params$color_by),
-        if (isTRUE(params$show_loadings)) module_report_line("pca", "Added top 5 loadings")
+          "The following PCA-plot is based on a selection of the data. ",
+          paste0("All samples with ", params$sample_types, " being ", paste(params$sample_selection, collapse = ", "), " were selected.")
+        ) else "The PCA was computed on the entire dataset.",
+        paste0("The following PCA-plot is colored after: ", params$color_by),
+        if (isTRUE(params$show_loadings)) "Added top 5 loadings"
       ),
       notes = input$NotesPCA,
       snippet = snippet_pca
     ))
     observeEvent(input$only2Report_Scree_Plot, report(
-      "PCA Scree Plot", "ScreePlot", scree_plot,
-      info = function(params) module_report_line("pca", "Scree plot: the variance explained per Principal Component"),
+      "Scree", scree_plot,
+      info = function(params) "Scree plot: the variance explained per Principal Component",
       snippet = snippet_pca_scree
     ))
     observeEvent(input$only2Report_Loadings, report(
-      "PCA Loadings", "LOADINGS_PCA_", loadings_plot,
+      "Loadings", loadings_plot,
       info = function(params) c(
-        module_report_line("pca", "Loadings plot for ", params$x_axis),
-        module_report_line("pca", "Loadings plot: showing the highest ", params$n_top, " and the lowest ", params$n_bottom, " Loadings")
+        paste0("Loadings plot for ", params$x_axis),
+        paste0("Loadings plot: showing the highest ", params$n_top, " and the lowest ", params$n_bottom, " Loadings")
       ),
       snippet = snippet_pca_loadings
     ))
     observeEvent(input$only2Report_Loadings_matrix, report(
-      "PCA Loadings Matrix", "LOADINGS_Matrix_PCA_", loadings_matrix_plot,
+      "LoadingsMatrix", loadings_matrix_plot,
       info = function(params) c(
-        module_report_line("pca", "Loadings matrix of the first ", params$n_pcs, " Principal Components"),
-        module_report_line("pca", "Loadings matrix: showing all entities which have an absolute Loadings value of at least ", params$cutoff)
+        paste0("Loadings matrix of the first ", params$n_pcs, " Principal Components"),
+        paste0("Loadings matrix: showing all entities which have an absolute Loadings value of at least ", params$cutoff)
       ),
       snippet = snippet_pca_loadings_matrix
     ))
