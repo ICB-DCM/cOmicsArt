@@ -364,8 +364,8 @@ preprocessing_server <- function(id, origin, downloads){
     # "Save plot" (`save_id`) and "Send only to Report" (`report_id`) for
     # `plot()`: downloaded as downloads$name("preprocessing", <ext>, `item`)
     # with the extension chosen in `ext_id`; saving also sends it to the
-    # Report (plot_report()), with the line `info()`.
-    plot_downloads <- function(save_id, report_id, ext_id, item, plot, info){
+    # Report (plot_report()), with the line `info()`, titled `label` if given.
+    plot_downloads <- function(save_id, report_id, ext_id, item, plot, info, label = NULL){
       save_plot <- function(file, device = gsub("\\.", "", input[[ext_id]])){
         ggsave(
           filename = file,
@@ -387,7 +387,7 @@ preprocessing_server <- function(id, origin, downloads){
       )
       # no publication snippet: the run's section has it
       observeEvent(input[[report_id]], plot_report(
-        session, "preprocessing", item,
+        session, "preprocessing", item, label = label,
         save = function(file) save_plot(file, "png"),
         info = info(),
         notes = input$notes
@@ -414,6 +414,7 @@ preprocessing_server <- function(id, origin, downloads){
       report_id = "report_mean_sd",
       ext_id = "mean_sd_file_type",
       item = "MeanSD",
+      label = "Mean and SD Plot",
       plot = react_mean_sd_plot,
       info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity."
     )

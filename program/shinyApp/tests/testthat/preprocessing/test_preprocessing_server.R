@@ -112,7 +112,7 @@ test_that("Send only to Report saves each plot and adds it to the report", {
     session$setInputs(report_mean_sd = 1)
     expect_match(report(), "## Pre-processing - Violin Plot {.tabset .tabset-fade}", fixed = TRUE)
     expect_match(report(), "The Samples were plotted after: diet", fixed = TRUE)
-    expect_match(report(), "## Pre-processing - Mean SD {.tabset .tabset-fade}", fixed = TRUE)
+    expect_match(report(), "## Pre-processing - Mean and SD Plot {.tabset .tabset-fade}", fixed = TRUE)
     plots <- regmatches(report(), gregexpr("(?<=\\]\\()[^)]+\\.png", report(), perl = TRUE))[[1]]
     expect_length(plots, 2)
     expect_true(all(file.exists(plots)))

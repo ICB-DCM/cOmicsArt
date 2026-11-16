@@ -53,13 +53,19 @@ test_that("the merged report holds the chosen Datasets' reports only, in the ord
     list(id = "dataset_3", name = "Metabolomics_3"), list(id = "dataset_1", name = "Lipidomics_1")
   )
   file <- write_merged_report(session, datasets[1])
-  expect_equal(file, file.path("www", session$token, "Report_merged.md"))
+  # named like its download: one Dataset, its name
+  expect_equal(dirname(file), file.path("www", session$token))
+  expect_match(basename(file), "^cOmicsArt_Metabolomics_3_Report_.*\\.md$")
   report <- readLines(file)
   expect_true("## Metabolomics_3" %in% report)
   expect_false("## Lipidomics_1" %in% report)
   expect_false("pca line" %in% report)
 
-  report <- readLines(write_merged_report(session, datasets))
+  both <- write_merged_report(session, datasets)
+  # several Datasets: no name; the first report keeps its file
+  expect_match(basename(both), "^cOmicsArt_Report_.*\\.md$")
+  expect_true(file.exists(file))
+  report <- readLines(both)
   expect_lt(match("## Metabolomics_3", report), match("## Lipidomics_1", report))
   expect_lt(match("heatmap line", report), match("## Lipidomics_1", report))
 })
@@ -101,8 +107,11 @@ test_that("with one Dataset the report link comes at once, named after the Datas
   with_report_server("Lipidomics_1", {
     session$setInputs(DownloadReport = 1)
     expect_true("Lipidomics_1 line" %in% rendered)
-    expect_match(seen$modal_text, "Report_merged.html", fixed = TRUE)
-    expect_match(seen$modal_text, 'download="cOmicsArt_Lipidomics_1_Report_', fixed = TRUE)
+    # the link's file is the one its download is named
+    href <- regmatches(seen$modal_text, regexpr('(?<=href=")[^"]+', seen$modal_text, perl = TRUE))
+    download <- regmatches(seen$modal_text, regexpr('(?<=download=")[^"]+', seen$modal_text, perl = TRUE))
+    expect_equal(href, paste(session$token, download, sep = "/"))
+    expect_match(download, "^cOmicsArt_Lipidomics_1_Report_.*\\.html$")
   })
 })
 

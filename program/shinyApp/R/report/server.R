@@ -38,12 +38,11 @@ report_server <- function(id, datasets){
           input = write_merged_report(session, chosen),
           html_document(toc = TRUE, toc_float = T ,fig_caption = T)
         )
-        dataset_name <- if (length(chosen) == 1) chosen[[1]]$name
         showModal(modalDialog(
           tags$h4(a(
             href=paste(session$token, basename(html), sep = "/"),
             "Download report",
-            download=download_name("report", ".html", dataset_name = dataset_name),
+            download=basename(html),
             target="_blank"
           )),
           footer=tagList(

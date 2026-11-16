@@ -422,32 +422,15 @@ differential_server <- function(id, dataset){
         if ("all" %in% comparisons){
           comparisons <- params$comparisons
         }
-        # for each comparison the number of significant entities before and
-        # after correction and the top 5
-        per_comparison <- lapply(comparisons, function(comparison){
-          comparison_result <- as.data.frame(res$results[[comparison]])
-          top5 <- head(comparison_result[order(comparison_result$padj, decreasing = FALSE), ], 5)
-          c(
-            paste("####", comparison),
-            paste(
-              "- Number of significant genes before correction for", comparison, "is",
-              sum(comparison_result$pvalue < params$significance_level, na.rm = TRUE)
-            ),
-            paste(
-              "- Number of significant genes after correction for", comparison, "is",
-              sum(comparison_result$padj < params$significance_level, na.rm = TRUE)
-            ),
-            paste("- Top 5 significant entities for", comparison, "are the following:"),
-            report_table(top5, row.names = TRUE),
-            "\n"
-          )
+        comparison_results <- lapply(setNames(comparisons, comparisons), function(comparison){
+          as.data.frame(res$results[[comparison]])
         })
         plot_report(
           session, "differential", "Intersections",
           save = function(file){
             png(file)
+            on.exit(dev.off(), add = TRUE)
             print(sig_ana_reactive$plot_last)
-            dev.off()
           },
           info = c(
             if (identical(params$method, "DESeq2")) {
@@ -457,18 +440,32 @@ differential_server <- function(id, dataset){
             },
             paste("Significance level was set to", params$significance_level),
             paste("p-values were adjusted using", params$padjust_method, "correction method"),
-            paste("Comparisons performed:", paste0(comparisons, collapse = ", "))
-          ),
-          # the comparisons, then the sentence on the plot that follows
-          details = c(
-            unlist(per_comparison),
-            module_report_line(
-              "differential", "Overview plot: shown are ", params$sig_to_look_at,
-              " entities with a p-value < ", params$significance_level,
+            paste("Comparisons performed:", paste0(comparisons, collapse = ", ")),
+            # per comparison the significant entities before and after correction
+            vapply(comparisons, function(comparison){
+              comparison_result <- comparison_results[[comparison]]
+              paste0(
+                comparison, ": ",
+                sum(comparison_result$pvalue < params$significance_level, na.rm = TRUE),
+                " significant entities before correction, ",
+                sum(comparison_result$padj < params$significance_level, na.rm = TRUE), " after"
+              )
+            }, character(1), USE.NAMES = FALSE),
+            paste0(
+              "Overview plot: shown are ", params$sig_to_look_at, " entities with a p-value < ",
+              params$significance_level,
               ". The plot shows the intersection of entities that are significant in the comparisons you selected (",
               paste0(comparisons, collapse = ", "), ")."
             )
           ),
+          # the top 5 of each comparison
+          details = unlist(lapply(comparisons, function(comparison){
+            comparison_result <- comparison_results[[comparison]]
+            c(
+              paste("#### Top 5 significant entities:", comparison),
+              report_table(head(comparison_result[order(comparison_result$padj), ], 5), row.names = TRUE)
+            )
+          })),
           notes = input$NotesDifferential,
           snippet = snippet_differential(data = NULL, params = list(differential = params))
         )

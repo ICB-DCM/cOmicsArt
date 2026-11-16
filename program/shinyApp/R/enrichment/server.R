@@ -72,16 +72,16 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       observeEvent(input$only2Report,{
         res <- req(result())
         plot_report(
-          session, "enrichment", item,
+          session, "enrichment", item, label = id,
           save = function(file) ggsave(filename = file, plot = figure(), device = "png"),
-          info = paste0(
-            "The number of found enriched terms (p.adj <0.05): ",
-            nrow(res@result[res@result$p.adjust<0.05,])
+          info = c(
+            paste0(
+              "The number of found enriched terms (p.adj <0.05): ",
+              nrow(res@result[res@result$p.adjust<0.05,])
+            ),
+            "The top 5 terms are the following (sorted by adj. p.val)"
           ),
-          details = c(
-            "- The top 5 terms are the following (sorted by adj. p.val)",
-            report_table(head(res@result[order(res@result$p.adjust, decreasing = FALSE),], 5))
-          ),
+          details = report_table(head(res@result[order(res@result$p.adjust, decreasing = FALSE),], 5)),
           notes = input$Notes
         )
       })

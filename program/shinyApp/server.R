@@ -12,7 +12,7 @@ server <- function(input,output,session){
   options(shiny.maxRequestSize=70*(1024^2)) # request 70MB
 
   #### Session folder
-  # www/<token>/ holds this session's report and files; it is deleted when
+  # www/<token>/ holds this session's reports and files; it is deleted when
   # the session ends (onSessionEnded below), never at the start of another
   create_session_dir(session)
   observe_helpers()

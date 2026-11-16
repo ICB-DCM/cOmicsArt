@@ -105,21 +105,23 @@ annotation_picker <- function(id, label, ns, dataset, side = c("samples", "entit
 
 # The title of the report section of `module`'s `item` (download_name()'s
 # item, NULL for the module's main plot or run): the module's title, then
-# the item with spaces between its words, e.g. "PCA - Loadings Matrix"
-report_section_title <- function(module, item = NULL){
-  label <- if (!is.null(item)) gsub("([a-z])([A-Z])", "\\1 \\2", item)
+# `label`, by default the item with spaces between its words, e.g. "PCA -
+# Loadings Matrix". A `label` only where the item reads badly ("KMeans").
+report_section_title <- function(module, item = NULL, label = NULL){
+  label <- label %||% if (!is.null(item)) gsub("([a-z])([A-Z])", "\\1 \\2", item)
   paste(c(module_title(module), label), collapse = " - ")
 }
 
-# Writes a section of `module`'s report (`item` as for
+# Writes a section of `module`'s report (`item` and `label` as for
 # report_section_title()): its heading, its Info with the `info` sentences
-# (each a module_report_line()), the `details` as they are (markdown or
-# html, e.g. subheadings and tables), the `image` file, the `notes` (the
-# module's notes input), if any, and the Publication Snippet `snippet`, if
-# given. Info and Publication Snippet become tabs.
+# (each a module_report_line()), the `details`: markup only, as it is
+# (subheadings, report_table()s; every sentence goes into `info`), the
+# `image` file, the `notes` (the module's notes input), if any, and the
+# Publication Snippet `snippet`, if given. Info and Publication Snippet
+# become tabs.
 report_section <- function(session, module, item = NULL, info, details = NULL, image = NULL,
-                           notes = NULL, snippet = NULL){
-  title <- report_section_title(module, item)
+                           notes = NULL, snippet = NULL, label = NULL){
+  title <- report_section_title(module, item, label)
   lines <- c(
     report_heading(title),
     "### Info",
@@ -159,11 +161,13 @@ report_image_file <- function(session, module, item = NULL){
 # note: `save(file)` writes the png `file` (report_image_file()); then
 # report_section() with the image and the other arguments.
 plot_report <- function(session, module, item = NULL, save, info, details = NULL,
-                        notes = NULL, snippet = NULL){
+                        notes = NULL, snippet = NULL, label = NULL){
   note <- showNotification("Saving to Report...", duration = 0)
   on.exit(removeNotification(note))
   file <- report_image_file(session, module, item)
   save(file)
-  report_section(session, module, item, info, details, image = file, notes = notes, snippet = snippet)
+  report_section(
+    session, module, item, info, details, image = file, notes = notes, snippet = snippet, label = label
+  )
   showNotification("Report Saved!", type = "message", duration = 1)
 }

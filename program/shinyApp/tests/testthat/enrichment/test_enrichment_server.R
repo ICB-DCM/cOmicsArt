@@ -307,7 +307,7 @@ test_that("a gene set's report: its own section, the number of terms, the image 
     session$setInputs(only2Report = 1)
     lines <- REPORT_LINES$lines
     expect_equal(lines[1:3], c(
-      "## Enrichment Analysis - GOBP {.tabset .tabset-fade}", "### Info",
+      "## Enrichment Analysis - GO_BP {.tabset .tabset-fade}", "### Info",
       "**Enrichment Analysis** - The number of found enriched terms (p.adj <0.05): 3"
     ))
     expect_true(any(grepl("<table", lines, fixed = TRUE)))
