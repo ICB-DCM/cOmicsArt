@@ -181,11 +181,10 @@ server <- function(input,output,session){
   # its Upload and Selection, the next Dataset of it its Pre-processing
   # controls
   derive <- dataset_derive_server(DATASET_DERIVE_ID, registry, upload, selection)
-  requested <- eventReactive(selection$add(), {
-    derive$origin(selection$selected(), upload$current())
-  })
+  requested <- event_stream()
+  observeEvent(selection$add(), requested$emit(derive$origin(selection$selected(), upload$current())))
   # with other Datasets of the same Upload: Replace or Keep both
-  sourced <- dataset_source_server(DATASET_SOURCE_ID, registry$datasets, requested)
+  sourced <- dataset_source_server(DATASET_SOURCE_ID, registry$datasets, requested$event)
   # beyond the soft cap only after a warning
   confirmed <- dataset_cap_server(
     "dataset_cap", n = reactive(length(registry$datasets())), requested = sourced

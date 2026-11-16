@@ -2,14 +2,21 @@
 
 # An event that fires on every emit(value), also for the same value twice (a
 # reactiveVal only fires on a new value). Returns list(emit, event): `event`
-# is a reactive giving the value of the last emit, NULL before the first.
-event_stream <- function(){
+# is a reactive giving the value of the emit, NULL before the first. Once the
+# flush has passed the value on, `event` is NULL again, so that the stream
+# keeps nothing (e.g. a removed Dataset's origin); observeEvent() ignores the
+# NULL.
+event_stream <- function(session = getDefaultReactiveDomain()){
   count <- reactiveVal(0)
   value <- NULL
+  fire <- function(x){
+    value <<- x
+    count(isolate(count()) + 1)
+  }
   list(
     emit = function(x){
-      value <<- x
-      count(isolate(count()) + 1)
+      fire(x)
+      session$onFlushed(function() fire(NULL))
     },
     event = eventReactive(count(), value)
   )

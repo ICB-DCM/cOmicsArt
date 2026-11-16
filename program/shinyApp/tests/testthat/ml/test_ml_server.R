@@ -50,6 +50,8 @@ test_that("SVM returns predictions, truth, accuracy and confusion with its param
     expect_false(is.null(svm$confusion))
     expect_equal(svm$params$condition_column_supervised, "diet")
     expect_equal(svm$version, 2)
+    # the fit keeps the samples-by-entities matrix the plot reads, once
+    expect_named(svm_result$run(), c("model", "predictions", "accuracy", "confusion", "X", "y"))
   })
 })
 
