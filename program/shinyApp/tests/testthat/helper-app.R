@@ -26,7 +26,7 @@ IDS <- list(
   tabs = "tabsetPanel1",
   data_tab = "Data selection",
   pre_tab = "Pre-processing",
-  upload_sidebar = "upload-sidebar_data_selection",
+  upload_sidebar = "upload-sidebar",
   status = "upload-debug",
   # One entry per Upload source: sidebar `tab`, omic-type input, `files`
   # (file input ID -> fixture) and the `upload` button.
@@ -96,7 +96,7 @@ IDS <- list(
   pca_colour = "dataset_1-pca-coloring_options",  # a PCA sidebar choice
   pre_out = "preprocessing-summary",
   pre_rcode = "#preprocessing-rcode_violin",
-  report = "DownloadTestModule-DownloadReport",
+  report = "report-DownloadReport",
   errors = paste(".shiny-output-error:not(.shiny-output-error-validation),",
                  ".modal-title font[color='red']"),  # error_modal() title
   # One entry per analysis tab: `go` button; CSS selectors for an `out` that
@@ -115,9 +115,9 @@ IDS <- list(
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "ML Classification" = list(
-      go = "dataset_1-ml_classification-run_clustering",
-      out = "#dataset_1-ml_classification-cluster_plot",
-      rcode = "#dataset_1-ml_classification-getR_Code_cluster"
+      go = "dataset_1-ml-run_clustering",
+      out = "#dataset_1-ml-cluster_plot",
+      rcode = "#dataset_1-ml-getR_Code_cluster"
     ),
     "Differential Analysis" = list(
       go = "dataset_1-differential-significanceGo",
@@ -128,10 +128,10 @@ IDS <- list(
     ),
     "ML Classification (supervised)" = list(
       tab = "ML Classification",
-      set = list("dataset_1-ml_classification-ml_method_type" = "supervised"),
-      go = "dataset_1-ml_classification-run_classification",
-      out = "#dataset_1-ml_classification-svm_plot",
-      rcode = "#dataset_1-ml_classification-getR_Code_svm"
+      set = list("dataset_1-ml-ml_method_type" = "supervised"),
+      go = "dataset_1-ml-run_classification",
+      out = "#dataset_1-ml-svm_plot",
+      rcode = "#dataset_1-ml-getR_Code_svm"
     ),
     # the overview of several comparisons is only shown for more than one;
     # the comparisons are Lipidomics diet groups
@@ -184,21 +184,21 @@ IDS <- list(
         "dataset_1-heatmap-TopK" = 500
       )
     )),
-    "Single Gene Visualisations" = list(
-      go = "dataset_1-single_gene_visualisation-singleGeneGo",
-      out = "#dataset_1-single_gene_visualisation-SingleGenePlot",
-      rcode = "#dataset_1-single_gene_visualisation-getR_Code_SingleEntities"
+    "Single Entity" = list(
+      go = "dataset_1-single_entity-singleEntityGo",
+      out = "#dataset_1-single_entity-SingleEntityPlot",
+      rcode = "#dataset_1-single_entity-getR_Code_SingleEntity"
     ),
     "Enrichment Analysis" = list(
       set = list(
-        "dataset_1-enrichment_analysis-organism_choice_ea" = "Human genes (GRCh38.p14)",
-        "dataset_1-enrichment_analysis-ORA_or_GSE" = "OverRepresentation_Analysis",
-        "dataset_1-enrichment_analysis-GeneSet2Enrich" = "heatmap_genes",
-        "dataset_1-enrichment_analysis-GeneSetChoice" = "Hallmarks"  # msigdbr, offline
+        "dataset_1-enrichment-organism_choice_ea" = "Human genes (GRCh38.p14)",
+        "dataset_1-enrichment-ORA_or_GSE" = "OverRepresentation_Analysis",
+        "dataset_1-enrichment-GeneSet2Enrich" = "heatmap_genes",
+        "dataset_1-enrichment-GeneSetChoice" = "Hallmarks"  # msigdbr, offline
       ),
-      go = "dataset_1-enrichment_analysis-enrichmentGO",
-      out = "#dataset_1-enrichment_analysis-Hallmarks-EnrichmentPlot",
-      rcode = "#dataset_1-enrichment_analysis-Hallmarks-getR_Code"
+      go = "dataset_1-enrichment-enrichmentGO",
+      out = "#dataset_1-enrichment-Hallmarks-EnrichmentPlot",
+      rcode = "#dataset_1-enrichment-Hallmarks-getR_Code"
     )
   )
 )
@@ -238,7 +238,7 @@ fill_source <- function(app, source, omic) {
   for (id in names(s$files)) app$upload_file(!!id := s$files[[id]])
 }
 
-# Click "Go to Preprocessing" after a successful Upload. Waits for the tab
+# Click "Go to Pre-processing" after a successful Upload. Waits for the tab
 # to change (the switch can outlast the idle wait); without a change, the
 # failure shows the app's log lines since the click.
 go_to_preprocessing <- function(app) {

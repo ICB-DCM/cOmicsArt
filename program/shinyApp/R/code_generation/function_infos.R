@@ -120,7 +120,7 @@ custom_sample_annotation_info <- list(
       data = "data"
   ),
   additional_foos = list(
-    "assign_colors_SampleCorr" = assign_colors_SampleCorr
+    "assign_colors_sample_correlation" = assign_colors_sample_correlation
   ),
   to_util = FALSE
 )
@@ -134,19 +134,19 @@ custom_heatmap_info <- list(
   plot_name = "heatmap_plot + row_anno"
 )
 
-# --- Single Gene Visualisation ---
-get_single_gene_data_info <- list(
-  foo = get_single_gene_data,
-  name = "get_single_gene_data",
+# --- Single Entity ---
+get_single_entity_data_info <- list(
+  foo = get_single_entity_data,
+  name = "get_single_entity_data",
   input_mapping = list(
       data = "data"
   ),
   output_name = "gene_data",
   to_util = TRUE
 )
-single_gene_boxplot_info <- list(
-  foo = single_gene_boxplot,
-  name = "single_gene_boxplot",
+single_entity_boxplot_info <- list(
+  foo = single_entity_boxplot,
+  name = "single_entity_boxplot",
   input_mapping = list(
       gene_data = "gene_data"
   ),
@@ -161,9 +161,9 @@ single_gene_boxplot_info <- list(
 )
 
 # --- Heatmap ---
-entitieSelection_info <- list(
-  foo = entitieSelection,
-  name = "entitieSelection",
+entity_selection_info <- list(
+  foo = entity_selection,
+  name = "entity_selection",
   # dds: the stage's DESeq2 object (NULL unless vst_DESeq), for Top K
   input_mapping = list(
     data = "data",
@@ -232,9 +232,9 @@ gsea_ranking_info <- list(
       getLFC = getLFC
   )
 )
-check_annotation_enrichment_analysis_info <- list(
-  foo = check_annotation_enrichment_analysis,
-  name = "check_annotation_enrichment_analysis",
+check_annotation_enrichment_info <- list(
+  foo = check_annotation_enrichment,
+  name = "check_annotation_enrichment",
   input_mapping = list(
       data = "data"
   ),
@@ -244,9 +244,9 @@ check_annotation_enrichment_analysis_info <- list(
   output_name = "anno_results",
   to_util = TRUE
 )
-translate_genes_ea_info <- list(
-  foo = translate_genes_ea,
-  name = "translate_genes_ea",
+translate_genes_enrichment_info <- list(
+  foo = translate_genes_enrichment,
+  name = "translate_genes_enrichment",
   input_mapping = list(
       data = "data",
       annotation_results = "anno_results"
@@ -362,9 +362,9 @@ plot_loadings_matrix_info <- list(
 )
 
 # --- Significance Analysis ---
-performSigAnalysis_info <- list(
-  foo = performSigAnalysis,
-  name = "performSigAnalysis",
+perform_differential_analysis_info <- list(
+  foo = perform_differential_analysis,
+  name = "perform_differential_analysis",
   # data and dds: the stage's data and DESeq2 object (NULL unless vst_DESeq),
   # which the script's Pre-processing and batch correction leave behind
   input_mapping = list(
@@ -399,7 +399,7 @@ volcano_plot_info <- list(
   foo = volcano_plot,
   name = "volcano_plot",
   input_mapping = list(
-    result = "sig_results[[parameters$SigAna$comp]]"
+    result = "sig_results[[parameters$differential$comp]]"
   ),
   to_util = FALSE,
   plot_name = "volcano_plt"
@@ -411,9 +411,9 @@ run_kmeans_analysis_info <- list(
   name = "run_kmeans_analysis",
   input_mapping = list(
     data = "data",
-    k = "parameters$MLClassification$k_clusters",
-    filter_genes = "parameters$MLClassification$filter_genes_unsupervised",
-    n_genes = "parameters$MLClassification$n_genes_unsupervised"
+    k = "parameters$ml$k_clusters",
+    filter_genes = "parameters$ml$filter_genes_unsupervised",
+    n_genes = "parameters$ml$n_genes_unsupervised"
   ),
   output_name = "kmeans_result",
   to_util = TRUE,
@@ -429,7 +429,7 @@ render_kmeans_plot_info <- list(
   input_mapping = list(
     kmeans_result = "kmeans_result",
     data = "data",
-    condition_column = "parameters$MLClassification$condition_overlay"
+    condition_column = "parameters$ml$condition_overlay"
   ),
   to_util = FALSE,
   plot_name = "cluster_plot"
@@ -440,10 +440,10 @@ run_svm_classification_info <- list(
   name = "run_svm_classification",
   input_mapping = list(
     data = "data",
-    condition_column = "parameters$MLClassification$condition_column_supervised",
-    filter_genes = "parameters$MLClassification$filter_genes_supervised",
-    n_genes = "parameters$MLClassification$n_genes_supervised",
-    kernel = "parameters$MLClassification$svm_kernel %||% 'radial'"
+    condition_column = "parameters$ml$condition_column_supervised",
+    filter_genes = "parameters$ml$filter_genes_supervised",
+    n_genes = "parameters$ml$n_genes_supervised",
+    kernel = "parameters$ml$svm_kernel %||% 'radial'"
   ),
   output_name = "svm_result",
   to_util = TRUE,

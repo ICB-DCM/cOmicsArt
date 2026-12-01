@@ -19,17 +19,11 @@ server <- function(input,output,session){
   
   
 # Download Report pdf ----
-  DownloadReport_server("DownloadTestModule")
+  report_server("report")
   
 # Layout upon Start ----
-  hideTab(inputId = "tabsetPanel1", target = "Pre-processing")
-  hideTab(inputId = "tabsetPanel1", target = "Sample Correlation")
-  hideTab(inputId = "tabsetPanel1", target = "Differential Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "PCA")
-  hideTab(inputId = "tabsetPanel1", target = "Heatmap")
-  hideTab(inputId = "tabsetPanel1", target = "Single Gene Visualisations")
-  hideTab(inputId = "tabsetPanel1", target = "Enrichment Analysis")
-  hideTab(inputId = "tabsetPanel1", target = "ML Classification")
+  hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
+  hide_tabs()
   shinyjs::hideElement(id = "selection-mainPanel_other")
 
 # Set Up ad Show user Landing page ----
@@ -116,7 +110,7 @@ server <- function(input,output,session){
   output$WelcomePage <- renderImage({
     req(input$ImageSelect == "WelcomePage")  # Only render when WelcomePage is selected
     list(
-      src = "www/WelcomPage.png",
+      src = "www/WelcomePage.png",
       contentType = "image/png",
       width = paste0(input$ImageWidth,"%"),
       height = input$ImageHeight
@@ -205,13 +199,13 @@ server <- function(input,output,session){
   observeEvent(upload$done(), {
     shinyjs::showElement("selection-mainPanel_other")
     if(upload$source() != "testdata"){
-      showTab(inputId = "tabsetPanel1", target = "Pre-processing")
+      showTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
     }
   })
   observeEvent(upload$cleared(), {
     # as before the first Upload: no Selection controls, no Pre-processing tab
     shinyjs::hideElement("selection-mainPanel_other")
-    hideTab(inputId = "tabsetPanel1", target = "Pre-processing")
+    hideTab(inputId = "tabsetPanel1", target = module_tab_value("preprocessing"))
   })
 
 # Selection ----
@@ -221,31 +215,31 @@ server <- function(input,output,session){
     upload_done = upload$done
   )
 
-  # "Go to Preprocessing" / "Start the Journey": report lines, then Pre-processing
+  # "Go to Pre-processing" / "Start the Journey": report lines, then Pre-processing
   observeEvent(selection$confirmed(),{
     chosen <- selection$inputs()
     # add row and col selection options
-    fun_LogIt(session, message = "**DataSelection** - The following selection was conducted:")
-    fun_LogIt(session, message = paste0(
-      "**DataSelection** - Samples:\n\t DataSelection - based on: ",
-      chosen$sample_type,": ",
-      paste(chosen$sample_selection,collapse = ", ")
+    fun_LogIt(session, message = module_report_line("selection", "The following selection was conducted:"))
+    fun_LogIt(session, message = module_report_line(
+      "selection", "Samples:\n\t based on: ",
+      chosen$sample_type, ": ",
+      paste(chosen$sample_selection, collapse = ", ")
     ))
-    fun_LogIt(session, message = paste0(
-      "**DataSelection** - Entities:\n\t DataSelection - based on: ",
-      chosen$row_type,
-      ": ",paste(chosen$row_selection,collapse = ", ")
+    fun_LogIt(session, message = module_report_line(
+      "selection", "Entities:\n\t based on: ",
+      chosen$row_type, ": ",
+      paste(chosen$row_selection, collapse = ", ")
     ))
     
     fun_LogIt(session, message = "### Publication Snippet")
-    fun_LogIt(session, message = snippet_dataInput(
+    fun_LogIt(session, message = snippet_selection(
       raw = upload$raw(),
       selection = selection$selected()$params,
       omic_type = upload$omic_type(),
       organism = upload$organism()
     ))
     fun_LogIt(session, message = "<br>")
-    showTab(inputId = "tabsetPanel1",target = "Pre-processing",select = T)
+    showTab(inputId = "tabsetPanel1",target = module_tab_value("preprocessing"),select = T)
   })
   
 # Pre-processing ----

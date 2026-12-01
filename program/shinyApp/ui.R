@@ -54,7 +54,7 @@ ui <- shiny::fluidPage(
     id = "UsefulLinks",
     splitLayout(
       cellWidths = c("75%", "5%", "20%"),
-      DownloadReport_ui("DownloadTestModule"),
+      report_ui("report"),
       NULL,
       div(
         style = "display: inline-block; float:left;",
@@ -98,17 +98,17 @@ ui <- shiny::fluidPage(
     ################################################################################
     # Tab Selection w Upload
     ################################################################################
-    help_tab_panel,
+    help_ui(),
     data_selection_panel,
     preprocessing_ui("preprocessing"),
-    sampleCorrelation_UI(NS("dataset_1", "sample_correlation")),
-    pca_UI(NS("dataset_1", "pca")),
+    sample_correlation_ui(NS("dataset_1", "sample_correlation")),
+    pca_ui(NS("dataset_1", "pca")),
     # inside Dataset 1 (dataset_server("dataset_1"))
-    ml_classification_UI(NS("dataset_1", "ml_classification")),
-    significance_analysis_UI(NS("dataset_1", "differential")),
-    heatmap_UI(NS("dataset_1", "heatmap")),
-    single_gene_visualisation_UI(NS("dataset_1", "single_gene_visualisation")),
-    enrichment_analysis_UI(NS("dataset_1", "enrichment_analysis"))
+    ml_ui(NS("dataset_1", "ml")),
+    differential_ui(NS("dataset_1", "differential")),
+    heatmap_ui(NS("dataset_1", "heatmap")),
+    single_entity_ui(NS("dataset_1", "single_entity")),
+    enrichment_ui(NS("dataset_1", "enrichment"))
   ),
   hidden(selectInput(
     "element_02",

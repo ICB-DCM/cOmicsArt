@@ -7,7 +7,7 @@
 #   gene_list: the labels saved with "Save genes shown in Heatmap for OA"
 #     (Ensembl IDs, for Enrichment), NULL until saved; a new run clears it
 #   params: what the selection and the plot use (the R-code template reads
-#     them as parameters$Heatmap): data_stage, selection_type, n_top_k,
+#     them as parameters$heatmap): data_stage, selection_type, n_top_k,
 #     top_k_type, select_by, selection, compare_within, reference,
 #     treatment, significance_level, title, cluster_rows, cluster_cols,
 #     scale_rows, n_max_row_labels, row_labels, row_annotations,
@@ -148,7 +148,7 @@ heatmap_server <- function(id, dataset){moduleServer(
         compare_within = input$sample_annotation_types_cmp_heatmap,
         reference = input$Groups2Compare_ref_heatmap,
         treatment = input$Groups2Compare_treat_heatmap,
-        significance_level = input$psig_threhsold_heatmap
+        significance_level = input$psig_threshold_heatmap
       )
       # Top K compares the groups like Differential (compare_groups())
       dds <- if (params$selection_type == "Top K") dataset$deseq(stage)
@@ -164,7 +164,7 @@ heatmap_server <- function(id, dataset){moduleServer(
       # a comparison that can't be computed (e.g. a column outside the DESeq2
       # design) shows its error; no selection is NULL (info text below)
       selected <- tryCatch(with_loading(
-        entitieSelection(
+        entity_selection(
           data,
           selection_type = params$selection_type,
           n_top_k = params$n_top_k,
@@ -185,9 +185,9 @@ heatmap_server <- function(id, dataset){moduleServer(
         return()
       }
       selection <- list(selected = selected, data = data, params = params)
-      # entitieSelection() gives NULL without annotation or groups
+      # entity_selection() gives NULL without annotation or groups
       if (is.null(selected) || nrow(selected) < 2){
-        info_text("The selection results in fewer than two rows. Please revise to have at least two. For single gene visualisation check out the tab Single gene visualisation.")
+        info_text(paste0("The selection results in fewer than two rows. Please revise to have at least two. For a single entity check out the tab ", module_title("single_entity"), "."))
       } else if (nrow(selected) > 100) {
         pending(selection)
         showModal(modalDialog(
@@ -279,12 +279,12 @@ heatmap_server <- function(id, dataset){moduleServer(
     })
 
     output$getR_Code_Heatmap <- dataset$rcode_download(
-      "Heatmap", NULL, HEATMAP_PIPELINE, "Heatmap",
+      "heatmap", NULL, HEATMAP_PIPELINE,
       params = function() result$get()$params
     )
 
     output$SavePlot_Heatmap <- plot_download(
-      "Heatmap", NULL,
+      "heatmap", NULL,
       ext = reactive(input$file_ext_Heatmap),
       save = function(file, device){
         save_complex_heatmap(isolate(heatmap_plot()), filename = file, type = device)
@@ -295,26 +295,26 @@ heatmap_server <- function(id, dataset){moduleServer(
     observeEvent(input$only2Report_Heatmap,{
       params <- req(result$get())$params
       plot_report(
-        session, "HEATMAP", "Heatmap_",
+        session, module_title("heatmap"), "Heatmap_",
         save = function(file) save_complex_heatmap(heatmap_plot(), filename = file, type = "png"),
         info = c(
-          paste0("**HEATMAP** - The heatmap was constructed based on the following row selection: ", params$selection_type),
-          if (params$selection_type == "Select based on Annotation") paste0(
-            "**HEATMAP** - The rows were subsetted based on ", params$select_by, " :",
+          module_report_line("heatmap", "The heatmap was constructed based on the following row selection: ", params$selection_type),
+          if (params$selection_type == "Select based on Annotation") module_report_line(
+            "heatmap", "The rows were subsetted based on ", params$select_by, " :",
             paste0(params$selection, collapse = ",")
           ),
           if (params$selection_type == "Top K") c(
-            paste0("**HEATMAP** - The selection was reduced to the top entities. Total Number: ", params$n_top_k),
-            paste0("**HEATMAP** - Note that the order depends on ", params$top_k_type),
-            paste0("**HEATMAP** - Fold changes and p-values: ", params$comparison_method)
+            module_report_line("heatmap", "The selection was reduced to the top entities. Total Number: ", params$n_top_k),
+            module_report_line("heatmap", "Note that the order depends on ", params$top_k_type),
+            module_report_line("heatmap", "Fold changes and p-values: ", params$comparison_method)
           ),
-          paste0("**HEATMAP** - The heatmap samples were colored after ", paste0(params$col_annotations, collapse = ", ")),
-          paste0("**HEATMAP** - The heatmap entities were colored after ", paste0(params$row_annotations, collapse = ", ")),
-          if (isTRUE(params$cluster_cols)) "**HEATMAP** - columns were clustered based on: euclidean-distance & agglomeration method: complete",
-          if (isTRUE(params$cluster_rows)) "**HEATMAP** - rows were clustered based on: euclidean-distance & agglomeration method: complete"
+          module_report_line("heatmap", "The heatmap samples were colored after ", paste0(params$col_annotations, collapse = ", ")),
+          module_report_line("heatmap", "The heatmap entities were colored after ", paste0(params$row_annotations, collapse = ", ")),
+          if (isTRUE(params$cluster_cols)) module_report_line("heatmap", "columns were clustered based on: euclidean-distance & agglomeration method: complete"),
+          if (isTRUE(params$cluster_rows)) module_report_line("heatmap", "rows were clustered based on: euclidean-distance & agglomeration method: complete")
         ),
         notes = input$NotesHeatmap,
-        snippet = snippet_heatmap(data = NULL, params = list(Heatmap = params))
+        snippet = snippet_heatmap(data = NULL, params = list(heatmap = params))
       )
     })
 

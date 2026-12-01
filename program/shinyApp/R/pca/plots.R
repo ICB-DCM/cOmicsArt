@@ -1,5 +1,5 @@
 plot_pca <- function(
-  pca, pcaData, data, percentVar, x_axis, y_axis, color_by, title, show_loadings, plot_ellipses, entitie_anno, tooltip_var
+  pca, pcaData, data, percentVar, x_axis, y_axis, color_by, title, show_loadings, plot_ellipses, entity_anno, tooltip_var
 ){
   # Plot the PCA plot using the principal components chosen in x_axis and y_axis.
   # Parameters:
@@ -11,7 +11,7 @@ plot_pca <- function(
   #   color_by: str, name of the sample data to group the samples by
   #   title: str, title of the plot
   #   show_loadings: bool, whether to show the loadings on top of the PCA plot
-  #   entitie_anno: str, what to name the loadings after, part of the rowData
+  #   entity_anno: str, what to name the loadings after, part of the rowData
   #   tooltip_var: str, name of the column in pcaData to use as tooltip, Only useful
   #     when using ggplotly to make the plot interactive. For this wrap the final plot
   #     in ggplotly(final_plot).
@@ -62,12 +62,12 @@ plot_pca <- function(
     CUSTOM_THEME +
     theme(aspect.ratio = 1) +
     ggtitle(title) +
-    pca_loadings(pca, x_axis, y_axis, show_loadings, entitie_anno, data)
+    pca_loadings(pca, x_axis, y_axis, show_loadings, entity_anno, data)
   return(pca_plot)
 }
 
 plot_pca_loadings <- function(
-  pca, data, x_axis, n_top, n_bottom, entitie_anno
+  pca, data, x_axis, n_top, n_bottom, entity_anno
 ){
   # Plot the top and bottom loadings of the x_axis (e.g. = first) Principal Component.
   # Parameters:
@@ -77,11 +77,11 @@ plot_pca_loadings <- function(
   #   x_axis: str, name of the column in pcaData to calculate loadings for. "PC1" or other PCs
   #   n_top: int, number of top loadings to show
   #   n_bottom: int, number of bottom loadings to show
-  #   entitie_anno: str, what to name the loadings after, part of the rowData
+  #   entity_anno: str, what to name the loadings after, part of the rowData
   # Returns:
   #   ggplot object, PCA plot with loadings
   LoadingsDF <- data.frame(
-    entitie = rownames(pca$rotation),
+    entity = rownames(pca$rotation),
     Loading = pca$rotation[,x_axis]
   )
   LoadingsDF <- LoadingsDF[order(LoadingsDF$Loading,decreasing = T),]
@@ -94,21 +94,21 @@ plot_pca_loadings <- function(
     )
   }
 
-  LoadingsDF$entitie <- factor(LoadingsDF$entitie, levels = rownames(LoadingsDF))
-  if(!is.null(entitie_anno)){
-    LoadingsDF$entitie <- factor(
-      make.unique(as.character(rowData(data)[rownames(LoadingsDF),entitie_anno])),
-      levels = make.unique(as.character(rowData(data)[rownames(LoadingsDF),entitie_anno]))
+  LoadingsDF$entity <- factor(LoadingsDF$entity, levels = rownames(LoadingsDF))
+  if(!is.null(entity_anno)){
+    LoadingsDF$entity <- factor(
+      make.unique(as.character(rowData(data)[rownames(LoadingsDF),entity_anno])),
+      levels = make.unique(as.character(rowData(data)[rownames(LoadingsDF),entity_anno]))
     )
   }
-  loadings_plot <- ggplot(LoadingsDF,mapping = aes(x = Loading,y = entitie)) +
+  loadings_plot <- ggplot(LoadingsDF,mapping = aes(x = Loading,y = entity)) +
     geom_col(mapping = aes(fill = Loading)) +
     scale_y_discrete(
-      breaks = LoadingsDF$entitie,
-      labels = stringr::str_wrap(gsub("\\.[0-9].*$","",LoadingsDF$entitie),20)
+      breaks = LoadingsDF$entity,
+      labels = stringr::str_wrap(gsub("\\.[0-9].*$","",LoadingsDF$entity),20)
     ) +
     scale_fill_gradient2(low = "#277d6a",mid = "white",high = "orange") +
-    ylab(ifelse(is.null(entitie_anno),"",entitie_anno)) +
+    ylab(ifelse(is.null(entity_anno),"",entity_anno)) +
     xlab(paste0("Loadings: ",x_axis)) +
     ggtitle(paste0("Loadings for ", x_axis)) +
     CUSTOM_THEME
@@ -144,12 +144,12 @@ plot_scree_pca <- function(pca, percentVar){
   return(scree_plot)
 }
 
-plot_loadings_matrix <- function(pca, data, entitie_anno, n_pcs, cutoff){
+plot_loadings_matrix <- function(pca, data, entity_anno, n_pcs, cutoff){
   # Plot all loadings that are in one PC above the cutoff for all PCs.
   # Parameters:
   #   pca: PCA object, generated from the data with prcomp
   #   data: SummarizedExperiment object, your data.
-  #   entitie_anno: str, what to name the loadings after, part of the rowData
+  #   entity_anno: str, what to name the loadings after, part of the rowData
   #   n_pcs: int, number of PCs to plot
   #   cutoff: numeric, cutoff for the loadings
   # Returns:
@@ -166,10 +166,10 @@ plot_loadings_matrix <- function(pca, data, entitie_anno, n_pcs, cutoff){
   df_loadings <- df_loadings[loadings_filter,] %>%
     tidyr::gather(key = "PC", value = "loading", -entity)
 
-  if(!is.null(entitie_anno)){
+  if(!is.null(entity_anno)){
     df_loadings$chosenAnno <- factor(
-      make.unique(as.character(rowData(data)[unique(df_loadings$entity),entitie_anno])),
-      levels = make.unique(as.character(rowData(data)[unique(df_loadings$entity),entitie_anno]))
+      make.unique(as.character(rowData(data)[unique(df_loadings$entity),entity_anno])),
+      levels = make.unique(as.character(rowData(data)[unique(df_loadings$entity),entity_anno]))
     )
   } else{
     df_loadings$chosenAnno <- df_loadings$entity
@@ -185,7 +185,7 @@ plot_loadings_matrix <- function(pca, data, entitie_anno, n_pcs, cutoff){
       colors = c("#277d6a", "white", "orange"),
       limits = c(-max(df_loadings$loading),max(df_loadings$loading))
     ) +
-    labs(x = "PCs", y = entitie_anno, fill = "Loading") +
+    labs(x = "PCs", y = entity_anno, fill = "Loading") +
     ggtitle("Loadings Matrix") +
     CUSTOM_THEME
   return(loadings_matrix)

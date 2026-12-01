@@ -1,4 +1,4 @@
-assign_colors_SampleCorr <- function(annotation_df) {
+assign_colors_sample_correlation <- function(annotation_df) {
   # Assign more complex colors to annotation.
   # Parameters:
   #   annotation_df: data.frame with annotation
@@ -63,7 +63,7 @@ get_sample_correlation <- function(data, correlation_method){
 custom_sample_annotation <- function(data, sample_annotations){
   # Create a Sample Annotation with Custom theme
   annotationDF <- as.data.frame(colData(data)[,sample_annotations,drop = F])
-  annotation_colors <- assign_colors_SampleCorr(annotationDF)
+  annotation_colors <- assign_colors_sample_correlation(annotationDF)
   row_anno <- rowAnnotation(
     df = annotationDF, col = annotation_colors,
     # Parameters to mimick CUSTOM_THEME

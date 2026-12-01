@@ -352,7 +352,7 @@ test_that("correct_upload_names makes names syntactic and summarises the changes
   expect_match(corrected$changes[["matrix_rows"]], "Matrix: Number of rownames changed")
   expect_match(corrected$changes[["matrix_columns"]], "Matrix: Number of colnames changed")
   expect_match(corrected$changes[["sample_table"]], "Sample Table: Number of rownames changed")
-  expect_match(corrected$changes[["annotation_rows"]], "Entitie Table: Number of rownames changed")
+  expect_match(corrected$changes[["annotation_rows"]], "Entity Table: Number of rownames changed")
 })
 
 test_that("correct_upload_names leaves valid names alone", {
@@ -375,10 +375,10 @@ test_that("the report of a File Input Upload names its files and dimensions", {
   report <- upload_report("file_input", "Transcriptomics", files, c(10, 4))
   expect_equal(report$toast$title, "Transcriptomics Data Upload")
   expect_match(report$status, "Upload successful", fixed = TRUE)
-  expect_match(report$status, "<br>Data Matrix: matrix.csv<br>Sample Annotation: samples.csv<br>Entitie Annotation: rows.csv", fixed = TRUE)
+  expect_match(report$status, "<br>Data Matrix: matrix.csv<br>Sample Annotation: samples.csv<br>Entity Annotation: rows.csv", fixed = TRUE)
   expect_equal(tail(report$log, 2), c(
     "The following data was used: \n\tmatrix.csv\n\tsamples.csv\n\trows.csv",
-    "**DataInput** - The raw data dimensions are: 10, 4"
+    "**Upload** - The raw data dimensions are: 10, 4"
   ))
 })
 
@@ -388,7 +388,7 @@ test_that("the report of a precompiled Upload names its file", {
   expect_match(report$status, "<br>Precompiled Data: data.RDS", fixed = TRUE)
   expect_equal(
     tail(report$log, 1),
-    "**DataInput** - The used data was precompiled. Filename: \n\tdata.RDS"
+    "**Upload** - The used data was precompiled. Filename: \n\tdata.RDS"
   )
 })
 
@@ -396,7 +396,7 @@ test_that("the report of a test data Upload says so", {
   report <- upload_report("testdata", "Lipidomics", list(), c(10, 4))
   expect_equal(report$toast$title, "Lipidomics Example Upload")
   expect_equal(report$status, "The Test Data Set was used")
-  expect_equal(tail(report$log, 1), "**DataInput** - Uploaded Omic Type: Lipidomics")
+  expect_equal(tail(report$log, 1), "**Upload** - Uploaded Omic Type: Lipidomics")
 })
 
 test_that("the report of a visual inspection Upload lists no files", {

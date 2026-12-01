@@ -48,10 +48,10 @@ body, label, input, button, select, h4, h3, h2 {
   color: #add8e6;
   text-decoration: underline;
 }
-#upload-sidebar_data_selection {
+.well.sidebar-upload {
     background-color: #70BF4F47;
 }
-#preprocessing-sidebar_pre_processing {
+.well.sidebar-preprocessing {
     background-color: #3897F147;
 }
 .well.sidebar-sample-correlation {
@@ -66,7 +66,7 @@ body, label, input, button, select, h4, h3, h2 {
 .well.sidebar-heatmap {
     background-color: #70BF4F47;
 }
-.well.sidebar-single-gene {
+.well.sidebar-single-entity {
     background-color: #3897F147;
 }
 .well.sidebar-enrichment {
@@ -116,11 +116,11 @@ body, label, input, button, select, h4, h3, h2 {
   background-color: #70BF4F !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Single Gene Visualisations'] {
+.tabbable > .nav > li > a[data-value='Single Entity'] {
   background-color: #3897F147 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Single Gene Visualisations'] {
+.tabbable > .nav > li[class=active] > a[data-value='Single Entity'] {
   background-color: #3897F1 !important;
   color: white !important;
 }

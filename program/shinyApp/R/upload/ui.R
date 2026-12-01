@@ -6,7 +6,8 @@
 upload_sidebar_ui <- function(id){
   ns <- NS(id)
   sidebarPanel(
-    id = ns("sidebar_data_selection"),
+    id = ns("sidebar"),
+    class = module_sidebar_class("upload"),
     tabsetPanel(tabPanel(
       "File Input",
       br(),
@@ -29,7 +30,7 @@ upload_sidebar_ui <- function(id){
           label = HTML('1. Data matrix  <br><small><a href="airway-read-counts-LS.csv" download>Download example data</a></small>'),
           accept = c(".csv"),
           width = "80%"
-        ) %>% helper(type = "markdown", content = "DataSelection_DataUploadFileInput"),
+        ) %>% helper(type = "markdown", content = module_help("upload", "file_input")),
         shiny::fileInput(
           inputId = ns("data_sample_anno1"),
           label = HTML('2. Sample annotation <br><small><a href="airway-sample-sheet-LS.csv" download>Download example data</a></small>'),
@@ -53,7 +54,7 @@ upload_sidebar_ui <- function(id){
         label = "Inspect data",
         icon = icon('eye'),
         width = "80%",
-      ) %>% helper(type = "markdown", content = "DataSelection_UploadInspection"),
+      ) %>% helper(type = "markdown", content = module_help("upload", "inspection")),
       br(), br(), br(),
       actionButton(
         inputId = ns("refresh_file_input"),
@@ -80,7 +81,7 @@ upload_sidebar_ui <- function(id){
         label = HTML('Load precompiled data <br/><small>(saved in this procedure or type SummarizedExperiment)<br/> <a href="Transcriptomics_only_precompiled-LS.RDS" download> Download example data</a></small>'),
         accept = ".RDS",
         width = "80%"
-      ) %>% helper(type = "markdown", content = "DataSelection_SummarizedExp"),
+      ) %>% helper(type = "markdown", content = module_help("upload", "precompiled")),
       br(), br(),
       actionButton(
         inputId = ns("refresh_precompiled"),
@@ -107,7 +108,7 @@ upload_sidebar_ui <- function(id){
         label = HTML('Upload data matrix <br/><small>(rows entities, cols samples) <br/><a href="airway-read-counts-LS.csv" download>Download example data (Transcriptomics, human)</a></small>'),
         accept = c(".csv", ".xlsx"),
         width = "80%"
-      ) %>% helper(type = "markdown", content = "DataSelection_MetaData",style = "font-size: 24px;"),
+      ) %>% helper(type = "markdown", content = module_help("upload", "metadata"),style = "font-size: 24px;"),
       shiny::fileInput(
         inputId = ns("metadataInput"),
         label = HTML("Upload your Meta Data Sheet <small>(currently replaces sample annotation)</small>"),
@@ -185,7 +186,7 @@ upload_main_ui <- function(id){
       # add link to toggle on the div geneAnno_toggle
       actionButton(
         inputId = ns("geneAnno_toggle_button"),
-        label = "(show/hide) Further entitie Annotation options",
+        label = "(show/hide) Further entity annotation options",
         icon = icon('plus'),
         style = "color: #000000; background-color: transparent; border-color: transparent"
       ),
@@ -202,7 +203,7 @@ upload_main_ui <- function(id){
         downloadButton(
           outputId = ns("SaveInputAsList"),
           label = "Save file input to upload later"
-        ) %>% helper(type = "markdown", content = "DataSelection_compilation_help"),
+        ) %>% helper(type = "markdown", content = module_help("upload", "compilation")),
         hr(style = "border-top: 1px solid #858585;")
       )
     ))

@@ -23,11 +23,11 @@ local({
     for (file in files) source(file)
   }
   core <- file.path("R", c(
-    "version.R", "util.R", "C.R", "C_strings.R", "Report_text_snippets.R",
-    "fun_LogIt.R", "fun_readInSampleTable.R", "module_DownloadReport.R"
+    "version.R", "modules.R", "util.R", "C.R", "C_strings.R", "Report_text_snippets.R",
+    "fun_LogIt.R", "fun_readInSampleTable.R"
   ))
   loaded_first <- c("constants", "utils")
-  loaded_last <- c("data_selection", "help_tab", "code_generation")
+  loaded_last <- c("data_selection", "code_generation")
 
   # 1. core files, then any other file directly in R/
   for (file in core) source(file)
