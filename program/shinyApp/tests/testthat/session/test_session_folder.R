@@ -7,7 +7,7 @@ test_that("the session folder is deleted when the session ends", {
   session_dir <- NULL
   testServer(shinyAppDir("."), {
     session_dir <<- file.path("www", session$token)
-    expect_true(file.exists(file.path(session_dir, "Report.md")))
+    expect_true(dir.exists(session_dir))
     # Dataset 1's folder, with its own report, once it is added
     expect_false(dir.exists(file.path(session_dir, "dataset_1")))
     session$setInputs(`upload-omic_type_testdata` = "Lipidomics", first_visit = FALSE)

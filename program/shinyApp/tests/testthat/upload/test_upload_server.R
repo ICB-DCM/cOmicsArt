@@ -1,7 +1,7 @@
 # tests for the Upload module in R/upload/server.R
 
 # Run testServer on the Upload module from the app folder, with the session
-# folder and report the app creates at session start. testServer evaluates
+# folder the app creates at session start. testServer evaluates
 # `expr` inside the module, so test data are passed in as `values`.
 test_upload_server <- function(expr, values = list()){
   expr <- substitute(expr)
@@ -10,7 +10,6 @@ test_upload_server <- function(expr, values = list()){
     list2env(.(values), environment())
     session_dir <- file.path("www", session$token)
     dir.create(session_dir, showWarnings = FALSE)
-    write("# Report", file.path(session_dir, "Report.md"))
     session$onSessionEnded(function() unlink(session_dir, recursive = TRUE))
     .(expr)
   })))

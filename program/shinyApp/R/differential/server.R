@@ -417,83 +417,58 @@ differential_server <- function(id, dataset){
       observeEvent(input$only2Report_Sig,{
         res <- req(result$get())
         params <- res$params
-        notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- report_file(session, paste(id,Sys.time(),".png",sep="_"))
-        png(tmp_filename)
-        print(sig_ana_reactive$plot_last)
-        dev.off()
-
-        fun_LogIt(session, message = report_heading(module_title("differential")))
-        fun_LogIt(session, message = "### Info")
-        # log which tests were performed
-        if(identical(params$method, "DESeq2")){
-          fun_LogIt(session,
-            message = "- Differential Analysis was performed using DESeq2 pipeline"
-          )
-        } else {
-          fun_LogIt(session, message = paste(
-            "- Differential Analysis was performed using", params$test_method
-          ))
-        }
-        fun_LogIt(session, message = paste(
-          "- Significance level was set to", params$significance_level
-        ))
-        fun_LogIt(session, message = paste(
-          "- p-values were adjusted using", params$padjust_method, "correction method"
-        ))
         # the comparisons the overview shows
         comparisons <- params$comparisons_to_visualize %||% "all"
         if ("all" %in% comparisons){
           comparisons <- params$comparisons
         }
-        fun_LogIt(session, message = paste(
-          "- Comparisons performed:", paste0(comparisons, collapse = ", ")
-        ))
-        # for each comparison, log the number of significant genes before and after correction
-        # and the top 5 significant genes
-        for(comparison in comparisons){
-          comparison_result <- as.data.frame(res$results[[comparison]])
-          fun_LogIt(session, message = paste("####", comparison))
-          fun_LogIt(session, message = paste(
-            "- Number of significant genes before correction for", comparison, "is",
-            sum(comparison_result$pvalue < params$significance_level, na.rm = TRUE)
-          ))
-          fun_LogIt(session, message = paste(
-            "- Number of significant genes after correction for", comparison, "is",
-            sum(comparison_result$padj < params$significance_level, na.rm = TRUE)
-          ))
-          top5 <- head(comparison_result[order(comparison_result$padj, decreasing = FALSE), ], 5)
-          fun_LogIt(session, message = paste(
-            "- Top 5 significant entities for", comparison, "are the following:"
-          ))
-          fun_LogIt(session, message = knitr::kable(
-            top5,
-            format = "html",
-            escape = FALSE,
-            row.names = TRUE
-          ) %>%
-            kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
-            scroll_box(width = "100%", height = "300px"))
-          fun_LogIt(session, message = "\n")
-        }
-        fun_LogIt(session, message = module_report_line(
-          "differential", "Overview plot: shown are ", params$sig_to_look_at, " entities with a p-value < ",
-          params$significance_level,
-          ". The plot shows the intersection of entities that are significant in the comparisons you selected (",
-          paste0(comparisons, collapse = ", "), ")."
-        ))
-        fun_LogIt(session, message = module_report_line(
-          "differential", "![", module_title("differential"), "](",tmp_filename,")"
-        ))
-        if(isTruthy(input$NotesDifferential) & !(isEmpty(input$NotesDifferential))){
-          fun_LogIt(session, message = add_notes_report(shiny::markdown(input$NotesDifferential)))
-        }
-
-        fun_LogIt(session, message = "### Publication Snippet")
-        fun_LogIt(session, message = snippet_differential(data = NULL, params = list(differential = params)))
-
-        removeNotification(notificationID)
-        showNotification(ui = "Report Saved!",type = "message", duration = 1)
+        comparison_results <- lapply(setNames(comparisons, comparisons), function(comparison){
+          as.data.frame(res$results[[comparison]])
+        })
+        plot_report(
+          session, "differential", "Intersections",
+          save = function(file){
+            png(file)
+            on.exit(dev.off(), add = TRUE)
+            print(sig_ana_reactive$plot_last)
+          },
+          info = c(
+            if (identical(params$method, "DESeq2")) {
+              "Differential Analysis was performed using DESeq2 pipeline"
+            } else {
+              paste("Differential Analysis was performed using", params$test_method)
+            },
+            paste("Significance level was set to", params$significance_level),
+            paste("p-values were adjusted using", params$padjust_method, "correction method"),
+            paste("Comparisons performed:", paste0(comparisons, collapse = ", ")),
+            # per comparison the significant entities before and after correction
+            vapply(comparisons, function(comparison){
+              comparison_result <- comparison_results[[comparison]]
+              paste0(
+                comparison, ": ",
+                sum(comparison_result$pvalue < params$significance_level, na.rm = TRUE),
+                " significant entities before correction, ",
+                sum(comparison_result$padj < params$significance_level, na.rm = TRUE), " after"
+              )
+            }, character(1), USE.NAMES = FALSE),
+            paste0(
+              "Overview plot: shown are ", params$sig_to_look_at, " entities with a p-value < ",
+              params$significance_level,
+              ". The plot shows the intersection of entities that are significant in the comparisons you selected (",
+              paste0(comparisons, collapse = ", "), ")."
+            )
+          ),
+          # the top 5 of each comparison
+          details = unlist(lapply(comparisons, function(comparison){
+            comparison_result <- comparison_results[[comparison]]
+            c(
+              paste("#### Top 5 significant entities:", comparison),
+              report_table(head(comparison_result[order(comparison_result$padj), ], 5), row.names = TRUE)
+            )
+          })),
+          notes = input$NotesDifferential,
+          snippet = snippet_differential(data = NULL, params = list(differential = params))
+        )
       })
 
       result$get

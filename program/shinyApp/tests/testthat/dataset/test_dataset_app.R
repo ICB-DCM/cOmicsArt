@@ -31,11 +31,8 @@ test_that("Upload, Selection and the Dataset's Pre-processing fill Dataset 1", {
     selection <- line_of(dataset_report, "**Selection**")
     preprocessing <- line_of(dataset_report, "**Pre-processing** - Procedure: log10")
     expect_true(upload < selection && selection < preprocessing)
-    # the session's report has the Upload's lines only
-    session_report <- readLines(file.path("www", session$token, "Report.md"))
-    expect_false(is.na(line_of(session_report, "**Upload**")))
-    expect_true(is.na(line_of(session_report, "**Selection**")))
-    expect_true(is.na(line_of(session_report, "**Pre-processing**")))
+    # no report outside the Datasets
+    expect_false(file.exists(file.path("www", session$token, "Report.md")))
   })
 })
 

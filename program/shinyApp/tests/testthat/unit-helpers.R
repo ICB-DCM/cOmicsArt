@@ -130,15 +130,24 @@ expect_collected <- function(key, run_module, version_of = function(result) resu
   invisible(collected)
 }
 
-# The session's report, www/<token>/Report.md, which the modules write to
-# relative to the app folder, as the app server sets it up. Changes into the
-# app folder until `env` (the test's environment) ends, then deletes the
+# A report for a module tested on its own, outside a Dataset: its
+# report_dir() is the session's folder www/<token>/ with a Report.md; a
+# module inside a Dataset keeps its Dataset's folder. Relative to the app
+# folder. Changes into
+# the app folder until `env` (the test's environment) ends, then deletes the
 # session folder. Returns a function that reads the report.
 local_session_report <- function(session, env){
   withr::local_dir(app_dir, .local_envir = env)
   folder <- file.path(app_dir, session_dir(session))
   dir.create(folder)
   file.create(file.path(folder, "Report.md"))
+  rlang::local_bindings(
+    report_dir = function(session) {
+      dataset <- module_dataset(session)
+      if (is.null(dataset)) session_dir(session) else dataset_dir(session, dataset)
+    },
+    .env = environment(report_dir), .frame = env
+  )
   withr::defer(unlink(folder, recursive = TRUE), envir = env)
   function() paste(readLines(file.path(folder, "Report.md")), collapse = "\n")
 }

@@ -71,41 +71,19 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # send only to report
       observeEvent(input$only2Report,{
         res <- req(result())
-        notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- report_file(session, paste(id,Sys.time(),".png",sep="_"))
-        ggsave(
-          filename = tmp_filename,
-          plot = figure(),
-          device = "png"
+        plot_report(
+          session, "enrichment", item, label = id,
+          save = function(file) ggsave(filename = file, plot = figure(), device = "png"),
+          info = c(
+            paste0(
+              "The number of found enriched terms (p.adj <0.05): ",
+              nrow(res@result[res@result$p.adjust<0.05,])
+            ),
+            "The top 5 terms are the following (sorted by adj. p.val)"
+          ),
+          details = report_table(head(res@result[order(res@result$p.adjust, decreasing = FALSE),], 5)),
+          notes = input$Notes
         )
-
-        fun_LogIt(session, message = paste0("### ", id))
-        fun_LogIt(session,
-          message = paste0(
-            "- The number of found enriched terms (p.adj <0.05): ",
-            nrow(res@result[res@result$p.adjust<0.05,])
-          )
-        )
-        fun_LogIt(session,
-          message = module_report_line(
-            "enrichment", "![", id, "](", tmp_filename, ")"
-          )
-        )
-        fun_LogIt(session, message = paste("- The top 5 terms are the following (sorted by adj. p.val)"))
-        fun_LogIt(session, message = knitr::kable(
-          head(res@result[order(res@result$p.adjust, decreasing = FALSE),], 5),
-          format = "html",
-          escape = FALSE,
-          row.names = FALSE
-        ) %>%
-          kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
-          scroll_box(width = "100%", height = "300px"))
-
-        if(isTruthy(input$Notes) & !(isEmpty(input$Notes))){
-          fun_LogIt(session, message = add_notes_report(shiny::markdown(input$Notes)))
-        }
-        removeNotification(notificationID)
-        showNotification(ui = "Report Saved!",type = "message", duration = 1)
       })
     }
   )
@@ -299,39 +277,40 @@ enrichment_server <- function(id, dataset){
         })
         if (is.null(results)) return()
 
-        fun_LogIt(session, message = report_heading(module_title("enrichment")))
-        fun_LogIt(session, message = "### Info")
-        fun_LogIt(session, message = module_report_line("enrichment", "The analysed gene set size: ", length(params$tmp_genes)))
-        fun_LogIt(session, message = module_report_line("enrichment", "Chosen Organism (needed for translation): ", params$organism))
-        fun_LogIt(session, message = module_report_line(
-          "enrichment", "The following sets to check an enrichment: ",
-          paste0(names(unlist(params$enrichments2do))[unlist(params$enrichments2do)], collapse = ",")
-        ))
-        if (gsea) {
-          fun_LogIt(session, message = module_report_line("enrichment", "GSEA: Gene Set enrichment analysis was performed."))
-          fun_LogIt(session, message = module_report_line("enrichment", "GSEA: The genes were sorted by: ", params$gse_gene_set_type))
-          fun_LogIt(session, message = module_report_line(
-            "enrichment", "GSEA: Calculation based on ", params$compare_within, ": ",
-            params$treatment, " vs. ", params$reference
-          ))
-          fun_LogIt(session, message = module_report_line(
-            "enrichment", "GSEA: Fold changes and statistics: ", params$comparison_method,
-            ", on the ", data_stage_label(params$data_stage)
-          ))
-        } else {
-          fun_LogIt(session, message = module_report_line("enrichment", "ORA: Overrepresentation analysis was performed."))
-          fun_LogIt(session, message = module_report_line("enrichment", "ORA: The genes were taken from: ", params$ora_gene_set_type))
-          if(identical(params$ora_gene_set_type, "ProvidedGeneSet")){
-            fun_LogIt(session, message = module_report_line("enrichment", "ORA: The gene set was provided by the user. Filename: ", params$uploaded_gene_set$name))
-          }
-        }
-        fun_LogIt(session, message = module_report_line(
-          "enrichment", "The adj. p-value threshold was set to 0.05, ",
-          "whereby multiple testing correction was : ", params$test_correction
-        ))
-        fun_LogIt(session, message = "### Publication Snippet")
-        fun_LogIt(session, message = snippet_enrichment(data = NULL, params = list(enrichment = params)))
-        fun_LogIt(session, message = report_heading("Enrichment results"))
+        report_section(
+          session, "enrichment",
+          info = c(
+            paste0("The analysed gene set size: ", length(params$tmp_genes)),
+            paste0("Chosen Organism (needed for translation): ", params$organism),
+            paste0(
+              "The following sets to check an enrichment: ",
+              paste0(names(unlist(params$enrichments2do))[unlist(params$enrichments2do)], collapse = ",")
+            ),
+            if (gsea) c(
+              "GSEA: Gene Set enrichment analysis was performed.",
+              paste0("GSEA: The genes were sorted by: ", params$gse_gene_set_type),
+              paste0(
+                "GSEA: Calculation based on ", params$compare_within, ": ",
+                params$treatment, " vs. ", params$reference
+              ),
+              paste0(
+                "GSEA: Fold changes and statistics: ", params$comparison_method,
+                ", on the ", data_stage_label(params$data_stage)
+              )
+            ) else c(
+              "ORA: Overrepresentation analysis was performed.",
+              paste0("ORA: The genes were taken from: ", params$ora_gene_set_type),
+              if (identical(params$ora_gene_set_type, "ProvidedGeneSet")) paste0(
+                "ORA: The gene set was provided by the user. Filename: ", params$uploaded_gene_set$name
+              )
+            ),
+            paste0(
+              "The adj. p-value threshold was set to 0.05, ",
+              "whereby multiple testing correction was : ", params$test_correction
+            )
+          ),
+          snippet = snippet_enrichment(data = NULL, params = list(enrichment = params))
+        )
 
         computed <- results[grep("^EnrichmentRes_", names(results))]
         names(computed) <- sub("^EnrichmentRes_", "", names(computed))

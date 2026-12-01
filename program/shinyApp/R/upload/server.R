@@ -11,8 +11,8 @@
 #     organism, report), NULL while done is: `raw` the raw
 #     SummarizedExperiment, also after gene annotation, `organism` that of
 #     the gene annotation (NULL before one), `report` the report lines of the
-#     Upload and its gene annotation (also in the session's report; a
-#     Dataset's report starts with them); `key` is new for every Upload and
+#     Upload and its gene annotation (a Dataset's report starts with them);
+#     `key` is new for every Upload and
 #     gene annotation, so Datasets of the same key are of the same data
 # and the function restore(upload, name): makes `upload` (a current() of
 # before, e.g. the Upload of the Dataset `name`) the current Upload again,
@@ -41,9 +41,9 @@ upload_server <- function(id){
       n <<- n + 1
       n
     }
-    # writes `lines` into the session's report and adds them to the Upload's
+    # adds `lines` to the Upload's report lines, which its Datasets' reports
+    # start with
     report_upload <- function(lines){
-      for (line in lines) fun_LogIt(session, message = line)
       change_upload(list(report = c(isolate(uploaded())$report, lines)))
     }
     vi <- reactiveValues(

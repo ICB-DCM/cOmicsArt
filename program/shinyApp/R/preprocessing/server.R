@@ -316,17 +316,11 @@ preprocessing_server <- function(id, origin, downloads){
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")
 
 ## Log preprocessing ----
-      fun_LogIt(session, report_heading(module_title("preprocessing")))
-      fun_LogIt(session, message = "### Info")
-      for (line in preprocessing_log_lines(run$params, dim(data))) {
-        fun_LogIt(session, message = line)
-      }
-      fun_LogIt(session, message = "### Publication Snippet")
-      fun_LogIt(session, message = snippet_preprocessing(
-        data = list(data = data),
-        params = run$params
-      ))
-      fun_LogIt(session, message = "<br>")
+      report_section(
+        session, "preprocessing",
+        info = preprocessing_log_lines(run$params, dim(data)),
+        snippet = snippet_preprocessing(data = list(data = data), params = run$params)
+      )
 
       console_output(res$console_output)
       warnings(res$warnings)
@@ -370,17 +364,16 @@ preprocessing_server <- function(id, origin, downloads){
     # "Save plot" (`save_id`) and "Send only to Report" (`report_id`) for
     # `plot()`: downloaded as downloads$name("preprocessing", <ext>, `item`)
     # with the extension chosen in `ext_id`; saving also sends it to the
-    # Report, stored there as `file_stem`_<time>. The Report gets `heading`,
-    # the line `info()` and the plot, titled `title`.
-    plot_downloads <- function(save_id, report_id, ext_id, item, file_stem, plot, heading, info, title){
-      save_plot <- function(file){
+    # Report (plot_report()), with the line `info()`, titled `label` if given.
+    plot_downloads <- function(save_id, report_id, ext_id, item, plot, info, label = NULL){
+      save_plot <- function(file, device = gsub("\\.", "", input[[ext_id]])){
         ggsave(
           filename = file,
           plot = plot(),
           width = 16,  # Increase the width of the figure
           height = 8,  # Adjust height if necessary
           units = "in",
-          device = gsub("\\.","",input[[ext_id]])
+          device = device
         )
       }
       output[[save_id]] <- downloadHandler(
@@ -392,26 +385,13 @@ preprocessing_server <- function(id, origin, downloads){
           on.exit({shinyjs::click(ns(report_id))})
         }
       )
-      observeEvent(input[[report_id]],{
-        notificationID <- showNotification("Saving to Report...",duration = 0)
-        tmp_filename <- report_file(
-          session,
-          paste0(file_stem, "_", format(Sys.time(), "%Y_%m_%d_%H_%M_%S"), input[[ext_id]])
-        )
-        save_plot(tmp_filename)
-        fun_LogIt(session, message = report_heading(heading))
-        fun_LogIt(session, message = "### Info")
-        fun_LogIt(session, message = info())
-        fun_LogIt(session,
-          message = module_report_line("preprocessing", "![", title, "](",tmp_filename,")")
-        )
-        if(isTruthy(input$notes) & !(isEmpty(input$notes))){
-          fun_LogIt(session, message = add_notes_report(shiny::markdown(input$notes)))
-        }
-        # no publication snippet as thats already in the log
-        removeNotification(notificationID)
-        showNotification("Report Saved!",type = "message", duration = 1)
-      })
+      # no publication snippet: the run's section has it
+      observeEvent(input[[report_id]], plot_report(
+        session, "preprocessing", item, label = label,
+        save = function(file) save_plot(file, "png"),
+        info = info(),
+        notes = input$notes
+      ))
     }
 
     plot_downloads(
@@ -419,11 +399,8 @@ preprocessing_server <- function(id, origin, downloads){
       report_id = "report_violin",
       ext_id = "violin_file_type",
       item = "ViolinPlot",
-      file_stem = "Preprocessing_ViolinPlot",
       plot = combined_violin_plot,
-      heading = "Pre-processing Violin Plot",
-      info = function() module_report_line("preprocessing", "The Samples were plotted after: ", violin_color()),
-      title = "Violin Plot"
+      info = function() paste0("The Samples were plotted after: ", violin_color())
     )
     output$rcode_violin <- downloads$rcode("preprocessing", "ViolinPlot", function(file) {
       rcode_zip(
@@ -437,11 +414,9 @@ preprocessing_server <- function(id, origin, downloads){
       report_id = "report_mean_sd",
       ext_id = "mean_sd_file_type",
       item = "MeanSD",
-      file_stem = "Preprocessing_mean_sd_plot",
+      label = "Mean and SD Plot",
       plot = react_mean_sd_plot,
-      heading = "Pre-processing Mean and SD Plot",
-      info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity.",
-      title = "Mean and SD Plot"
+      info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity."
     )
     output$rcode_mean_sd <- downloads$rcode("preprocessing", "MeanSD", function(file) {
       rcode_zip(file, code_context(result()), PREPROCESSING_MEAN_SD_PIPELINE)

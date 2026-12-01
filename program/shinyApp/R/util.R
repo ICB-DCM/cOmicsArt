@@ -27,12 +27,11 @@ report_header <- function(){
   )
 }
 
-# Create the session's folder www/<token>/ with the header of its Report.md,
-# which logs the Upload lines (fun_LogIt()); returns the folder's path. The
-# folder is deleted when the session ends.
+# Create the session's folder www/<token>/, which holds the Datasets'
+# folders and the merged reports; returns the folder's path. The folder is
+# deleted when the session ends.
 create_session_dir <- function(session){
   dir.create(session_dir(session), showWarnings = FALSE)
-  write(report_header(), file = file.path(session_dir(session), "Report.md"))
   print(paste0("Created folder for session: ", session$token))
   session_dir(session)
 }
@@ -44,14 +43,15 @@ DATASET_ID_PATTERN <- "dataset_[0-9]+"
 dataset_dir <- function(session, id) file.path(session_dir(session), id)
 
 # Create the folder of the Dataset `id` (dataset_dir()) anew, without what an
-# earlier Dataset of the id left there. Its Report.md starts with the header
-# and `lines` (a line each, like fun_LogIt()); from then on fun_LogIt() writes
-# the Dataset's lines into it. Returns the folder's path.
+# earlier Dataset of the id left there. Its Report.md starts with `lines` (a
+# line each, like fun_LogIt()); from then on fun_LogIt() writes the Dataset's
+# lines into it. The report header comes with the merged report
+# (write_merged_report()). Returns the folder's path.
 create_dataset_dir <- function(session, id, lines = NULL){
   remove_dataset_dir(session, id)
   dir <- dataset_dir(session, id)
   dir.create(dir)
-  write(paste0(c(report_header(), lines), "\n"), file = file.path(dir, "Report.md"))
+  write(paste0(lines, "\n"), file = file.path(dir, "Report.md"))
   dir
 }
 
@@ -68,11 +68,14 @@ module_dataset <- function(session){
   if (length(id)) id
 }
 
-# The folder a module writes its report lines and report images into: inside
-# a Dataset its folder (dataset_dir()), else the session's www/<token>/
+# The folder a module writes its report lines and report images into: its
+# Dataset's (dataset_dir()). Only modules inside a Dataset report; the
+# Upload's lines reach a Dataset's report through its origin
+# (dataset_report_lines()).
 report_dir <- function(session){
   dataset <- module_dataset(session)
-  if (is.null(dataset)) session_dir(session) else dataset_dir(session, dataset)
+  if (is.null(dataset)) stop("report_dir(): the module ", session$ns(""), " is not inside a Dataset", call. = FALSE)
+  dataset_dir(session, dataset)
 }
 
 # The absolute path of the report file `name` (e.g. a png) of the module

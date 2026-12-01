@@ -279,13 +279,39 @@ test_that("a run reports its info, the analysis and the snippet once it succeede
     expect_equal(lines[1:2], c("## Enrichment Analysis {.tabset .tabset-fade}", "### Info"))
     expect_true(any(grepl("analysed gene set size: 300", lines, fixed = TRUE)))
     expect_true(any(grepl("**Enrichment Analysis** - ORA: The genes were taken from: heatmap_genes", lines, fixed = TRUE)))
-    expect_equal(tail(lines, 1), "## Enrichment results {.tabset .tabset-fade}")
+    expect_equal(tail(lines, 2)[1], "### Publication Snippet")
   })
   # a failed run reports nothing
   REPORT_LINES$lines <- NULL
   testServer(enrichment_server, args = list(dataset = human_dataset()), {
     start_enrichment(session, ORA_HALLMARKS)
     expect_null(REPORT_LINES$lines)
+  })
+})
+
+test_that("a gene set's report: its own section, the number of terms, the image and the top 5", {
+  test_env <- environment()
+  rlang::local_bindings(
+    plot_enrichment_results = function(res) ggplot2::ggplot(), .env = environment(enrichment_server)
+  )
+  terms <- data.frame(
+    ID = paste0("T", 1:6), Description = paste("term", 1:6),
+    p.adjust = c(0.001, 0.01, 0.02, 0.2, 0.3, 0.4)
+  )
+  res <- methods::new("enrichResult", result = terms)
+  REPORT_LINES$lines <- NULL
+  testServer(enrichment_geneset_server, args = list(
+    id = "GO_BP", result = reactive(res), params = function() list(), dataset = human_dataset()
+  ), {
+    local_session_report(session, test_env)
+    session$setInputs(only2Report = 1)
+    lines <- REPORT_LINES$lines
+    expect_equal(lines[1:3], c(
+      "## Enrichment Analysis - GO_BP {.tabset .tabset-fade}", "### Info",
+      "**Enrichment Analysis** - The number of found enriched terms (p.adj <0.05): 3"
+    ))
+    expect_true(any(grepl("<table", lines, fixed = TRUE)))
+    expect_match(lines[grep("^!\\[", lines)], "cOmicsArt_EnrichmentAnalysis_GOBP_.*\\.png\\)$")
   })
 })
 
