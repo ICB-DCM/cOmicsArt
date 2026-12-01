@@ -5,11 +5,13 @@
    if (!is.null(a)) return(a) else return(b)
 }
 
+# The session's folder, www/<token>/ (relative to the app folder)
+session_dir <- function(session) file.path("www", session$token)
+
 # Create the session's folder www/<token>/ with the header of its Report.md;
 # returns the folder's path. The folder is deleted when the session ends.
 create_session_dir <- function(session){
-  session_dir <- file.path("www", session$token)
-  dir.create(session_dir, showWarnings = FALSE)
+  dir.create(session_dir(session), showWarnings = FALSE)
   write(
     paste0(
       "# cOmicsArt Report (",format(Sys.Date(),'%d/%m/%Y'),")\n\n",
@@ -20,10 +22,33 @@ create_session_dir <- function(session){
       "<a href='", DOCUMENTATION, "' target='_blank'>here</a>.\n\n",
       SAVE_EDITED_HTML
     ),
-    file = file.path(session_dir, "Report.md")
+    file = file.path(session_dir(session), "Report.md")
   )
   print(paste0("Created folder for session: ", session$token))
-  session_dir
+  session_dir(session)
+}
+
+# Create the folder of the Dataset `id` (dataset_<k>), www/<token>/<id>/, in
+# the session's folder. Its Report.md starts as a copy of the session's report
+# so far; from then on fun_LogIt() writes the Dataset's lines into it, and the
+# Upload and Selection lines into it as well. (Dataset 1 is created at session
+# start, so its copy is the header only.) Returns the folder's path.
+create_dataset_dir <- function(session, id){
+  dataset_dir <- file.path(session_dir(session), id)
+  dir.create(dataset_dir, showWarnings = FALSE)
+  file.copy(
+    file.path(session_dir(session), "Report.md"), file.path(dataset_dir, "Report.md"),
+    overwrite = TRUE
+  )
+  dataset_dir
+}
+
+# The folder a module writes its report lines and report images into: inside
+# a Dataset (its namespace starts with the Dataset's id, dataset_<k>-) the
+# Dataset's folder www/<token>/dataset_<k>/, else the session's www/<token>/
+report_dir <- function(session){
+  dataset <- regmatches(session$ns(""), regexpr("^dataset_[0-9]+(?=-)", session$ns(""), perl = TRUE))
+  if (length(dataset)) file.path(session_dir(session), dataset) else session_dir(session)
 }
 
 # Adds 1 to the reactiveVal `counter` (NULL counts as 0); modules use it to

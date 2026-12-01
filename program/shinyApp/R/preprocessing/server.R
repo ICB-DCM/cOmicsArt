@@ -20,7 +20,6 @@
 preprocessing_server <- function(id, upload, omic_type, selected, selection_confirmed, upload_done, organism){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
-    file_path <- paste0("/www/", session$token, "/")
 
     result <- reactiveVal(NULL)
     console_output <- reactiveVal(NULL)
@@ -386,9 +385,8 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       )
       observeEvent(input[[report_id]],{
         notificationID <- showNotification("Saving to Report...",duration = 0)
-        tmp_filename <- paste0(
-          getwd(),
-          file_path,
+        tmp_filename <- file.path(
+          getwd(), report_dir(session),
           paste0(file_stem, "_", format(Sys.time(), "%Y_%m_%d_%H_%M_%S"), input[[ext_id]])
         )
         save_plot(tmp_filename)
