@@ -25,8 +25,6 @@ library(org.Hs.eg.db)
 library(jsonlite)
 library(rmarkdown)
 library(tinytex)
-library(testthat)
-library(shinytest)
 library(biomaRt)
 library(zip)
 library(cicerone)
@@ -54,22 +52,9 @@ if (!requireNamespace("hexbin", quietly = TRUE)) {
 }
 library(htmlwidgets)
 
-# Source the app code once per app (R/_disable_autoload.R stops Shiny from
+# All app code, once per app (R/_disable_autoload.R stops Shiny from
 # sourcing R/ itself)
 source("R/SourceAll.R")
-
-# Source UI components for each panel
-source("R/help_tab/ui.R")
-source("R/upload/ui.R")
-source("R/selection/ui.R")
-source("R/data_selection/ui.R")
-source("R/pre_processing/ui.R")
-source("R/pca/ui.R")
-source("R/heatmap/ui.R")
-source("R/single_gene_visualisation/ui.R")
-source("R/enrichment_analysis/ui.R")
-source("R/sample_correlation/ui.R")
-source("R/significance_analysis/ui.R")
 
 # Set global options
 options(repos = BiocManager::repositories())
