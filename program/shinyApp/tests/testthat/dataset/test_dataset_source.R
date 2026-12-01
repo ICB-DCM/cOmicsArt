@@ -99,3 +99,17 @@ test_that("'Don't show again' keeps both without asking, for the session or by a
     expect_equal(seen$modals, 0)
   })
 })
+
+test_that("Cancel lets go of the waiting origin, and so does the stream once it passed one on", {
+  test_source({
+    request("upload_1")
+    session$setInputs(cancel = 1)
+    # a late "Keep both" finds no waiting origin
+    session$setInputs(keep = 1)
+    expect_length(passed, 0)
+    request("upload_9")
+    expect_length(passed, 1)
+    session$flushReact()
+    expect_null(session$returned())
+  })
+})
