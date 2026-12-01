@@ -342,14 +342,5 @@ pca_main_ui <- function(ns){
 
 pca_ui <- function(id){
   ns <- NS(id)
-
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("pca"))),
-    value = module_tab_value("pca"),
-    id = ns("tab"),
-    fluid = T,
-    h4(module_title("pca")),
-    pca_sidebar_ui(ns),
-    pca_main_ui(ns),
-  )
+  module_tab_panel("pca", pca_sidebar_ui(ns), pca_main_ui(ns))
 }

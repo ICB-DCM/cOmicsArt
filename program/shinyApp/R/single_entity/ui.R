@@ -96,16 +96,5 @@ single_entity_main_ui <- function(ns){
 
 single_entity_ui <- function(id){
   ns <- NS(id)
-  single_entity_panel <- tabPanel(
-    title = tagList(tags$span(module_tab_title("single_entity"))),
-    value = module_tab_value("single_entity"),
-    id = ns("tab"),
-    fluid = TRUE,
-    h4(module_title("single_entity")),
-    #########################################
-    # Single Entity
-    #########################################
-    single_entity_sidebar_ui(ns),
-    single_entity_main_ui(ns)
-  )
+  module_tab_panel("single_entity", single_entity_sidebar_ui(ns), single_entity_main_ui(ns))
 }

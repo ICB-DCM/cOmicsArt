@@ -1,16 +1,31 @@
-# tests for the module table and its helpers in R/modules.R
+# tests for the modules and their helpers in R/modules.R
 
 test_that("an unknown module id fails, also a title in place of the id", {
   expect_equal(module_title("sample_correlation"), "Sample Correlation")
+  expect_equal(module_title("upload"), "Upload")
   expect_error(module_title("Volcano"), "Unknown module")
   expect_error(module_title("PCA"), "Unknown module")
 })
 
-test_that("the numbered tabs count from 2, after Data selection", {
-  expect_equal(module_tab_title("preprocessing"), "2. Pre-processing")
-  expect_equal(module_tab_title("enrichment"), "9. Enrichment Analysis")
-  expect_true(all(MODULE_TABS %in% names(MODULES)))
-  expect_error(module_tab_title("upload"), "no numbered tab")
+test_that("a Dataset's tabs are numbered in roman numerals, in DATASET_TABS order", {
+  expect_equal(DATASET_TABS, c(
+    "preprocessing", "sample_correlation", "pca", "ml", "differential",
+    "heatmap", "single_entity", "enrichment"
+  ))
+  expect_equal(module_tab_title("preprocessing"), "I. Pre-processing")
+  expect_equal(module_tab_title("ml"), "IV. ML Classification")
+  expect_equal(module_tab_title("enrichment"), "VIII. Enrichment Analysis")
+  expect_error(module_tab_title("upload"), "no tab in a Dataset")
+  expect_error(module_tab_title("PCA"), "Unknown module")
+})
+
+test_that("a module's tab has the id as its value and the numbered title", {
+  tab <- module_tab_panel("pca", div("sidebar"), div("main"))
+  html <- as.character(tabsetPanel(tab))
+  expect_match(html, 'data-value="pca"', fixed = TRUE)
+  expect_match(html, "III. PCA", fixed = TRUE)
+  expect_match(html, "<h4>PCA</h4>", fixed = TRUE)
+  expect_match(html, "sidebar.*main")
 })
 
 test_that("labels, sidebar classes and report lines follow the title", {

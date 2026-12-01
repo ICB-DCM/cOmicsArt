@@ -264,7 +264,7 @@ differential_server <- function(id, dataset){
             deseq = deseq,
             data = data,
             run_params = params,
-            code_context = dataset$code_context
+            dataset = dataset
           )
         }
         sig_ana_reactive$tab_ids <- tab_ids
@@ -355,7 +355,7 @@ differential_server <- function(id, dataset){
       # download the intersect table
       output$downloadIntersections <- downloadHandler(
         filename = function(){
-          download_name("differential", ".csv", "IntersectionsList")
+          dataset$download_name("differential", ".csv", "IntersectionsList")
         },
         content = function(file){
           req(input$intersection_high)
@@ -392,7 +392,7 @@ differential_server <- function(id, dataset){
         }
       )
       
-      output$getR_Code_Sig <- rcode_download("differential", "Intersections", function(file) {
+      output$getR_Code_Sig <- dataset$custom_rcode_download("differential", "Intersections", function(file) {
         params <- result$get()$params
         rcode_zip(
           file, dataset$code_context(), DIFFERENTIAL_UPSET_PIPELINE, "differential", params,
@@ -403,7 +403,7 @@ differential_server <- function(id, dataset){
       # Saving Plot
       output$SavePlot_Sig <- downloadHandler(
         filename = function() {
-          download_name("differential", input$file_ext_Sig, "Intersections")
+          dataset$download_name("differential", input$file_ext_Sig, "Intersections")
         },
         content = function(file){
           ggsave(
@@ -418,7 +418,7 @@ differential_server <- function(id, dataset){
         res <- req(result$get())
         params <- res$params
         notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- file.path(getwd(), report_dir(session), paste(id,Sys.time(),".png",sep="_"))
+        tmp_filename <- report_file(session, paste(id,Sys.time(),".png",sep="_"))
         png(tmp_filename)
         print(sig_ana_reactive$plot_last)
         dev.off()

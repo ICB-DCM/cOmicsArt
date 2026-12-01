@@ -12,15 +12,19 @@ report_ui <- function(id){
 }
 
 # server ----
-# Renders the report of the Dataset `dataset` (its handle), the Report.md in
-# its folder www/<token>/<dataset id>/, and links the html
-report_server <- function(id, dataset){
+# Renders the report of a Dataset, the Report.md in its folder
+# www/<token>/<dataset id>/, and links the html, named after the Dataset.
+# `current_dataset`: reactive, the Dataset's entry in the registry
+# (dataset_registry()'s current()); NULL without a Dataset
+report_server <- function(id, current_dataset){
   moduleServer(
     id,
     function(input,output,session){
       observeEvent(input$DownloadReport,{
-        report_file <- file.path(session_dir(session), dataset$id, "Report.md")
-        if(file.exists(report_file)){
+        dataset <- current_dataset()
+        report <- file.path(dataset_dir(session, dataset$id), "Report.md")
+        has_report <- !is.null(dataset) && file.exists(report)
+        if(has_report){
           show_toast(
             title = "Generating Report....please wait",
             type = "info",
@@ -29,14 +33,14 @@ report_server <- function(id, dataset){
             width = "30%"
           )
           rmarkdown::render(
-            input = report_file,
+            input = report,
             html_document(toc = TRUE, toc_float = T ,fig_caption = T)
           )
           showModal(modalDialog(
             tags$h4(a(
               href=paste(session$token, dataset$id, "Report.html", sep = "/"),
               "Download report",
-              download=download_name("report", ".html"),
+              download=dataset$handle$download_name("report", ".html"),
               target="_blank"
             )),
             footer=tagList(

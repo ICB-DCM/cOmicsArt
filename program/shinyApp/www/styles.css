@@ -72,67 +72,67 @@ body, label, input, button, select, h4, h3, h2 {
 .well.sidebar-enrichment {
     background-color: #A208BA35;
 }
-.tabbable > .nav > li > a[data-value='Data selection'] {
+.tabbable > .nav > li > a[data-value='upload'] {
    background-color: #70BF4F47 !important;
    color: black;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Data selection'] {
+.tabbable > .nav > li[class=active] > a[data-value='upload'] {
   background-color: #70BF4F !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Pre-processing'] {
+.tabbable > .nav > li > a[data-value='preprocessing'] {
   background-color: #3897F147 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Pre-processing'] {
+.tabbable > .nav > li[class=active] > a[data-value='preprocessing'] {
   background-color: #3897F1 !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Sample Correlation'] {
+.tabbable > .nav > li > a[data-value='sample_correlation'] {
   background-color: #A208BA35 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Sample Correlation'] {
+.tabbable > .nav > li[class=active] > a[data-value='sample_correlation'] {
   background-color: #A208BA !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='PCA'] {
+.tabbable > .nav > li > a[data-value='pca'] {
   background-color: #FD8D3347 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='PCA'] {
+.tabbable > .nav > li[class=active] > a[data-value='pca'] {
   background-color: #FD8D33 !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Differential Analysis'] {
+.tabbable > .nav > li > a[data-value='differential'] {
   background-color: #FFD33547 !important;
   color: black !important;
 }
-.tabbable > .nav > li > a[data-value='Heatmap'] {
+.tabbable > .nav > li > a[data-value='heatmap'] {
   background-color: #70BF4F47 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Heatmap'] {
+.tabbable > .nav > li[class=active] > a[data-value='heatmap'] {
   background-color: #70BF4F !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Single Entity'] {
+.tabbable > .nav > li > a[data-value='single_entity'] {
   background-color: #3897F147 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Single Entity'] {
+.tabbable > .nav > li[class=active] > a[data-value='single_entity'] {
   background-color: #3897F1 !important;
   color: white !important;
 }
-.tabbable > .nav > li > a[data-value='Enrichment Analysis'] {
+.tabbable > .nav > li > a[data-value='enrichment'] {
   background-color: #A208BA35 !important;
   color: black !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Enrichment Analysis'] {
+.tabbable > .nav > li[class=active] > a[data-value='enrichment'] {
   background-color: #A208BA !important;
   color: white !important;
 }
-.tabbable > .nav > li[class=active] > a[data-value='Differential Analysis'] {
+.tabbable > .nav > li[class=active] > a[data-value='differential'] {
   background-color: #FFD335 !important;
   color: white !important;
 }
@@ -145,4 +145,35 @@ body, label, input, button, select, h4, h3, h2 {
   flex-direction: column;
   justify-content: flex-end;
   height: 100%;
+}
+/* Datasets (R/dataset/ui.R): a dot in the Dataset's colour in its tab label
+   and header; a light tint of the colour over the Dataset, no frame */
+.dataset-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dataset-area {
+  background-color: color-mix(in srgb, var(--dataset-colour) 7%, transparent);
+  padding: 0 10px 10px 10px;
+  border-radius: 4px;
+}
+.dataset-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+.dataset-header .dataset-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.removed-datasets {
+  margin-top: 20px;
+  color: #555;
 }

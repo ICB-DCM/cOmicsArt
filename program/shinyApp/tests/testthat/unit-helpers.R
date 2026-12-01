@@ -25,7 +25,7 @@ preprocessing_run <- function(selection, omic_type, options, batch_column = NULL
 }
 
 # The private state of a Dataset as dataset_server() keeps it: one run of
-# `options` on a Selection of all of `data` (version 2: a confirmed Selection,
+# `options` on a Selection of all of `data` (version 2: an "Add as Dataset",
 # then the run), no results. No organism, as the test data's Upload has none.
 dataset_state <- function(data, omic_type, options = LOG10, batch_column = NULL){
   list(
@@ -54,7 +54,7 @@ fake_dataset <- function(omic_type = "Lipidomics", procedure = "log10", batch_co
       })
     ), list(...))
     state <- dataset_state(data, omic_type, options, batch_column)
-    fake_dataset_cache[[key]] <- dataset_handle("fake", function(name) state[[name]])
+    fake_dataset_cache[[key]] <- dataset_handle("fake", dataset_name(omic_type, 1), function(piece) state[[piece]])
   }
   fake_dataset_cache[[key]]
 }
@@ -64,7 +64,7 @@ fake_dataset <- function(omic_type = "Lipidomics", procedure = "log10", batch_co
 # is fixed). Returns list(state, handle).
 changeable_dataset <- function(omic_type = "Lipidomics"){
   state <- do.call(reactiveValues, dataset_state(test_data(omic_type), omic_type))
-  list(state = state, handle = dataset_handle("dataset_1", function(name) state[[name]]))
+  list(state = state, handle = dataset_handle("dataset_1", dataset_name(omic_type, 1), function(piece) state[[piece]]))
 }
 
 # Replaces the Pre-processing module that dataset_server() starts by a fake
@@ -74,26 +74,35 @@ changeable_dataset <- function(omic_type = "Lipidomics"){
 local_fake_preprocessing <- function(env = parent.frame()){
   rlang::local_bindings(
     preprocessing_server = function(id, ...) list(
-      result = reactiveVal(NULL), failed = reactiveVal(NULL), start_discovering = reactiveVal(NULL)
+      result = reactiveVal(NULL), failed = reactiveVal(NULL), settings = reactiveVal(NULL)
     ),
     .env = environment(dataset_server), .frame = env
   )
 }
 
-# Arguments for testServer(dataset_server, ...): an Upload of all test data
-# for `omic_type`, already confirmed, Pre-processing not run yet; run it with
-# preprocessing$result(...) (the Pre-processing is a fake until `env` ends,
-# local_fake_preprocessing())
-confirmed_dataset_args <- function(omic_type = "Lipidomics", env = parent.frame()){
-  local_fake_preprocessing(env)
-  data <- test_data(omic_type)
+# Arguments for testServer(dataset_server, ...): an "Add as Dataset" of all
+# of the Lipidomics test data, the session's first Dataset. The registry
+# makes the Dataset's folder, so without one a test can set the Dataset's run
+# with preprocessing$result(...) after local_fake_preprocessing()
+dataset_args <- function() list(name = "Lipidomics_1", origin = test_origin())
+
+# An Upload of `data` as upload_server()'s current() gives it, of the
+# File Input, with the key `key`
+test_upload <- function(data, omic_type, organism = NULL, report = NULL, key = "upload_1"){
   list(
-    upload = list(
-      done = reactiveVal(1), raw = reactiveVal(data),
-      omic_type = reactiveVal(omic_type), organism = reactiveVal("Mouse"),
-      annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
-    ),
-    selection = list(selected = reactiveVal(resolve_selection(data, list())), confirmed = reactiveVal(1))
+    key = key, source = "file_input", raw = data, omic_type = omic_type,
+    organism = organism, report = report
+  )
+}
+
+# The origin (new_dataset_origin()) of an "Add as Dataset" of all of the test
+# data for `omic_type`, or of its `selection`
+test_origin <- function(omic_type = "Lipidomics", selection = NULL, organism = NULL,
+                        upload_report = NULL){
+  data <- test_data(omic_type)
+  new_dataset_origin(
+    selection %||% resolve_selection(data, list()),
+    test_upload(data, omic_type, organism, upload_report)
   )
 }
 
@@ -104,11 +113,12 @@ confirmed_dataset_args <- function(omic_type = "Lipidomics", env = parent.frame(
 # collected result. Returns the collected result.
 expect_collected <- function(key, run_module, version_of = function(result) result$version){
   collected <- NULL
-  testServer(dataset_server, args = confirmed_dataset_args("Lipidomics"), {
-    run_all <- preprocessing_run(selection$selected(), "Lipidomics", LOG10)
+  local_fake_preprocessing()
+  testServer(dataset_server, args = dataset_args(), {
+    run_all <- preprocessing_run(resolve_selection(test_data("Lipidomics"), list()), "Lipidomics", LOG10)
     preprocessing$result(run_all)
     session$flushReact()
-    handle <- session$returned
+    handle <- session$returned$handle
     run_module(session, handle)
     collected <<- handle$results()[[key]]
     expect_equal(version_of(collected), handle$version())
@@ -167,4 +177,46 @@ rcode_parameters <- function(zip_file){
   dir <- unpack_zip(zip_file)
   expect_true(all(c("Code.R", "Data.rds") %in% list.files(dir)))
   readRDS(file.path(dir, "Data.rds"))$parameters
+}
+
+# Records the dialogs shown (showModal(): a count `modals` and the text of
+# the last, `modal_text`) instead of messaging the browser, until `env` ends.
+# Returns the record, an environment the helpers below add to.
+local_modal_ui <- function(env = parent.frame()){
+  seen <- new.env()
+  seen$modals <- 0
+  seen$modal_text <- NULL
+  local_mocked_bindings(
+    showModal = function(ui, ...) {
+      seen$modals <- seen$modals + 1
+      seen$modal_text <- as.character(ui)
+    },
+    removeModal = function(...) invisible(),
+    .package = "shiny", .env = env
+  )
+  seen
+}
+
+# local_modal_ui() for the soft-cap warning (dataset_cap_server()); also
+# records the JavaScript run (the cookie) in `js`
+local_cap_ui <- function(env = parent.frame()){
+  seen <- local_modal_ui(env)
+  seen$js <- character()
+  local_mocked_bindings(
+    runjs = function(code) seen$js <- c(seen$js, code),
+    .package = "shinyjs", .env = env
+  )
+  seen
+}
+
+# local_modal_ui() for the removal (dataset_remove_server()); also records
+# the toasts' titles (shinyWidgets::show_toast()) in `toasts`
+local_remove_ui <- function(env = parent.frame()){
+  seen <- local_modal_ui(env)
+  seen$toasts <- character()
+  local_mocked_bindings(
+    show_toast = function(title, ...) seen$toasts <- c(seen$toasts, title),
+    .package = "shinyWidgets", .env = env
+  )
+  seen
 }

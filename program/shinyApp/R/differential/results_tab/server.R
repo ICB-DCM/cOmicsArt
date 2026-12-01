@@ -12,11 +12,11 @@
 #' @param deseq Logical, whether DESeq2 made the result
 #' @param data The SummarizedExperiment the run used (volcano annotation)
 #' @param run_params The run's parameters (parameters$differential in the R code)
-#' @param code_context function giving the Dataset's code_context() for the
-#'   R code
+#' @param dataset The Dataset handle (dataset_handle()): its code_context()
+#'   for the R code, its downloads
 #' @return A reactive: the volcano's settings, list(th_psig, th_lfc, anno)
 results_tab_server <- function(id, contrast, result, alpha, deseq,
-                               data, run_params, code_context) {
+                               data, run_params, dataset) {
   moduleServer(id, function(input, output, session) {
     result <- as.data.frame(result)
 
@@ -28,7 +28,7 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
       }
       paste(summary_text, collapse = "<br>")
     })
-    output$table <- comparison_table(result, alpha, deseq)
+    output$table <- comparison_table(result, alpha, deseq, dataset)
 
     # the volcano's settings and both plots
     volcano <- reactive({
@@ -82,15 +82,15 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
           snippet = snippet_differential(data = NULL, params = list(differential = item_params(item)))
         )
       })
-      output[[paste0("SavePlot_", item)]] <- plot_download(
+      output[[paste0("SavePlot_", item)]] <- dataset$plot_download(
         "differential", item, ext = function() input[[paste0("file_ext_", item)]],
         save = function(file, device) ggsave(file, plot = item_plot(item), device = device),
         report_button = session$ns(report_button)
       )
       if (VOLCANO_ITEMS[[item]]$single) {
-        output[[paste0("getR_Code_", item)]] <- rcode_download("differential", item, function(file) {
+        output[[paste0("getR_Code_", item)]] <- dataset$custom_rcode_download("differential", item, function(file) {
           params <- item_params(item)
-          rcode_zip(file, code_context(), DIFFERENTIAL_VOLCANO_PIPELINE, "differential", params, params$data_stage)
+          rcode_zip(file, dataset$code_context(), DIFFERENTIAL_VOLCANO_PIPELINE, "differential", params, params$data_stage)
         })
       }
     })
@@ -100,13 +100,14 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
 }
 
 #' The comparison's results table: significance stars, coloured fold changes
-#' and p-values, client side so its exports have every row (bug 08)
+#' and p-values, client side so its exports have every row
 #'
 #' @param result Data frame with the comparison's results
 #' @param alpha Numeric significance threshold
 #' @param deseq Logical, whether DESeq2 made the result
+#' @param dataset The Dataset handle, for the export's name
 #' @return a renderDataTable
-comparison_table <- function(result, alpha, deseq) {
+comparison_table <- function(result, alpha, deseq, dataset) {
   result <- addStars(result, alpha)
   brks_lfc <- c(
     seq(min(result$log2FoldChange, na.rm = TRUE) - 1, 0, length.out = 100),
@@ -124,7 +125,7 @@ comparison_table <- function(result, alpha, deseq) {
   DT::renderDataTable({
     results_datatable(
       result,
-      download_name("differential", NULL, "Table"),
+      dataset$download_name("differential", NULL, "Table"),
       options = list(
         fixedColumns = TRUE,
         order = sort_order,

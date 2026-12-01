@@ -95,20 +95,17 @@ ui <- shiny::fluidPage(
 
   tabsetPanel(
     id = "tabsetPanel1",
+    # TEMPORARY: open on the Upload tab while the Welcome page is outdated.
+    # Remove this line once the Welcome page is updated; the first-visit
+    # cookie logic in server.R then decides the start tab again.
+    selected = "upload",
     ################################################################################
     # Tab Selection w Upload
     ################################################################################
     help_ui(),
-    data_selection_panel,
-    # inside Dataset 1 (dataset_server("dataset_1"))
-    preprocessing_ui(NS("dataset_1", "preprocessing")),
-    sample_correlation_ui(NS("dataset_1", "sample_correlation")),
-    pca_ui(NS("dataset_1", "pca")),
-    ml_ui(NS("dataset_1", "ml")),
-    differential_ui(NS("dataset_1", "differential")),
-    heatmap_ui(NS("dataset_1", "heatmap")),
-    single_entity_ui(NS("dataset_1", "single_entity")),
-    enrichment_ui(NS("dataset_1", "enrichment"))
+    # Upload and Selection
+    data_selection_panel
+    # then a tab per Dataset (dataset_registry())
   ),
   hidden(selectInput(
     "element_02",

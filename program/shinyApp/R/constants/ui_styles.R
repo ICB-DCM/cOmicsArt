@@ -36,7 +36,7 @@ COMICSART_WAITER_COLOR <- "#3897F147"
 
 #' Primary button style (green background, white text)
 #'
-#' Use for main action buttons like "Start the Journey", "Go to Preprocessing"
+#' Use for main action buttons
 #'
 #' @export
 STYLE_PRIMARY_BUTTON <- sprintf(
@@ -44,6 +44,21 @@ STYLE_PRIMARY_BUTTON <- sprintf(
   COMICSART_PRIMARY_TEXT,
   COMICSART_PRIMARY_BG,
   COMICSART_BORDER_COLOR
+)
+
+#' The step button at the end of a tab ("Add as Dataset"): light green,
+#' bold, rounded, with a shadow
+#'
+#' @export
+STYLE_STEP_BUTTON <- paste(
+  "background-color: #70BF4F47;",
+  "color: black;",
+  "border: 2px solid darkgrey;",
+  "font-size: 15px;",
+  "font-weight: bold;",
+  "box-shadow: 3px 3px 5px rgba(255, 0, 0, 0.2);",
+  "padding: 5px 5px;",
+  "border-radius: 10px;"
 )
 
 #' Secondary button style (white background, black text)
