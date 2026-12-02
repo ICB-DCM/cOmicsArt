@@ -51,7 +51,7 @@ test_that("changing the processing type after a run keeps the summary and the an
     clicks <- function() session$userData$clicks
     summary <- output$`dataset_1-preprocessing-summary`
     expect_match(summary, "logX(data+1) is done", fixed = TRUE)
-    # every analysis tab follows the Dataset handle: no refresh clicks (issue 36)
+    # every analysis tab follows the Dataset handle: no refresh clicks
     expect_length(clicks(), 0)
     session$setInputs(`dataset_1-preprocessing-processing_type` = "Filtering")
     expect_equal(output$`dataset_1-preprocessing-summary`, summary)
