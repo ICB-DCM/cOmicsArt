@@ -1,34 +1,22 @@
-## cOmicsArt UI Definition
-##
-## Note: All library loading and sourcing has been moved to global.R
-## for improved startup performance and proper package loading order.
-
 ui <- shiny::fluidPage(
   # Loading Bars?
   # useWaitress(),
   useWaiter(),
   use_cicerone(),
-  # JS to reset input values
   tags$script("
     Shiny.addCustomMessageHandler('resetValue', function(variableName) {
       Shiny.onInputChange(variableName, null);
     });
   "),
   tags$head(
-    ##########
-    # Styling Setting
-    ##########
     includeCSS("www/styles.css"),
     tags$script(src = "javascript_functions.js")
   ),
-  ##########
   use_cicerone(),
   #useShinyalert(),
   shinyjs::useShinyjs(),
-  ##########
   div(
     style = "display: inline-block; float:right;",
-    # Quit App Button
       actionButton(
         inputId = "Quit_App",
         label = "Quit App",
@@ -99,9 +87,6 @@ ui <- shiny::fluidPage(
     # Remove this line once the Welcome page is updated; the first-visit
     # cookie logic in server.R then decides the start tab again.
     selected = "upload",
-    ################################################################################
-    # Tab Selection w Upload
-    ################################################################################
     help_ui(),
     # Upload and Selection
     data_selection_panel
@@ -144,9 +129,7 @@ ui <- shiny::fluidPage(
       )
     )
   ),
-  # Pannel displaying the current session id
   absolutePanel(
-    # text output needs to be defined in server
     textOutput("session_id"),
     bottom = 0, right = 10, fixed = TRUE
   )

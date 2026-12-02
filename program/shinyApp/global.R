@@ -1,7 +1,6 @@
 ## cOmicsArt Global Configuration
 ## Loaded once at app startup
 
-# Load required packages
 library(DT)
 library(plotly)
 library(waiter)
@@ -59,6 +58,5 @@ source("R/SourceAll.R")
 # folders of sessions a killed process left behind, once per process
 delete_abandoned_session_dirs()
 
-# Set global options
 options(repos = BiocManager::repositories())
 options(spinner.color = "#1c8a3b", spinner.color.background = "#ffffff", spinner.size = 2)

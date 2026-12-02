@@ -1,5 +1,3 @@
-# Utility functions for enrichment analysis
-
 gene_set_to_entrez <- function(gene_set, data){
   # The Entrez IDs over_representation_analysis() needs for the entities in
   # gene_set: row names of data or, for those that are not, values of its

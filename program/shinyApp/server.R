@@ -1,6 +1,4 @@
 server <- function(input,output,session){
-
-  # fill session_if textOutput with current session$token
   output$session_id <- renderText({
       paste0("Current session: ", session$token)
   })
@@ -11,7 +9,6 @@ server <- function(input,output,session){
 # Security section ----
   options(shiny.maxRequestSize=70*(1024^2)) # request 70MB
 
-  #### Session folder
   # www/<token>/ holds this session's reports and files; it is deleted when
   # the session ends (onSessionEnded below), never at the start of another
   create_session_dir(session)
@@ -61,7 +58,6 @@ server <- function(input,output,session){
     if (!input$first_visit) updateTabsetPanel(session, "tabsetPanel1", selected = "upload")
   })
   
-  # Delete the cookie if the toggle input is checked
   observeEvent(input$set_cookie, {
       shinyjs::runjs("deleteCookie('hasBeenBefore')")
       showNotification("Cookie 'hasBeenBefore' deleted. Please refresh the page.")
@@ -75,7 +71,6 @@ server <- function(input,output,session){
     ))
   })
 
-  # Help tab: WelcomePage image rendering (reactive to width/height sliders)
   # Note: Show/hide logic now handled client-side by conditionalPanel in ui.R
   output$WelcomePage <- renderImage({
     req(input$ImageSelect == "WelcomePage")  # Only render when WelcomePage is selected
@@ -87,7 +82,6 @@ server <- function(input,output,session){
     )
   }, deleteFile = FALSE)
 
-  # Help tab: Info text that updates based on selection
   output$help_tab_info <- renderText({
     if(input$ImageSelect == "WelcomePage") {
       HTML(paste0(
@@ -117,9 +111,7 @@ server <- function(input,output,session){
 # Session folder ----
   # www/<token>/ is removed when the session ends, with the Datasets' folders in it
   session$onSessionEnded(function() {
-    # Delete the folder with the session token
     if(dir.exists(session_dir(session))){
-      # Remove the directory and its contents
       unlink(session_dir(session), recursive = TRUE)
       if (!dir.exists(session_dir(session))) {
         cat("Session cleanup: Directory successfully removed.\n")

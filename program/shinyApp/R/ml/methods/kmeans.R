@@ -1,12 +1,3 @@
-# k-means Clustering Implementation
-
-#' Run k-means clustering on preprocessed data
-#'
-#' @param data SummarizedExperiment object with preprocessed data
-#' @param k Number of clusters
-#' @param filter_genes Whether to filter to top variable genes
-#' @param n_genes Number of genes to keep (if filtering)
-#' @return List with kmeans result and filtered data
 run_kmeans_analysis <- function(data, k, filter_genes = FALSE, n_genes = 500) {
 
   # Extract expression matrix from SummarizedExperiment
