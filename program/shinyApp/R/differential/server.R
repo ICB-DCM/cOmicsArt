@@ -1,4 +1,3 @@
-# Differential Analysis Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(results, params, version) with
@@ -56,7 +55,6 @@ differential_server <- function(id, dataset){
       # the results and their buttons show while there is a result
       observe(shinyjs::toggleElement(id = "Significance_div", condition = !is.null(result$get())))
 
-      ## Sidebar UI section
       # the data the next run uses (DATA_STAGES), from the batch picker
       data_stage <- batch_toggle(input, output, ns, dataset)
       output$type_of_comparison_ui <- renderUI({
@@ -74,7 +72,6 @@ differential_server <- function(id, dataset){
           selected = NULL
         )
       })
-      # UI to choose comparisons
       output$chooseComparisons_ui <- renderUI({
         data <- req(dataset$processed())
         req(input$sample_annotation_types_cmp %in% colnames(colData(data)))
@@ -103,7 +100,6 @@ differential_server <- function(id, dataset){
           )
         }
       })
-      # UI to choose test method
       output$chooseTest_ui <- renderUI({
         req(dataset$processed())
         if(uses_deseq()){
@@ -132,10 +128,8 @@ differential_server <- function(id, dataset){
           selected = "all"
         )
       })
-      # UI to choose visualization method
       output$chooseVisualisation_ui <- renderUI({
         req(input$comparisons_to_visualize)
-        # only if the number of comparisons is less than 5, have Venn diagram as option
         if(length(input$comparisons_to_visualize) < 5){
           choices <- c("UpSetR plot", "Venn diagram")
         } else {
@@ -148,10 +142,8 @@ differential_server <- function(id, dataset){
           selected = input$visualization_method
         )
       })
-      # UI to choose what genes to look at (e.g. significant, upregulated, downregulated)
       output$chooseGenesToLookAt_ui <- renderUI({
         req(input$comparisons_to_visualize)
-        # Up-/Downregulated only for DESeq2 results
         if(uses_deseq()){
           choices <- c(
             "Significant",
@@ -172,10 +164,8 @@ differential_server <- function(id, dataset){
           selected = input$sig_to_look_at
         )
       })
-      # ui to choose intersections to highlight in venn diagram
       output$chooseIntersections_ui <- renderUI({
         req(input$visualization_method=="UpSetR plot")
-        # require current plot and upset matrix
         req(sig_ana_reactive$plot_last)
         choices <- append("None", sig_ana_reactive$intersect_names)
         div(
@@ -186,7 +176,6 @@ differential_server <- function(id, dataset){
             multiple = T,
             selected = input$intersection_high
           ) %>% helper(type = "markdown", content = module_help("differential", "intersections")),
-          # Download highlighted intersections as table
           downloadButton(
             outputId = ns("downloadIntersections"),
             label = "Download Intersections",
@@ -291,14 +280,12 @@ differential_server <- function(id, dataset){
           input$sig_to_look_at
         )
 
-        # --- Assign input values to local variables ---
         visualization_method   <- input$visualization_method
         comparisons_to_visualize <- input$comparisons_to_visualize
         sig_to_look_at     <- input$sig_to_look_at
         # the run's level
         significance_level <- isolate(result$get())$params$significance_level
 
-        # --- Call the plotting helper function ---
         plot_data <- plot_significant_results(
           sig_results           = sig_results,
           comparisons_to_visualize = comparisons_to_visualize,
@@ -307,10 +294,8 @@ differential_server <- function(id, dataset){
           sig_to_look_at        = sig_to_look_at
         )
 
-        # Update info text for the user
         sig_ana_reactive$info_text <- plot_data$info_text
         sig_ana_reactive$plot_last <- plot_data$plot
-        # Update additional reactive values as needed.
         if (!is.null(plot_data$intersect_names)){
           sig_ana_reactive$intersect_names <- plot_data$intersect_names
           sig_ana_reactive$overlap_list <- plot_data$overlap_list
@@ -322,7 +307,6 @@ differential_server <- function(id, dataset){
           visualization_method = visualization_method
         ))
       })
-      # if we want to change the highlighting
       observeEvent(input$intersection_high,{
         querie_names_all <- map_intersects_for_highlight(
           highlights=sig_ana_reactive$intersect_names,
@@ -352,7 +336,6 @@ differential_server <- function(id, dataset){
           queries=queries
         )
       })
-      # download the intersect table
       output$downloadIntersections <- downloadHandler(
         filename = function(){
           dataset$download_name("differential", ".csv", "IntersectionsList")
@@ -362,7 +345,6 @@ differential_server <- function(id, dataset){
           # copy overlap list to keep the original in case of changes
           df <- as.data.frame(lapply(sig_ana_reactive$overlap_list, as.logical))
           rownames(df) <- rownames(sig_ana_reactive$overlap_list)
-          # get intersects
           intersects <- map_intersects_for_highlight(
             highlights=input$intersection_high,
             plot=sig_ana_reactive$plot_last,
@@ -371,14 +353,12 @@ differential_server <- function(id, dataset){
           intersect_set <- vector("list", length(intersects))
           intersect_name <- vector("list", length(intersects))
           for(i_inter in seq_along(intersects)){
-            # select dataframe for only comparisons considered in intersect
             df_inter <- as.data.frame(df[,intersects[[i_inter]]])  # as.data.frame for intersects of size 1
             rownames(df_inter) <- rownames(df)
             df_not_inter <- as.data.frame(df[,-intersects[[i_inter]]])  # as.data.frame for intersects of size 1
             rownames(df_inter) <- rownames(df)
             # add logical value True if row is present in all columns but in none of the not_intersect
             df_inter$keep_row <- apply(df_inter, 1, all) & apply(!df_not_inter, 1, all)
-            # select on df$keep_row
             df_inter <- df_inter[df_inter$keep_row==TRUE,]
             intersect_set[[i_inter]] <- rownames(df_inter)
             intersect_name[[i_inter]] <- paste(
@@ -400,7 +380,6 @@ differential_server <- function(id, dataset){
         )
       })
 
-      # Saving Plot
       output$SavePlot_Sig <- downloadHandler(
         filename = function() {
           dataset$download_name("differential", input$file_ext_Sig, "Intersections")
@@ -458,7 +437,6 @@ differential_server <- function(id, dataset){
               paste0(comparisons, collapse = ", "), ")."
             )
           ),
-          # the top 5 of each comparison
           details = unlist(lapply(comparisons, function(comparison){
             comparison_result <- comparison_results[[comparison]]
             c(

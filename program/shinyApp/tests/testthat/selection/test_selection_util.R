@@ -1,5 +1,3 @@
-# tests for the Selection helpers in R/selection/util.R and select_data()
-
 # Lipidomics test data: 660 lipids x 28 samples
 lipids <- test_data("Lipidomics")
 

@@ -1,13 +1,3 @@
-# SVM Classification Implementation
-
-#' Run SVM classification on preprocessed data
-#'
-#' @param data SummarizedExperiment object with preprocessed data
-#' @param condition_column Name of column in colData with condition labels
-#' @param filter_genes Whether to filter to top variable genes
-#' @param n_genes Number of genes to keep (if filtering)
-#' @param kernel SVM kernel type (default: "radial")
-#' @return List with SVM model, predictions, accuracy, and data
 run_svm_classification <- function(data,
                                    condition_column,
                                    filter_genes = FALSE,

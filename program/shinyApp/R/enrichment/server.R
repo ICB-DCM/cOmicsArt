@@ -43,7 +43,6 @@ enrichment_geneset_server <- function(id, result, params, dataset){
         results_datatable(res@result, dataset$download_name("enrichment", NULL, item))
       }, server = FALSE)
 
-      # download R Code for further plotting
       output$getR_Code <- dataset$rcode_download(
         "enrichment", item,
         pipeline = function() {
@@ -54,7 +53,6 @@ enrichment_geneset_server <- function(id, result, params, dataset){
         extra_files = c(EnsemblObjects.rds = file.path("www", "EnsemblObjects.RDS"))
       )
 
-      # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
           dataset$download_name("enrichment", input$file_ext, item)
@@ -68,7 +66,6 @@ enrichment_geneset_server <- function(id, result, params, dataset){
         }
       )
 
-      # send only to report
       observeEvent(input$only2Report,{
         res <- req(result())
         plot_report(
@@ -90,7 +87,6 @@ enrichment_geneset_server <- function(id, result, params, dataset){
 }
 
 
-# Enrichment Analysis Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # ORA on the Heatmap's genes reads them from the Dataset's results()
 # (results()$heatmap$gene_list) when it runs.
@@ -122,7 +118,6 @@ enrichment_server <- function(id, dataset){
       # the gene set tabs show while there is a result
       observe(shinyjs::toggleElement(id = "enrichment_div", condition = !is.null(result$get())))
 
-      ## Call Modules
       for (gene_set in ENRICHMENT_GENE_SETS) local({
         gene_set <- gene_set
         enrichment_geneset_server(
@@ -133,7 +128,6 @@ enrichment_server <- function(id, dataset){
         )
       })
 
-      ## Ui section
       output$OrganismChoice_ui <- renderUI({
         # preselect the Upload's organism when it is known
         organism <- dataset$organism()
@@ -325,7 +319,6 @@ enrichment_server <- function(id, dataset){
         message("Start Enrichment")
         # a run that fails leaves no result
         result$clear()
-        # nothing to compute without a gene set
         if (length(input$GeneSetChoice) == 0) {
           error_modal("Please choose at least one gene set to enrich.")
           return()

@@ -1,25 +1,5 @@
-# Summary Generators for Significance Analysis Results
-# Pure functions for generating summary statistics text
-
-#' Generate summary statistics for manual preprocessing results
-#'
-#' Creates a list of summary strings describing the differential expression results
-#' from manual preprocessing methods (non-DESeq2).
-#'
-#' @param result Data frame with differential expression results containing columns:
-#'   pvalue, padj, log2FoldChange
-#' @param alpha Numeric significance threshold (default 0.05)
-#' @return Character vector of summary lines
-#' @export
-#' @examples
-#' result <- data.frame(
-#'   pvalue = c(0.001, 0.05, 0.5),
-#'   padj = c(0.01, 0.1, 0.6),
-#'   row.names = c("Gene1", "Gene2", "Gene3")
-#' )
-#' summary <- generate_manual_summary(result, alpha = 0.05)
+# Summary lines of a non-DESeq2 result
 generate_manual_summary <- function(result, alpha = 0.05) {
-  # Validate inputs
   if (!is.data.frame(result)) {
     stop("result must be a data frame")
   }
@@ -49,26 +29,7 @@ generate_manual_summary <- function(result, alpha = 0.05) {
   )
 }
 
-#' Generate summary statistics for DESeq2 preprocessing results
-#'
-#' Creates a list of summary strings describing the differential expression results
-#' from DESeq2 preprocessing, including upregulated and downregulated counts.
-#'
-#' @param result Data frame with differential expression results containing columns:
-#'   pvalue, padj, log2FoldChange
-#' @param alpha Numeric significance threshold (default 0.05)
-#' @return Character vector of summary lines
-#' @export
-#' @examples
-#' result <- data.frame(
-#'   pvalue = c(0.001, 0.01, 0.5),
-#'   padj = c(0.01, 0.02, 0.6),
-#'   log2FoldChange = c(1.5, -2.0, 0.5),
-#'   row.names = c("Gene1", "Gene2", "Gene3")
-#' )
-#' summary <- generate_deseq_summary(result, alpha = 0.05)
 generate_deseq_summary <- function(result, alpha = 0.05) {
-  # Validate inputs
   if (!is.data.frame(result)) {
     stop("result must be a data frame")
   }

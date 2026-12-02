@@ -1,5 +1,3 @@
-# tests for the Upload helpers in R/upload/util.R
-
 airway <- list(
   matrix = app_www("airway-read-counts-LS.csv"),
   sample_table = app_www("airway-sample-sheet-LS.csv"),

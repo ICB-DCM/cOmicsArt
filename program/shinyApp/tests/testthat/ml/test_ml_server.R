@@ -1,4 +1,3 @@
-# tests for the ML module on the Dataset handle
 colData <- SummarizedExperiment::colData
 
 lipids_dataset <- function() changeable_dataset("Lipidomics")

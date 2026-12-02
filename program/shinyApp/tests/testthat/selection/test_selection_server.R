@@ -1,4 +1,3 @@
-# tests for the Selection module in R/selection/server.R
 lipids <- test_data("Lipidomics")
 
 test_that("the module selects samples and entities by annotation", {

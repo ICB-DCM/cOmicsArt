@@ -1,4 +1,3 @@
-### Pre-processing module UI
 # The "2. Pre-processing" tab: the sidebar with the options and "Get
 # Pre-Processing", the main panel with the summary, console output, plots,
 # downloads and notes.
@@ -8,17 +7,10 @@ preprocessing_sidebar_ui <- function(id){
   sidebarPanel(
     id = ns("sidebar"),
     class = module_sidebar_class("preprocessing"),
-    #########################################
-    # Do Center & scaling + potential other pre-processing stuff
-    #########################################
-    # this could be enhanced with personalized procedures
-    # First dropdown: Choose Processing Type
     uiOutput(outputId = ns("processing_type_ui")),
 
-    # Second dropdown: Options based on Processing Type
     uiOutput(outputId = ns("dynamic_options_ui")),
 
-    # Additional UI elements based on the selected option
     uiOutput(outputId = ns("additional_inputs_filter_ui")),
 
 
@@ -39,7 +31,6 @@ preprocessing_main_ui <- function(id){
   ns <- NS(id)
   mainPanel(
     id = ns("main"),
-    # Statistics to the data
     htmlOutput(outputId = ns("summary"), container = pre),
     # shown while there is a run
     hidden(div(

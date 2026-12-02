@@ -1,4 +1,3 @@
-### Pre-processing module server
 # Runs the Pre-processing on the Dataset's Selection and shows, saves and
 # reports it.
 # Arguments:
@@ -51,7 +50,6 @@ preprocessing_server <- function(id, origin, downloads){
         multiple = FALSE
       ) %>% helper(type = "markdown", content = module_help("preprocessing", "procedures"))
     })
-    # Dynamically update second dropdown based on Processing Type
     output$dynamic_options_ui <- renderUI({
       req(input$processing_type)  # Ensure input exists
       choices <- procedure_choices(input$processing_type)
@@ -81,7 +79,6 @@ preprocessing_server <- function(id, origin, downloads){
       )
       )
     })
-    # Show additional numeric input if "Omic-specific filtering" is chosen
     output$additional_inputs_filter_ui <- renderUI({
       req(input$preprocessing_procedure)
       filter <- filter_inputs(
@@ -123,7 +120,6 @@ preprocessing_server <- function(id, origin, downloads){
       }
     })
 
-    # Update the batch effect UI based on the available columns
     output$batch_effect_ui <- renderUI({
       choices <- batch_column_choices(
         raw, input$preprocessing_procedure, input$deseq_factors
@@ -154,7 +150,6 @@ preprocessing_server <- function(id, origin, downloads){
       }else{
         div(style = "margin-left: 30px;",
           tagList(
-            # add a radiobutton whether one wants an intercept or not
             radioButtons(
               inputId = ns("limma_intercept"),
               label = "Include Intercept?",
@@ -236,7 +231,6 @@ preprocessing_server <- function(id, origin, downloads){
       shinyjs::toggle(id = "console_toggle")
     })
     output$console_display <- renderUI({
-      # Only show if we have output
       if (!hasConsoleOutput()) return(NULL)
       tagList(
         div(
@@ -327,7 +321,6 @@ preprocessing_server <- function(id, origin, downloads){
       summary_text(summary)
       react_mean_sd_plot(mean_sd)
       result(run)
-      # set the warning as toast
       show_toast(
         title = "Attention",
         text = HTML(create_warning_preproc(
@@ -339,7 +332,6 @@ preprocessing_server <- function(id, origin, downloads){
       )
     }
     observeEvent(input$get_preprocessing, {
-      # only enter this when you actually click data
       req(input$get_preprocessing > 0)
       with_loading(run_clicked())
     })
@@ -353,7 +345,6 @@ preprocessing_server <- function(id, origin, downloads){
       preprocessed_plot <- processed_violin() +
         ggtitle("Count distribution per sample - preprocessed")
 
-      # Arrange the plots side by side with more space for the right plot
       grid.arrange(
         raw_plot,
         preprocessed_plot,

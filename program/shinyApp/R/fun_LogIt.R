@@ -1,4 +1,3 @@
-## log function
 # Appends `message` to the report of the module `session`, in its
 # report_dir(): the report of the Dataset the module is in. A Dataset's
 # report starts with its Upload's lines and its Selection

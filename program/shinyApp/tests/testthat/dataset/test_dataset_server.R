@@ -1,4 +1,3 @@
-# tests for the Dataset handle in R/dataset/
 assay <- SummarizedExperiment::assay
 
 lipids <- test_data("Lipidomics")

@@ -1,5 +1,3 @@
-# preprocessing procedures
-
 # The pre-processed data (one assay, named "processed") of `data` by
 # `preprocessing_procedure`; for vst_DESeq also the DESeq2 object and the
 # filtered counts the DESeq2 batch correction starts from.
@@ -247,16 +245,13 @@ shapiro_p_value <- function(x){
 
 add_normality_test <- function(data){
   data2test <- assay(data)
-  # Get feature names (e.g., genes)
   feature_names <- rownames(data2test)
 
-  # Function to perform the Shapiro-Wilk test per feature (row)
   normality_test <- data.frame(
     entity = feature_names,
     p_value_shapiro = apply(data2test, 1, shapiro_p_value)
   )
 
-  # Apply multiple testing correction
   normality_test <- normality_test %>%
     mutate(
       p_adjusted_shapiro_FDR = p.adjust(p_value_shapiro, method = "fdr")
