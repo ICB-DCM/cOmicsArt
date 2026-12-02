@@ -1,6 +1,6 @@
 # Transcriptomics test data with a batch column: the downloaded R code of a
-# tab run on batch corrected data draws its figure (bug 10: the script
-# starts from the batch corrected data too).
+# tab run on batch corrected data draws its figure (the script starts from
+# the batch corrected data too).
 test_that("Transcriptomics with batch correction: the R code of PCA and Differential draws its figure", {
   app <- start_app("rcode-batch")
   on.exit(app$stop(), add = TRUE)

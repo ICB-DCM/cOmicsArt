@@ -1,4 +1,4 @@
-# tests for Heatmap on the Dataset handle (issue 33)
+# tests for Heatmap on the Dataset handle
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 

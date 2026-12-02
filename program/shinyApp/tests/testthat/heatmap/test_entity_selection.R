@@ -1,5 +1,5 @@
-# Heatmap row selection, Top K by fold change (bug 02, and the order: the
-# top K are the highest fold changes, as the docs say)
+# Heatmap row selection, Top K by fold change (and the order: the top K
+# are the highest fold changes, as the docs say)
 # 6 entities, 3 + 3 samples: e1-e3 differ clearly between the groups
 # (significant; log2 fold changes about 2, -1 and 0.98), e4-e6 hardly (not
 # significant)

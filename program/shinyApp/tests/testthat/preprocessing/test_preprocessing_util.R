@@ -210,7 +210,7 @@ test_that("the summary reports dimensions, batches, log and negative values", {
 test_that("the summary counts entities with p < 0.05 in the normality test", {
   res <- run(lipids, "Lipidomics", "none")
   summary <- preprocessing_summary(dim(lipids), run_data(res), "none", res$warnings)
-  # 549 of the 653 non-constant Lipidomics entities (checked in issue 20)
+  # 549 of the 653 non-constant Lipidomics entities
   expect_match(summary, "Number of entities with p-value < 0.05: 549/653", fixed = TRUE)
 })
 
@@ -218,7 +218,7 @@ test_that("the summary counts entities with FDR-adjusted p < 0.05 in the normali
   res <- run(lipids, "Lipidomics", "none")
   summary <- preprocessing_summary(dim(lipids), run_data(res), "none", res$warnings)
   # 540 of the 653: the raw p-values adjusted with p.adjust(method = "fdr")
-  # (checked in issue 20; the summary showed 0)
+  # (the summary used to show 0)
   expect_match(summary, "Number of entities with adj. p-value < 0.05: 540/653", fixed = TRUE)
 })
 

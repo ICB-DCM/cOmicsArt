@@ -1,4 +1,4 @@
-# tests for Enrichment on the Dataset handle (issue 34)
+# tests for Enrichment on the Dataset handle
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 
@@ -315,7 +315,7 @@ test_that("a gene set's report: its own section, the number of terms, the image 
   })
 })
 
-## GSEA compares like Differential (issue 59)
+## GSEA compares like Differential
 GSEA_HALLMARKS <- list(
   organism_choice_ea = HUMAN, ORA_or_GSE = "GeneSetEnrichment", ValueToAttach = "LFC",
   sample_annotation_types_cmp_GSEA = "condition",

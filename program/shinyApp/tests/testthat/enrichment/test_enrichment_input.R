@@ -1,4 +1,4 @@
-# tests for the ORA and GSEA preparers of Enrichment (issue 54)
+# tests for the ORA and GSEA preparers of Enrichment
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 `rowData<-` <- SummarizedExperiment::`rowData<-`

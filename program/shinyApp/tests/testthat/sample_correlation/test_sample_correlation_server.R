@@ -1,4 +1,4 @@
-# tests for Sample Correlation on the Dataset handle (issue 30)
+# tests for Sample Correlation on the Dataset handle
 colData <- SummarizedExperiment::colData
 
 RUN <- list(corrMethod = "pearson", SampleAnnotationChoice = "diet")
