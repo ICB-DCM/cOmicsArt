@@ -1,10 +1,8 @@
-# test translation of genes
 test_that("translation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
     "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
   ))
-  # create test data
   data <- list(
     Transcriptomics = list(
       Matrix = matrix(
@@ -24,11 +22,9 @@ test_that("translation works", {
       )
     )
   )
-  # create input
   input <- list(
     OrganismChoice = "hsa"
   )
-  # create annotation results for Entrez Id and for ENSEMBL
   anno_res <- list()
   anno_res[[1]] <- list(
     "no_ann" = FALSE,
@@ -40,24 +36,19 @@ test_that("translation works", {
       "base_annotation" = "ENSEMBL",
       "can_start" = FALSE
   )
-  # run function for each annotation result
     for (i in 1:length(anno_res)){
-      # run function
       res <- translate_genes_enrichment(data, anno_res[[i]], input)
       names(res) <- c("1", "2")
-      # check if output is as expected
       expect_equal(as.list(res), list("1" = "7105", "2" = "8813"))
     }
 })
 
 
-# test the function that checks if the annotation is correct
 test_that("check annotation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
     "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
   ))
-  # create test data
   data <- list(
     Transcriptomics = list(
       Matrix = matrix(
@@ -69,7 +60,6 @@ test_that("check annotation works", {
           c("sample1", "sample2", "sample3")
         )
       ),
-      # create annotation with different names
       annotation_rows = data.frame(
           Gene = c("7105", "8813"),
           SYMBOL = c("TSPAN6", "DPM1"),
@@ -94,7 +84,6 @@ test_that("check annotation works", {
       )
     )
   )
-  # create expected output for each annotation
   expected_output <- list()
   expected_output$no_match <- list(
     "no_ann" = TRUE,
@@ -140,15 +129,11 @@ test_that("check annotation works", {
     Entrez.ID = "ENTREZID",
     Entrez_Gene_ID = "ENTREZID"
   )
-  # for each annotation column, subset the data and check if the function returns the correct annotation
   for (i in 1:ncol(data$Transcriptomics$annotation_rows)){
-    # subset data
     data_sub <- data
     data_sub$Transcriptomics$annotation_rows <- data_sub$Transcriptomics$annotation_rows[i]
     # browser()
-    # run function
     res <- check_annotation_enrichment(data_sub)
-    # check if output is as expected
     expect_equal(res, expected_output[[results_bin_list[[i]]]])
   }
   # check with all mixtures of ENSEMBL, ENTREZID and SYMBOL, if the function returns the correct annotation
@@ -158,19 +143,14 @@ test_that("check annotation works", {
     c("ENTREZID", "SYMBOL"),
     c("ENSEMBL", "ENTREZID", "SYMBOL")
   )
-  # add them to the results bin list
   results_bin_list$ENSEMBL_ENTREZID <- "ENTREZID"
   results_bin_list$ENSEMBL_SYMBOL <- "ENSEMBL"
   results_bin_list$ENTREZID_SYMBOL <- "ENTREZID"
   results_bin_list$ENSEMBL_ENTREZID_SYMBOL <- "ENTREZID"
-  # for each comparison, subset the data and check if the function returns the correct annotation
   for (i in 1:length(comparisons)){
-    # subset data
     data_sub <- data
     data_sub$Transcriptomics$annotation_rows <- data_sub$Transcriptomics$annotation_rows[, comparisons[[i]]]
-    # run function
     res <- check_annotation_enrichment(data_sub)
-    # check if output is as expected
     expect_equal(res, expected_output[[results_bin_list[[i+20]]]])
   }
 })

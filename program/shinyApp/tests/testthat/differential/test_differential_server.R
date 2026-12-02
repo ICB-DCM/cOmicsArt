@@ -1,4 +1,4 @@
-# Differential Analysis on the Dataset handle (issue 36)
+# Differential Analysis on the Dataset handle
 colData <- SummarizedExperiment::colData
 
 # report lines are recorded instead of written into www/<token>/

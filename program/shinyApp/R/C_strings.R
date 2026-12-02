@@ -1,4 +1,3 @@
-# Global String Constants
 CHECK_TEMPLATE_VI <- "Some overall Checks have been done:\n
 <b>REQUIRED</b> (must all be Yes):\n
 Data Matrix is a real csv (has ',' as separators): %s\n

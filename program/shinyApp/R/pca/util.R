@@ -1,10 +1,4 @@
 create_default_title_pca <- function(pcs, preprocessing){
-    # Create a default title for the correlation plot
-    # Parameters:
-    #   correlation_method: character, method used for correlation
-    #   preprocessing: character, preprocessing method
-    # Returns:
-    #   character, default title
     return(paste0(
       pcs,
       " -- preprocessing: ",
@@ -159,7 +153,6 @@ update_slider_values <- function(
   current_val,
   session
 ){
-  # Checks whether the slider of the matrix needs to be adapted
   n_pcs <- min(n_pcs, ncol(pca$rotation))
   abs_loadings <- abs(as.matrix(data.frame(
     entity = row.names(pca$rotation),

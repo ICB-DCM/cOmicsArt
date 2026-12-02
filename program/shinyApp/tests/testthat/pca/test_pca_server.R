@@ -1,4 +1,4 @@
-# tests for PCA on the Dataset handle (issue 32)
+# tests for PCA on the Dataset handle
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 

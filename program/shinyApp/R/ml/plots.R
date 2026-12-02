@@ -1,11 +1,4 @@
-# ML Classification Plot Functions
-
-#' Render k-means clustering plot with PCA projection
-#'
-#' @param kmeans_result Result from run_kmeans_analysis
-#' @param data SummarizedExperiment object with sample metadata
-#' @param condition_column Name of condition column for overlay (optional)
-#' @return ggplot object
+# Drawn on a PCA projection; `condition_column` (optional) adds an overlay
 render_kmeans_plot <- function(kmeans_result,
                                data,
                                condition_column = NULL) {
@@ -92,10 +85,7 @@ render_kmeans_plot <- function(kmeans_result,
   return(cluster_plot)
 }
 
-#' Render SVM decision boundary plot with PCA projection
-#'
-#' @param svm_result Result from run_svm_classification
-#' @return ggplot object
+# Drawn on a PCA projection
 render_svm_plot <- function(svm_result) {
 
   require(ggplot2)

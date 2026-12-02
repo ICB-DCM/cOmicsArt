@@ -6,7 +6,6 @@ differential_sidebar_ui<- function(ns){
     uiOutput(outputId = ns("UseBatch_ui")),
     uiOutput(outputId = ns("type_of_comparison_ui")),
     uiOutput(outputId = ns("chooseComparisons_ui")),
-    # UI to choose test method
     uiOutput(outputId = ns("chooseTest_ui")),
     sliderInput(
       inputId = ns("significance_level"),
@@ -25,7 +24,6 @@ differential_sidebar_ui<- function(ns){
       ),
       selected = "Benjamini-Hochberg"
     ),
-    # Button to start analysis
     actionButton(
       inputId = ns("significanceGo"),
       label = "Get Differential Analysis",
@@ -35,7 +33,6 @@ differential_sidebar_ui<- function(ns){
   )
 }
 
-# Main panel
 differential_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
@@ -47,7 +44,6 @@ differential_main_ui <- function(ns){
           title = "Result Visualisation",
           value = "Multiple_Comparisons_Visualisations",
           plotOutput(outputId = ns("Significant_Plot_final")),
-          # UI to select comparisons to visualize
           splitLayout(  # Only used for questionmark
             cellWidths = c("26%", "74%"),
             cellArgs = list(style = "padding: 15px"),
@@ -56,10 +52,8 @@ differential_main_ui <- function(ns){
           ),
           uiOutput(outputId = ns("chooseComparisonsToVisualize_ui")),
           uiOutput(outputId = ns("chooseVisualisation_ui")),
-          # Choose what genes to look at (e.g. significant, upregulated, downregulated)
           uiOutput(outputId = ns("chooseGenesToLookAt_ui")),
           hr(style = "border-top: 1px solid #000000;"),
-          # Choose intersections to highlight
           splitLayout(
             cellWidths = c("33%", "67%"),
             cellArgs = list(style = "padding: 15px"),
@@ -68,7 +62,6 @@ differential_main_ui <- function(ns){
             ),
             NULL
           ),
-          # Download and Report UI
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -135,7 +128,6 @@ differential_main_ui <- function(ns){
   )
 }
 
-# Complete UI
 differential_ui <- function(id){
   ns <- NS(id)
   module_tab_panel("differential", differential_sidebar_ui(ns), differential_main_ui(ns))

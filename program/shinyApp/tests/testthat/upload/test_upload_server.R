@@ -1,5 +1,3 @@
-# tests for the Upload module in R/upload/server.R
-
 # Run testServer on the Upload module from the app folder, with the session
 # folder the app creates at session start. testServer evaluates
 # `expr` inside the module, so test data are passed in as `values`.

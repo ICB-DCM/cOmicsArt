@@ -2,13 +2,8 @@ pca_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
     class = module_sidebar_class("pca"),
-    #########################################
-    # explorative analysis
-    # PCA
-    #########################################
     h4("Explorative Analysis") %>% helper(type = "markdown", content = module_help("pca", "choices")),
     uiOutput(outputId = ns("UseBatch_ui")),
-    ### data selection
     switchInput(
       inputId = ns("data_selection_pca"),
       label = "Select Data",
@@ -17,14 +12,12 @@ pca_sidebar_ui <- function(ns){
     ),
     uiOutput(outputId = ns("SampleAnnotationTypes_pca_ui")),
     uiOutput(outputId = ns("sample_selection_pca_ui")),
-    # Scale data to unit variance y/n
     radioButtons(
       inputId = ns("scale_data"),
       label = "Scale data to unit variance?",
       choices = c("Yes" = TRUE, "No" = FALSE),
       selected = TRUE
     ),
-    ### start pca ---
     actionButton(
       inputId = ns("Do_PCA"),
       label = "Get PCA",

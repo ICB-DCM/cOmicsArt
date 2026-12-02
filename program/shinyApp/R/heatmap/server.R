@@ -1,4 +1,3 @@
-# Heatmap Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(entities, gene_list, params, version) with
@@ -262,7 +261,6 @@ heatmap_server <- function(id, dataset){moduleServer(
     })
 
     observeEvent(input$SaveGeneList_Heatmap, {
-      # Save the gene list for Enrichment when asked
       genes2send <- req(result$get())$params$row_labels
       if(!length(which(grepl("ENS.*",genes2send) == TRUE)) == length(genes2send)){
         error_modal(

@@ -1,5 +1,5 @@
 # Dataset 1 in the whole app server: the Upload and Selection modules feed it,
-# its own Pre-processing runs it (issues 37, 64)
+# its own Pre-processing runs it
 
 test_that("Upload, Selection and the Dataset's Pre-processing fill Dataset 1", {
   withr::local_dir(app_dir)
@@ -36,7 +36,7 @@ test_that("Upload, Selection and the Dataset's Pre-processing fill Dataset 1", {
   })
 })
 
-# "Add as Dataset" (issue 66, ADR 0003): Dataset 1 gets the Upload's Selection
+# "Add as Dataset": Dataset 1 gets the Upload's Selection
 # as it is on the click, fixed for the Dataset; adding and removing more
 # Datasets: test_dataset_registry.R
 

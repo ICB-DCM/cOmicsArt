@@ -9,14 +9,8 @@ VOLCANO_ITEMS <- list(
   VolcanoRaw = list(label = "Volcano plot pvalue", raw = TRUE, single = TRUE)
 )
 
-#' The tab of one comparison: its summary and table, and its volcano plots
-#'
-#' @param id Module id of the comparison (namespaced by the parent)
-#' @param title Tab title displayed to user
-#' @param value Tab value for programmatic access
-#' @param contrast Character vector c(group1, group2)
-#' @param annotations The entity annotations the volcano tooltip can show
-#' @return tabPanel UI object ready to be added with appendTab()
+# The tab of one comparison: its summary and table, and its volcano plots;
+# a tabPanel for appendTab(). `annotations`: what the volcano tooltip can show
 results_tab_ui <- function(id, title, value, contrast, annotations) {
   ns <- NS(id)
   # one cell per volcano item, in VOLCANO_ITEMS' order

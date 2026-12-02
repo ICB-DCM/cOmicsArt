@@ -1,4 +1,4 @@
-# tests for Single Entity on the Dataset handle (issue 31)
+# tests for Single Entity on the Dataset handle
 colData <- SummarizedExperiment::colData
 rowData <- SummarizedExperiment::rowData
 

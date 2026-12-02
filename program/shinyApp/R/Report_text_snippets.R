@@ -14,9 +14,6 @@ clean_citation <- function(citation) {
   as.character(citation)
 }
 
-## Text Snippets
-## done as functions
-## Input. packages 
 # The Upload and the Selection: `raw` is the uploaded data, `selection` is
 # the Selection's params (resolve_selection()), `organism` the organism of the gene
 # annotation (NULL if none was added)
@@ -67,7 +64,6 @@ snippet_preprocessing <- function(
     "The data was cleaned by removing entities that were constant across all samples.",
     filtering, "\n"
   )
-  # Conditional pre-processing procedure
   if (procedure == "simpleCenterScaling") {
     snippet <- paste0(snippet, "The data was centered and scaled. Centering involves subtracting the mean of each entity, and scaling involves dividing by the standard deviation.\n")
   } else if (procedure == "vst_DESeq") {
@@ -87,13 +83,11 @@ snippet_preprocessing <- function(
     snippet <- paste0(snippet, "No additional pre-processing was performed within cOmicsART.\n")
   }
 
-  # Batch effect correction
   if (!is.null(params$batch_column)) {
     snippet <- paste0(snippet, "Batch effect correction was applied using the information about: ", params$batch_column, ".\n",
                       "The correction was performed using the ComBat method from the sva package", "(v. ",packageVersion("sva"),") (",print(clean_citation(citation('sva')), style = "text"),"). \n")
   }
   
-  # Resulting dimensions
   snippet <- paste0(snippet, "The resulting dataset had ", dim(data$data)[1], " features and ", dim(data$data)[2], " samples. ")
   
   return(snippet)
@@ -168,7 +162,6 @@ snippet_differential <- function(
     snippet <- paste0(snippet, "The volcano plot shows the unadjusted p-values. ")
   }
 
-  # Significance level
   snippet <- paste0(snippet, "The significance level was set to ", par$significance_level, ". ")
   snippet <- paste0(snippet, "There were a total of ", length(par$comparisons), " comparison done, precisely: ", paste0(par$comparisons, collapse = ", "), ". ")
   # the overview, when it was drawn
@@ -187,7 +180,6 @@ snippet_heatmap <- function(
     params
 ){
   snippet <- c()
-  # General heatmap construction details
   if(params$heatmap$selection_type == "all"){
     snippet <- paste0(snippet, "All entities were used for the heatmap. ")
   } else if (params$heatmap$selection_type == "Select based on Annotation") {
@@ -214,7 +206,6 @@ snippet_heatmap <- function(
     }
   }
   
-  # Sample and entity coloring
   if(any(params$heatmap$col_annotations != "None")){
     snippet <- paste0(snippet, "The heatmap samples were colored after ", paste0(params$heatmap$col_annotations, collapse = ", "), ". ")
   }
@@ -222,7 +213,6 @@ snippet_heatmap <- function(
     snippet <- paste0(snippet, "The heatmap entities were colored after ", paste0(params$heatmap$row_annotations, collapse = ", "), ". ")
   }
   
-  # Clustering details
   if (params$heatmap$cluster_cols == TRUE) {
     snippet <- paste0(snippet, "The columns were clustered based on euclidean-distance with complete-linkage. ")
   }
@@ -245,7 +235,6 @@ snippet_single_entity <- function(
   # the parameters the Single Entity module passes
   par <- params$single_entity
   snippet <- c()
-  # Single Entity Plotting
   snippet <- paste0(snippet, "The expression of ", par$selected_gene, " was plotted. ")
   snippet <- paste0(snippet, "The values shown represent the ", data_stage_label(par$data_stage), ". ")
   snippet <- paste0(snippet, "If the a group of entities is selected through their shared annotation, ",
@@ -268,7 +257,6 @@ snippet_enrichment <- function(
   
   snippet <- c()
   
-  # General Enrichment Information
   snippet <- paste0(snippet, "The analysis included a gene set size of ", length(params$enrichment$tmp_genes), ". ")
   snippet <- paste0(snippet, "When necassary the provided IDs were translated to entrezID for ", 
                     params$enrichment$organism, ",
@@ -281,7 +269,6 @@ snippet_enrichment <- function(
                       ), ". "
                     )
   
-  # Observe Event for Enrichment Analysis
   if (params$enrichment$ora_or_gse == "GeneSetEnrichment") {
     snippet <- paste0(snippet, "\nGene Set Enrichment Analysis (GSEA) was performed 
                       as implemented in the R package clusterProfilfer 

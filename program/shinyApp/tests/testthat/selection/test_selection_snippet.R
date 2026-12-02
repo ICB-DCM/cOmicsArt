@@ -1,7 +1,6 @@
 # The publication snippet of the report names the Selection that was made
 lipids <- test_data("Lipidomics")
 
-# snippet_selection() as server.R calls it on confirm
 snippet_for <- function(inputs, organism = NULL){
   snippet_selection(
     raw = lipids,

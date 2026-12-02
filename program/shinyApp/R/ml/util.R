@@ -1,5 +1,3 @@
-# ML Classification Utility Functions
-
 # The one input check of k-means and SVM: stops without processed data,
 # with an empty matrix, missing values or fewer than 3 samples; warns below
 # `min_samples` samples.
@@ -31,11 +29,7 @@ validate_ml_data <- function(data, min_samples) {
   TRUE
 }
 
-#' Filter data to top variable genes
-#'
-#' @param data_matrix Matrix with genes as rows
-#' @param n_genes Number of genes to keep
-#' @return Filtered matrix
+# `data_matrix` has genes as rows
 filter_top_variable_genes <- function(data_matrix, n_genes) {
   # Calculate variance for each gene
   gene_vars <- apply(data_matrix, 1, var, na.rm = TRUE)
@@ -46,11 +40,8 @@ filter_top_variable_genes <- function(data_matrix, n_genes) {
   return(data_matrix[top_genes, , drop = FALSE])
 }
 
-#' Check for degenerate clustering (most samples in one cluster)
-#'
-#' @param cluster_assignments Vector of cluster assignments
-#' @param threshold Proportion threshold for degeneracy (default 0.8)
-#' @return TRUE, with warning if degenerate
+# Degenerate: most samples (a share above `threshold`) in one cluster;
+# returns TRUE, warns if degenerate
 check_degenerate_clustering <- function(cluster_assignments, threshold = 0.8) {
   cluster_sizes <- table(cluster_assignments)
   max_proportion <- max(cluster_sizes) / sum(cluster_sizes)
@@ -76,14 +67,8 @@ check_degenerate_clustering <- function(cluster_assignments, threshold = 0.8) {
   return(TRUE)
 }
 
-#' Validate condition column for supervised learning
-#'
-#' @param condition_col Name of condition column
-#' @param sample_annotation Sample annotation data frame
-#' @return TRUE if valid, FALSE otherwise (with notifications)
+# TRUE if valid, FALSE otherwise (with notifications)
 validate_condition_column_supervised <- function(condition_col, sample_annotation) {
-
-  # Check if column exists
   if (!condition_col %in% names(sample_annotation)) {
     showNotification(
       "Selected condition column not found in sample annotation.",
@@ -94,7 +79,6 @@ validate_condition_column_supervised <- function(condition_col, sample_annotatio
 
   condition_values <- sample_annotation[[condition_col]]
 
-  # Check if continuous (not supported in v1)
   if (is.numeric(condition_values)) {
     showModal(modalDialog(
       title = "Continuous Variable Detected",
@@ -113,7 +97,6 @@ validate_condition_column_supervised <- function(condition_col, sample_annotatio
     return(FALSE)
   }
 
-  # Check number of levels
   n_levels <- length(unique(na.omit(condition_values)))
 
   if (n_levels < 2) {

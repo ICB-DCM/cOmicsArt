@@ -1,4 +1,3 @@
-# PCA Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run, after a failed run and after a new
 # Dataset version, otherwise list(pca, percentVar, params, version) with
@@ -150,7 +149,6 @@ pca_server <- function(id, dataset){
         cutoff = params$cutoff
       )
     })
-    # Potentially update the slider for the matrix filter
     observe({
       run <- req(result$run())
       params <- matrix_display()
@@ -164,7 +162,6 @@ pca_server <- function(id, dataset){
 
     output$PCA_Info <- renderText(info_text())
     output$PCA_plot <- renderPlotly({
-      # Use helper function for clipboard functionality
       create_clipboard_plotly(
         gg_plot = pca_plot(),
         plot_id = "PCA_plot",
@@ -188,7 +185,6 @@ pca_server <- function(id, dataset){
       result$clear()
       print("PCA analysis on pre-selected data")
 
-      # assign variables to be used
       stage <- data_stage()
       data <- dataset$data(stage)
       # the in-module sample selection counts only while it is switched on

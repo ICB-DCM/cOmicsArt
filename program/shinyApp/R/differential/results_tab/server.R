@@ -1,20 +1,7 @@
 # Server of one comparison of a Differential Analysis run
 
-#' Module server of one comparison's results tab
-#'
-#' A run creates one per comparison and the next run destroys it with
-#' session$destroy(id) (its observers, outputs and inputs go with it).
-#'
-#' @param id Module id (unique per run)
-#' @param contrast Character vector c(group1, group2)
-#' @param result Data frame with the comparison's results (not reactive)
-#' @param alpha Numeric significance threshold of the run
-#' @param deseq Logical, whether DESeq2 made the result
-#' @param data The SummarizedExperiment the run used (volcano annotation)
-#' @param run_params The run's parameters (parameters$differential in the R code)
-#' @param dataset The Dataset handle (dataset_handle()): its code_context()
-#'   for the R code, its downloads
-#' @return Nothing
+# A run creates one per comparison and the next run destroys it with
+# session$destroy(id) (its observers, outputs and inputs go with it). `result` is not reactive.
 results_tab_server <- function(id, contrast, result, alpha, deseq,
                                data, run_params, dataset) {
   moduleServer(id, function(input, output, session) {
@@ -99,14 +86,8 @@ results_tab_server <- function(id, contrast, result, alpha, deseq,
   })
 }
 
-#' The comparison's results table: significance stars, coloured fold changes
-#' and p-values, client side so its exports have every row
-#'
-#' @param result Data frame with the comparison's results
-#' @param alpha Numeric significance threshold
-#' @param deseq Logical, whether DESeq2 made the result
-#' @param dataset The Dataset handle, for the export's name
-#' @return a renderDataTable
+# The comparison's results table: significance stars, coloured fold changes
+# and p-values, client side so its exports have every row
 comparison_table <- function(result, alpha, deseq, dataset) {
   result <- addStars(result, alpha)
   brks_lfc <- c(

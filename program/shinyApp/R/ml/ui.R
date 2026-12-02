@@ -1,12 +1,9 @@
-# ML Classification UI Module
-
 ml_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
     class = module_sidebar_class("ml"),
     h4("ML Classification Settings") %>% helper(type = "markdown", content = module_help("ml", "overview")),
 
-    # Method type selection
     radioButtons(
       inputId = ns("ml_method_type"),
       label = "Analysis Type:",
@@ -15,7 +12,6 @@ ml_sidebar_ui <- function(ns){
       selected = "unsupervised"
     ),
 
-    # Conditional panel for unsupervised
     conditionalPanel(
       condition = "input.ml_method_type == 'unsupervised'",
       ns = ns,
@@ -57,7 +53,6 @@ ml_sidebar_ui <- function(ns){
         )
       ),
 
-      # Optional: condition column for overlay visualization
       uiOutput(outputId = ns("condition_overlay_ui")),
 
       actionButton(
@@ -67,7 +62,6 @@ ml_sidebar_ui <- function(ns){
       )
     ),
 
-    # Supervised panel
     conditionalPanel(
       condition = "input.ml_method_type == 'supervised'",
       ns = ns,
@@ -117,7 +111,6 @@ ml_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
 
-    # Unsupervised results
     conditionalPanel(
       condition = "input.ml_method_type == 'unsupervised'",
       ns = ns,
@@ -183,7 +176,6 @@ ml_main_ui <- function(ns){
       ))
     ),
 
-    # Supervised results
     conditionalPanel(
       condition = "input.ml_method_type == 'supervised'",
       ns = ns,
@@ -192,7 +184,6 @@ ml_main_ui <- function(ns){
 
       # shown while there is an SVM result
       hidden(div(id = ns("svm_div"),
-        # Accuracy display with disclaimer
         wellPanel(
           h5("Training Accuracy"),
           textOutput(ns("svm_accuracy_text")),

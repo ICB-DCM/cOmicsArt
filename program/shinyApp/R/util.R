@@ -1,5 +1,3 @@
-### general utility functions will be defined here
-
 # Utility function for is.null checks
 `%||%` <- function(a, b){
    if (!is.null(a)) return(a) else return(b)
@@ -104,7 +102,6 @@ count_up <- function(counter){
   counter((isolate(counter()) %||% 0) + 1)
 }
 
-# tryCatch modal dialog
 error_modal <- function(error_message, additional_text = NULL){
   if (is.null(error_message)){
     error_message <- "An unknown error occured"
@@ -167,7 +164,6 @@ select_data <- function(
 
 
 read_file <- function(filename, check.names=T){
-  # reads in the file of either a .csv or a .xlsx filetype
   # file extension is matched case-insensitive (e.g. '.CSV' is valid too)
   file_extension <- tolower(tools::file_ext(filename))
   if (file_extension == "csv"){
@@ -202,7 +198,6 @@ read_file <- function(filename, check.names=T){
 }
 
 save_complex_heatmap <- function(x, filename, type = "pdf") {
-  # Saves a heatmap to a file in different formats
   stopifnot(!missing(x))
   stopifnot(!missing(filename))
   SAVE_FUNCTION[[type]](filename)
@@ -212,7 +207,6 @@ save_complex_heatmap <- function(x, filename, type = "pdf") {
 
 
 save_pheatmap <- function(x, filename, type = "pdf") {
-  # Saves a heatmap to a file in different formats
   stopifnot(!missing(x))
   stopifnot(!missing(filename))
   if(type == "pdf"){
@@ -241,7 +235,6 @@ save_pheatmap <- function(x, filename, type = "pdf") {
 
 getCurrentVersion <- function(updateDESCRIPTION = T){
   # Write function to insert current release absed on CHANGE log to DESCRIPTIOn
-  # Return current version
   ChangeLog <- readLines("../../CHANGELOG.md")
   # take the first hit as it is the most recent
   recentSeries <- which(grepl("series$",ChangeLog))[1]
@@ -250,13 +243,11 @@ getCurrentVersion <- function(updateDESCRIPTION = T){
   DESCRIPTION_new <- gsub("Version:.*$",paste0("Version: ",recentVersion),DESCRIPTION)
   writeLines(DESCRIPTION_new,con ="DESCRIPTION" )
 
-  # take the + next line to get version
   return(recentVersion)
 }
 
 
 detect_annotation <- function(data) {
-  # check if annotation is in row-annotation
   if (any(ENTREZ_OPT %in% colnames(rowData(data)))) {
     anno_col <- ENTREZ_OPT[ENTREZ_OPT %in% colnames(rowData(data))][1]
     return(list(

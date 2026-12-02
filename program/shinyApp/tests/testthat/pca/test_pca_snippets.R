@@ -1,4 +1,4 @@
-# the PCA publication snippets read the module's parameters (issue 32)
+# the PCA publication snippets read the module's parameters
 PARAMS <- list(pca = list(
   scale_data = TRUE, show_loadings = TRUE,
   n_top = 7, n_bottom = 3, cutoff = 0.25, n_pcs = 5, x_axis = "PC2"

@@ -26,12 +26,6 @@ assign_colors_sample_correlation <- function(annotation_df) {
 }  # Currently not used
 
 create_default_title_sc <- function(correlation_method, preprocessing){
-    # Create a default title for the correlation plot
-    # Parameters:
-    #   correlation_method: character, method used for correlation
-    #   preprocessing: character, preprocessing method
-    # Returns:
-    #   character, default title
     return(paste0(
       "Sample Correlation - ",
       correlation_method,"-",

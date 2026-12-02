@@ -191,7 +191,7 @@ IDS <- list(
       tab = "heatmap",
       set = list(
         "dataset_1-heatmap-row_selection_options" = "Top K",
-        # significant genes: by DESeq2's fold change alone (issue 58) the top
+        # significant genes: by DESeq2's fold change alone the top
         # 500 are mostly noisy low-count genes, with no significant Hallmark
         "dataset_1-heatmap-TopK_order" = "LogFoldChange and Significant",
         "dataset_1-heatmap-TopK" = 500  # enough genes for a significant enrichment
