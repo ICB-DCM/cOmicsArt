@@ -35,22 +35,18 @@ create_default_title_sc <- function(correlation_method, preprocessing){
 }
 
 get_sample_correlation <- function(data, correlation_method){
-  # Calculate the sample correlation matrix
-  # Parameters:
-  #   data: data.frame, data to calculate correlation matrix
-  #   correlation_method: character, method to calculate correlation
-  # Returns:
-  #   cormat, matrix, correlation matrix
-  #   annotationDF, data.frame, annotation data
-  #   annotation_colors, data.frame, colors for annotation
+  x <- as.matrix(assay(data))
   if(correlation_method == "kendall"){
-    cormat <- pcaPP::cor.fk(x = as.matrix(assay(data)))
-  } else {
-    cormat <- cor(
-      x = as.matrix(assay(data)),
-      method = correlation_method
-    )
+    return(pcaPP::cor.fk(x = x))
   }
+  if(correlation_method == "spearman"){
+    x <- apply(x, 2, rank, na.last = "keep")
+  }
+  # cor() as one BLAS matrix product (far faster at many entities); an NA
+  # column's correlations stay NA and the diagonal is 1, as in cor()
+  x <- scale(x)
+  cormat <- crossprod(x) / (nrow(x) - 1)
+  diag(cormat) <- 1
   return(cormat)
 }
 
