@@ -41,20 +41,21 @@ heatmap_server <- function(id, dataset){moduleServer(
     data_stage <- batch_toggle(input, output, ns, dataset)
     ### Aesthetic Settings
     output$anno_options_ui <- annotation_picker(
-      "anno_options", "Choose the variable to color the samples after (Multiples are possible)",
-      ns, dataset, "samples", multiple = TRUE, selected = NULL
+      id = "anno_options", label = "Choose the variable to color the samples after (Multiples are possible)",
+      ns = ns, dataset = dataset, side = "samples", multiple = TRUE, selected = NULL
     )
     output$row_anno_options_ui <- annotation_picker(
-      "row_anno_options", "Choose the variable to color the rows after (Multiples are possible)",
-      ns, dataset, "entities", multiple = TRUE, selected = NULL
+      id = "row_anno_options", label = "Choose the variable to color the rows after (Multiples are possible)",
+      ns = ns, dataset = dataset, side = "entities", multiple = TRUE, selected = NULL
     )
     output$row_label_options_ui <- annotation_picker(
-      "row_label_options", "Choose the label of rows", ns, dataset, "entities"
+      id = "row_label_options", label = "Choose the label of rows",
+      ns = ns, dataset = dataset, side = "entities"
     )
     ### Row selection
     output$sample_annotation_types_cmp_heatmap_ui <- annotation_picker(
-      "sample_annotation_types_cmp_heatmap", "Choose type for LFC-based ordering",
-      ns, dataset, "samples"
+      id = "sample_annotation_types_cmp_heatmap", label = "Choose type for LFC-based ordering",
+      ns = ns, dataset = dataset, side = "samples"
     )
     # picks a group (a value) of the LFC column, the `position`th by default
     group_picker <- function(input_id, label, position){
@@ -72,14 +73,14 @@ heatmap_server <- function(id, dataset){moduleServer(
       })
     }
     output$Groups2Compare_ref_heatmap_ui <- group_picker(
-      "Groups2Compare_ref_heatmap", "Choose reference of log2 FoldChange", 1
+      input_id = "Groups2Compare_ref_heatmap", label = "Choose reference of log2 FoldChange", position = 1
     )
     output$Groups2Compare_treat_heatmap_ui <- group_picker(
-      "Groups2Compare_treat_heatmap", "Choose treatment group of log2 FoldChange", 2
+      input_id = "Groups2Compare_treat_heatmap", label = "Choose treatment group of log2 FoldChange", position = 2
     )
     output$anno_options_heatmap_ui <- annotation_picker(
-      "anno_options_heatmap", "Choose the variable to select the rows after (Multiples are not possible)",
-      ns, dataset, "entities"
+      id = "anno_options_heatmap", label = "Choose the variable to select the rows after (Multiples are not possible)",
+      ns = ns, dataset = dataset, side = "entities"
     )
     output$row_anno_options_heatmap_ui <- renderUI({
       data <- req(dataset$processed())
