@@ -1,5 +1,3 @@
-### Dataset module UI
-
 # A dot in the Dataset's colour, in its tab label, header and the Upload
 # tab's list of removed Datasets
 dataset_dot <- function(colour) span(class = "dataset-dot", style = paste0("background-color: ", colour, ";"))

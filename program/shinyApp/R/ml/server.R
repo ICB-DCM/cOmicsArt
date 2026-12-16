@@ -1,4 +1,3 @@
-# ML Classification Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive list with an entry per method that ran on the current
 # Dataset version (list() before a run and after a new version):

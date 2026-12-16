@@ -1,4 +1,4 @@
-# tests for results_datatable() in R/utils/results_datatable.R (issue 29)
+# tests for results_datatable() in R/utils/results_datatable.R
 table <- data.frame(Sample = c("A", "B"), Cluster = c(1L, 2L))
 
 test_that("the table has the toolbar of the Differential tables", {

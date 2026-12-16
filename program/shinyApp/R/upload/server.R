@@ -78,7 +78,6 @@ upload_server <- function(id){
       )
     }
 
-    # Reset file input
     observeEvent(input$clear_FileInput, {
       reset_file_input()
       count_up(cleared)
@@ -141,7 +140,6 @@ upload_server <- function(id){
       }
     })
 
-    # Show or hide the gene annotation options based on the button click
     observeEvent(input$geneAnno_toggle_button, {
       shinyjs::toggle(id = "geneAnno_toggle")  # Toggle the div on button click
     })
@@ -190,7 +188,6 @@ upload_server <- function(id){
 
     observeEvent(input$do_annotation, {
       annotated_se <- raw()
-      # Added gene annotation if asked for
       if(input$AddGeneSymbols & omic_type() == "Transcriptomics") {
         if(input$AddGeneSymbols_organism == "Human genes (GRCh38.p14)"){
           ensembl_slot <- "hsapiens_gene_ensembl"
@@ -223,7 +220,6 @@ upload_server <- function(id){
         ))
 
         output$debug <- renderText({"<font color=\"#00851d\"><b>Added gene annotation</b></font>"})
-        # Align the rows based on matching annotation
         match_indices <- match(
           rowData(annotated_se)[,input$annotation_colname], out[,input$annotation_name]
         )
@@ -233,13 +229,11 @@ upload_server <- function(id){
           # Most likely wrong organism used
           output$debug <- renderText({"<font color=\"#ab020a\"><b>You have most likely chosen the wrong organism! No annotation was added</b></font>"})
         } else {
-          # Initialize new columns in the rowData with NA
           rowData(annotated_se)$ensembl_gene_id <- NA
           rowData(annotated_se)$gene_biotype <- NA
           rowData(annotated_se)$external_gene_name <- NA
           rowData(annotated_se)$entrezgene_id <- NA
 
-          # Update rowData with matched information
           matched_rows <- !is.na(match_indices)
           rowData(annotated_se)$ensembl_gene_id[matched_rows] <- matched_out$ensembl_gene_id[matched_rows]
           rowData(annotated_se)$gene_biotype[matched_rows] <- matched_out$gene_biotype[matched_rows]
@@ -248,8 +242,6 @@ upload_server <- function(id){
         }
       }
 
-      # edit annotation columns such that if na is present in the row annotation,
-      # the na gets replaced by the rowname
       # other data than the Datasets of the Upload have: a new key
       change_upload(list(
         raw = fill_na_row_annotation(annotated_se),
@@ -260,7 +252,6 @@ upload_server <- function(id){
       removeModal()
     })
 
-    # Observer to toggle visibility of the download button and helper
     observe({
       if (is.null(uploaded_from())) {
         shinyjs::hide("SaveInputAsRDS")
@@ -273,7 +264,6 @@ upload_server <- function(id){
       }
     })
 
-    # Show gene annotation and saving after a successful Upload
     observe({
       shinyjs::toggleElement("upload_done", condition = isTruthy(done()))
     })
@@ -282,7 +272,6 @@ upload_server <- function(id){
     snippetYes <- "<font color=\"#00851d\"><b>Yes</b></font>"
     snippetNo <-  "<font color=\"#ab020a\"><b>No</b></font>"
     observeEvent(input$inspect_data, {
-      # Clear outputs only if data has changed since last inspection
       if(data_changed_since_VI()) {
         output$DataMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
         output$SampleMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
@@ -367,13 +356,11 @@ upload_server <- function(id){
                 })
               },
               warning = function(w) {
-                # Optionally handle warnings here
                 output$DataMatrix_VI_Info <- renderText({paste0("Warning captured: ",conditionMessage(w))})
               }
             )
           },
           error = function(e) {
-            # Handle errors specifically
             output$DataMatrix_VI <- DT::renderDataTable({
               DT::datatable(data = data.frame(Error = "Invalid data for display"))
             })
@@ -397,7 +384,6 @@ upload_server <- function(id){
           stop(inspection$error)
         }
 
-        ## Do some checking
         snippetOrangeNo <- "<font color=\"#FFA500\"><b>No</b></font> But if you use any preprocessing other than `None`, those NAs will be removed"
         # a check that failed itself (NA) shows a red No
         check_snippet <- function(passed, no = snippetNo){
@@ -417,7 +403,6 @@ upload_server <- function(id){
         vi$changed <- FALSE
 
         if(check0 == snippetNo){
-          # add help text
           check0 <- paste0(
             snippetNo,
             "\n\tMost likely: You had a xlsx and exported to csv but your excel is in ",
@@ -426,7 +411,6 @@ upload_server <- function(id){
           )
         }
         if(check5 == snippetNo){
-          # Indicate columns with NA
           colsWithNa <- inspection$annotation_na_columns
           check5 <- paste0("<font color=\"#FFA500\"><b>No</b></font>",
                            "\n\tFollowing columns are *potentially* problematic: ",
@@ -435,7 +419,6 @@ upload_server <- function(id){
         }
         # ensuring we try to rescue names only if crucial checks pass
         if(check6 == snippetNo & check0 == snippetYes & check7 == snippetYes ){
-          # add option to user for automatic column name correction
           showModal(modalDialog(
             title = "Column Name Correction",
             helpText("Some or all of your names are not syntactically valid. Do you want to try to correct them within cOmicsArt?"),
@@ -450,7 +433,6 @@ upload_server <- function(id){
           )
 
           if(check6 == "No"){
-            # add help text
             check6 <- paste0(
               snippetNo,
               "\n\tA syntactically valid name consists of letters, numbers,\n\t",
@@ -462,7 +444,6 @@ upload_server <- function(id){
 
         }
         if(check7 == snippetNo & check0 == snippetYes){
-          # add help text
           propblem_columns <- inspection$non_numeric_columns
           check7 <- paste0(
             snippetNo,
@@ -497,7 +478,6 @@ upload_server <- function(id){
       })
     })
 
-    # Handle "Yes" button click
     observeEvent(input$yes_correct_column_names, {
       removeModal() # Close the modal
       corrected <- correct_upload_names(
@@ -542,7 +522,6 @@ upload_server <- function(id){
       ))
     })
 
-    # Handle data download
     output$DownloadUpdatedMatrix <- downloadHandler(
       filename = function() {
         download_name("upload", ".csv", "DataMatrix")
@@ -573,11 +552,9 @@ upload_server <- function(id){
       sample_table <- vi$tables$sample_table
       annotation_rows <- vi$tables$annotation_rows
       checks <- vi$checks
-      # Redo relevant checks
       check1 <- ifelse(all(rownames(Matrix) == rownames(annotation_rows)),snippetYes,snippetNo)
       check2 <- ifelse(all(colnames(Matrix) == rownames(sample_table)),snippetYes,snippetNo)
       check6 <- ifelse(all(colnames(Matrix) == colnames(Matrix)),snippetYes,snippetNo)
-      # Add any additional actions you want to perform
       shinyjs::click(id = "inspect_data")
       output$DataMatrix_VI <- DT::renderDataTable({DT::datatable(data = Matrix)})
       output$SampleMatrix_VI <- DT::renderDataTable({DT::datatable(data = sample_table)})
@@ -605,8 +582,6 @@ upload_server <- function(id){
       }
 
     })
-
-    # Visual Inspection ends here
 
     observeEvent(input$usingVIdata,{
       if(vi$passed){
@@ -654,15 +629,12 @@ upload_server <- function(id){
       source <- commit()$source
       # the visual inspection checks the File Input's tables
       type <- input[[paste0("omic_type_", if(source == "VI_data") "file_input" else source)]]
-      # Add check if the data upload fails due to no supply of files
       if(!upload_inputs_complete(source, upload_files())){
-        # if it is not evaluted to TRUE
         output$debug <- renderText({
           "<font color=\"#FF0000\"><b>Upload failed, please check your input - Did you specify all files?.</b></font>"
         })
         return()
       }
-      # upload depending on where the button was clicked
       upload <- read_upload(
         source = source,
         omic_type = type,
@@ -682,7 +654,6 @@ upload_server <- function(id){
         ),
         changed_during_vi = vi$changed
       )
-      # only the last status message is shown
       if(length(upload$messages) > 0){
         upload_status <- tail(upload$messages, 1)
         output$debug <- renderText({upload_status})
@@ -701,8 +672,6 @@ upload_server <- function(id){
         return()
       }
 
-      # edit annotation columns such that if na is present in the row annotation,
-      # the na gets replaced by the rowname
       uploaded(list(
         key = paste0("upload_", commit()$n), source = source,
         raw = fill_na_row_annotation(upload$se), omic_type = type,

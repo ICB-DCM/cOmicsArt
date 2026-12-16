@@ -1,10 +1,7 @@
-# Keep here for now. Needs to be replaced i guess at some point.
 library(waiter)
 library(ggplot2)
 library(cicerone)
-### Global Constants will be saved here
 
-# Test correction list
 PADJUST_METHOD <- list(
   "None" = "none",
   "Bonferroni" = "bonferroni",
@@ -106,7 +103,6 @@ for(organism in names(pinned_ensembl_objects)){
 loadedVersion <- pinned_ensembl_objects
 
 
-# Define the ggplotcustom theme
 CUSTOM_THEME <- theme_bw(base_size = 15) +  theme(
   axis.title = element_text(size = 15),        # Axis labels
   axis.text = element_text(size = 15),         # Axis tick labels
@@ -128,11 +124,9 @@ LOADING_SCREEN <- tagList(
     style = "position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; padding: 0; margin: 0; box-sizing: border-box; overflow: hidden; background-color: rgba(225, 225, 225, 0.5);", # Light background color
     div(
       style = "display: flex; flex-direction: column; align-items: center; width: auto; height: auto; padding: 20px; margin: 0; box-sizing: border-box; background-color: rgba(225, 225, 225, 0); border-radius: 10px;", # Slightly darker background behind images
-      # Centered Images
       img(src = "bored_panda_11.png", style = "width: 50%; height: auto; object-fit: contain; margin-bottom: 10px; padding: 0;"),
       img(src = "bored_panda_12.png", style = "width: 50%; height: auto; object-fit: contain; margin: 0; padding: 0;"),
       
-      # Centered Spinner and Text
       div(
         style = "position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; color: white; font-size: 24px; font-weight: bold;",
         spin_flower(),

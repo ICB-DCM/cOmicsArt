@@ -1,4 +1,3 @@
-# Single Entity module server
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(gene_data, params, version) with
@@ -190,7 +189,6 @@ single_entity_server <- function(id, dataset){
       })
 
       output$SingleEntityPlot <- renderPlotly({
-        # Use helper function for clipboard functionality
         create_clipboard_plotly(
           gg_plot = drawing()$plot,
           plot_id = "SingleEntityPlot"
@@ -199,13 +197,11 @@ single_entity_server <- function(id, dataset){
 
       output$SingleEntity_Info <- renderText(drawing()$info)
 
-      ## Download R code and data
       output$getR_Code_SingleEntity <- dataset$rcode_download(
         "single_entity", NULL, SINGLE_ENTITY_PIPELINE,
         params = function() result$get()$params
       )
 
-      ## Save plot
       output$SavePlot_singleEntity <- dataset$plot_download(
         "single_entity", NULL,
         ext = reactive(input$file_ext_singleEntity),

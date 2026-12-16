@@ -12,7 +12,6 @@ help_sidebar_ui <- function() sidebarPanel(
   selected = "nothing selected"
   )
   ),
-  # Horizontal line
   actionButton(
      inputId = "get_help",
      label = "GO!",
@@ -38,7 +37,6 @@ help_sidebar_ui <- function() sidebarPanel(
       selected = "400px",
     )
   )
-  # Add some option that renders the 
   )
 
 
@@ -81,7 +79,6 @@ help_main_ui <- function() mainPanel(
       )
     )
   ),
-  # JavaScript to update YouTube iframe dimensions based on inputs
   tags$script(HTML("
     $(document).on('shiny:inputchanged', function(event) {
       if (event.name === 'ImageWidth' || event.name === 'ImageHeight') {
@@ -97,10 +94,8 @@ help_main_ui <- function() mainPanel(
       }
     });
   ")),
-  # Line break for additional spacing
   br(),
   div(
-    # Action button
     actionButton(
       inputId = "NextPanel_tutorial",
       label = "Take me to the Analysis Start",
