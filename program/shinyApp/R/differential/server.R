@@ -27,7 +27,6 @@ differential_server <- function(id, dataset){
       # the DESeq2 path, when the Pre-processing made a DESeq2 object
       uses_deseq <- reactive(!is.null(dataset$deseq()))
       ns <- session$ns
-      file_path <- paste0("/www/",session$token,"/")
       show_overview <- function(show, select = FALSE){
         if (show) {
           showTab("differential_results", "Multiple_Comparisons_Visualisations", select = select)
@@ -419,7 +418,7 @@ differential_server <- function(id, dataset){
         res <- req(result$get())
         params <- res$params
         notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- paste0(getwd(),file_path, paste(id,Sys.time(),".png",sep="_"))
+        tmp_filename <- file.path(getwd(), report_dir(session), paste(id,Sys.time(),".png",sep="_"))
         png(tmp_filename)
         print(sig_ana_reactive$plot_last)
         dev.off()

@@ -103,7 +103,7 @@ rcode_problem <- function(res) {
 # `open` (optional) is clicked first to show the plot's sub-tab.
 RCODE_EXTRA <- list(
   "Pre-processing" = list(
-    "mean and SD plot" = list(rcode = "#preprocessing-rcode_mean_sd")
+    "mean and SD plot" = list(rcode = "#dataset_1-preprocessing-rcode_mean_sd")
   ),
   "PCA" = list(
     "Loadings" = list(
