@@ -1,6 +1,6 @@
 # The Ensembl mart (biomaRt) of an Enrichment `organism`, from the loaded
 # Ensembl objects (www/EnsemblObjects.RDS): Human for "Human genes
-# (GRCh38.p14)", Mouse otherwise
+# (GRCh38.p14)", Mouse (GRCm39) otherwise
 ensembl_mart <- function(organism){
   slot <- if (organism == "Human genes (GRCh38.p14)") "hsapiens_gene_ensembl" else "mmusculus_gene_ensembl"
   loadedVersion[[slot]]$ensmbl
