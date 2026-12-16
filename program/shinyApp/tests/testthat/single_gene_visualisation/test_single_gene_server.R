@@ -219,7 +219,7 @@ test_that("after a new Dataset version only Go runs again, not a new grouping", 
   })
 })
 
-test_that("the comparison picker says the tests are unadjusted Welch tests and points to Differential (issue 60)", {
+test_that("the comparison picker says the tests are unadjusted Welch tests and points to Differential", {
   ds <- changeable_dataset("Lipidomics")
   testServer(single_gene_visualisation_server, args = list(dataset = ds$handle), {
     data <- ds$handle$processed()

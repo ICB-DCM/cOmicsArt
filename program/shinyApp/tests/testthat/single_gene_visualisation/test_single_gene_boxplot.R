@@ -9,7 +9,7 @@ plotly_texts <- function(plot){
   unlist(lapply(built$x$data, function(trace) if (identical(trace$mode, "text")) trace$text))
 }
 
-test_that("the shown boxplot has the unadjusted Welch p-value of each comparison, labelled so (issue 60)", {
+test_that("the shown boxplot has the unadjusted Welch p-value of each comparison, labelled so", {
   plot <- single_gene_boxplot(
     gene_data, add_testing = TRUE, comparisons = c("A:B", "A:C"),
     selected_gene = "gene", data_stage = "processed", group_by = "group"
@@ -30,7 +30,7 @@ test_that("the boxplot without testing has no p-values", {
   expect_null(plotly_texts(plot))
 })
 
-test_that("a comparison that can't be tested says so instead of p = NA (issue 60)", {
+test_that("a comparison that can't be tested says so instead of p = NA", {
   constant <- data.frame(value = c(rep(1, 4), rep(1, 4)), annotation = factor(rep(c("A", "B"), each = 4)))
   plot <- suppressMessages(single_gene_boxplot(
     constant, add_testing = TRUE, comparisons = "A:B",

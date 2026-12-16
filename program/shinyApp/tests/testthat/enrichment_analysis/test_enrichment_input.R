@@ -146,7 +146,7 @@ test_that("GSEA names a failed translation and stops without a ranking type", {
   expect_error(prepare_gsea_input(transcriptomics(), gsea_params(gse_gene_set_type = NULL), "TMM"), ERROR_INVALID_ANALYSIS, fixed = TRUE)
 })
 
-test_that("the GSEA ranking is compare_groups()'s fold change or statistic (issue 59)", {
+test_that("the GSEA ranking is compare_groups()'s fold change or statistic", {
   # e1: a log10 difference of 1 (log2 fold change 3.32), ratio of the means 2
   values <- rbind(
     ENSG1 = c(0.9, 1, 1.1, 1.9, 2, 2.1),
