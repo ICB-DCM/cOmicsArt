@@ -186,16 +186,5 @@ enrichment_main_ui <- function(ns){
 
 enrichment_ui <- function(id){
   ns <- NS(id)
-
-  tabPanel(
-    title = tagList(tags$span(module_tab_title("enrichment"))),
-    value = module_tab_value("enrichment"),
-    fluid = TRUE,
-    h4(module_title("enrichment")),
-    #########################################
-    # Enrichment
-    #########################################
-    enrichment_sidebar_ui(ns),
-    enrichment_main_ui(ns),
-  )
+  module_tab_panel("enrichment", enrichment_sidebar_ui(ns), enrichment_main_ui(ns))
 }

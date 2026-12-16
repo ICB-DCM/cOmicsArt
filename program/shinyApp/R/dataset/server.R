@@ -1,32 +1,25 @@
 ### Dataset module server
-# Dataset 1 of the single-Dataset app: one long-lived handle whose accessors
-# show the Dataset's Pre-processing run. A successful run replaces it; a
-# confirmed Selection, failed run, new Upload, Clear or gene annotation
-# removes it.
-# Arguments: the returns of upload_server() and selection_server()
-# Runs the Dataset's Pre-processing of the Selection and the analysis modules
-# (ML, Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and
-# Differential Analysis) in the Dataset's namespace; what the analysis modules
-# return is in results(), by module. Each writes its report lines into the
-# Dataset's folder (report_dir()), which the app creates (create_dataset_dir()).
-# Returns the Dataset handle (dataset_handle())
-dataset_server <- function(id, upload, selection){
+# One Dataset of the session (dataset_registry() adds and removes it), named
+# `name`: a handle whose accessors show the Dataset's Pre-processing run of
+# its origin (new_dataset_origin(), fixed for its lifetime). A successful run
+# replaces the run, a failed one removes it.
+# Runs the Dataset's Pre-processing and the analysis modules (ML, Sample
+# Correlation, Single Entity, PCA, Heatmap, Enrichment and Differential
+# Analysis) in the Dataset's namespace; what the analysis modules return is in
+# results(), by module. Each writes its report lines into the Dataset's folder
+# (report_dir(), made by the registry). Shows its analysis tabs while it is
+# pre-processed. Its header shows the open tab's title, e.g. "III. PCA".
+# Returns list(handle, settings): the Dataset handle (dataset_handle()) and
+# its Pre-processing controls (preprocessing_server()'s settings()), what a
+# Dataset from this one starts with
+dataset_server <- function(id, name, origin){
   moduleServer(id, function(input, output, session){
     ds <- reactiveValues(run = NULL, version = 0, results = list())
 
-    # its UI stays in the "Pre-processing" tab of the app
-    preprocessing <- preprocessing_server(
-      "preprocessing",
-      upload = upload$raw,
-      omic_type = upload$omic_type,
-      selected = selection$selected,
-      selection_confirmed = selection$confirmed,
-      upload_done = upload$done,
-      organism = upload$organism
-    )
-    observeEvent(preprocessing$start_discovering(), {
-      guide_startDiscover$init()$start()
-    })
+    output$tab_title <- renderText(module_tab_title(input$tabs %||% DATASET_TABS[1]))
+
+    # its UI is the Dataset's "I. Pre-processing" tab
+    preprocessing <- preprocessing_server("preprocessing", origin = origin, downloads = dataset_downloads(name))
 
     # every change of the Dataset goes through here: the modules' results are
     # of the old run, and the new version tells the modules to clear
@@ -36,14 +29,18 @@ dataset_server <- function(id, upload, selection){
       ds$version <- ds$version + 1
     }
 
-    observeEvent(upload$done(), set_run(NULL))
-    observeEvent(upload$cleared(), set_run(NULL))
-    observeEvent(upload$annotated(), set_run(NULL))
-    observeEvent(selection$confirmed(), set_run(NULL))
     observeEvent(preprocessing$failed(), set_run(NULL))
     observeEvent(preprocessing$result(), set_run(preprocessing$result()))
 
-    handle <- dataset_handle(id, function(name) ds[[name]])
+    handle <- dataset_handle(id, name, function(piece) ds[[piece]])
+
+    # the analysis tabs show while the Dataset is pre-processed; the version
+    # changes once per run or clear, not on every change of the controls
+    # (version 0 at the start hides them, so the Dataset's tab must exist
+    # before dataset_server() starts)
+    observeEvent(ds$version, {
+      if (is.null(handle$processed())) hide_tabs() else show_tabs(handle$omic_type())
+    })
 
     # Analysis modules; each returns a reactive with its results on the
     # current version (NULL or empty when there are none), kept in
@@ -64,6 +61,6 @@ dataset_server <- function(id, upload, selection){
     # reads the genes the Heatmap saved from results()$heatmap
     collect("enrichment", enrichment_server("enrichment", handle))
 
-    handle
+    list(handle = handle, settings = preprocessing$settings)
   })
 }

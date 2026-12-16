@@ -2,13 +2,21 @@
 # Everything that brings data into a session: the four sources, visual
 # inspection, gene annotation, the status box and the Upload's report lines.
 # Returns reactives:
-#   done: a new number after each successful Upload; a failed Upload sets
-#     it back to NULL, so readers req() it for "the last Upload succeeded"
-#   raw: the raw SummarizedExperiment, also after gene annotation
+#   done: a new number after each successful Upload and restore; a failed
+#     Upload sets it back to NULL, so readers req() it for "the last Upload
+#     succeeded"
 #   annotated: counts up after each gene annotation
 #   cleared: counts up when the File Input is cleared
-#   source, omic_type: of the last successful Upload, like raw
-#   organism: the organism of the gene annotation, NULL before one
+#   current: the current Upload as one list(key, source, raw, omic_type,
+#     organism, report), NULL while done is: `raw` the raw
+#     SummarizedExperiment, also after gene annotation, `organism` that of
+#     the gene annotation (NULL before one), `report` the report lines of the
+#     Upload and its gene annotation (also in the session's report; a
+#     Dataset's report starts with them); `key` is new for every Upload and
+#     gene annotation, so Datasets of the same key are of the same data
+# and the function restore(upload, name): makes `upload` (a current() of
+# before, e.g. the Upload of the Dataset `name`) the current Upload again,
+# with a new done
 upload_server <- function(id){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
@@ -16,14 +24,28 @@ upload_server <- function(id){
     # The requested Upload, set on every "Upload new data" / "Upload test
     # data" / "Use the Data": its source and n, which counts up
     commit <- reactiveVal(NULL)
-    # The current Upload, all set together when an Upload succeeds
-    uploaded_from <- reactiveVal(NULL)
-    omic_type <- reactiveVal(NULL)
-    raw <- reactiveVal(NULL)
-    organism <- reactiveVal(NULL)
+    # The current Upload (current() above): set as a whole by a successful
+    # Upload and by restore(); a gene annotation changes some of it
+    # (change_upload()). A failed Upload keeps it but sets done to NULL.
+    uploaded <- reactiveVal(NULL)
+    change_upload <- function(changes) uploaded(modifyList(isolate(uploaded()), changes))
+    raw <- reactive(uploaded()$raw)
+    omic_type <- reactive(uploaded()$omic_type)
+    uploaded_from <- reactive(uploaded()$source)
     done <- reactiveVal(NULL)
     annotated <- reactiveVal(NULL)
     cleared <- reactiveVal(NULL)
+    # counts the Uploads asked for and restored: done's and key's numbers
+    n <- 0
+    next_n <- function(){
+      n <<- n + 1
+      n
+    }
+    # writes `lines` into the session's report and adds them to the Upload's
+    report_upload <- function(lines){
+      for (line in lines) fun_LogIt(session, message = line)
+      change_upload(list(report = c(isolate(uploaded())$report, lines)))
+    }
     vi <- reactiveValues(
       passed = FALSE,                   # Visual inspection passed
       changed = FALSE,                  # Data changed during VI
@@ -33,7 +55,7 @@ upload_server <- function(id){
     data_changed_since_VI <- reactiveVal(TRUE)  # Track if data has changed since last VI
 
     start_upload <- function(source){
-      commit(list(source = source, n = (isolate(commit())$n %||% 0) + 1))
+      commit(list(source = source, n = next_n()))
     }
     reset_file_input <- function(){
       reset("data_matrix1")
@@ -92,11 +114,13 @@ upload_server <- function(id){
     )
 
 ## Gene annotation ----
-    observeEvent(omic_type(),{
-      output$AddGeneSymbols_ui <- NULL
-      output$AddGeneSymbols_organism_ui <- NULL
-
-      if(omic_type() == "Transcriptomics"){
+    # "[optional] Add Annotation" and the gene annotation controls for
+    # Transcriptomics only; set up anew for every Upload (not on a gene
+    # annotation, which keeps the omic type)
+    observeEvent(done(),{
+      transcriptomics <- omic_type() == "Transcriptomics"
+      shinyjs::toggleElement("geneAnno_toggle_button", condition = transcriptomics)
+      if(transcriptomics){
         output$AddGeneSymbols_ui <- renderUI({
           actionButton(
             inputId = ns("AddGeneSymbols"),
@@ -110,6 +134,10 @@ upload_server <- function(id){
           choices = c("Mouse genes (GRCm39)", "Human genes (GRCh38.p14)"),
           selected = "Mouse genes (GRCm39)"
         )})
+      } else {
+        output$AddGeneSymbols_ui <- NULL
+        output$AddGeneSymbols_organism_ui <- NULL
+        shinyjs::hide("geneAnno_toggle")
       }
     })
 
@@ -189,12 +217,10 @@ upload_server <- function(id){
           removeModal()
           return()
         }
-        fun_LogIt(session,
-          message = module_report_line("upload", "Gene Annotation (SYMBOL and gene type) was added")
-        )
-        fun_LogIt(session,
-          message = module_report_line("upload", "chosen Organism: ", input$AddGeneSymbols_organism)
-        )
+        report_upload(c(
+          module_report_line("upload", "Gene Annotation (SYMBOL and gene type) was added"),
+          module_report_line("upload", "chosen Organism: ", input$AddGeneSymbols_organism)
+        ))
 
         output$debug <- renderText({"<font color=\"#00851d\"><b>Added gene annotation</b></font>"})
         # Align the rows based on matching annotation
@@ -224,9 +250,12 @@ upload_server <- function(id){
 
       # edit annotation columns such that if na is present in the row annotation,
       # the na gets replaced by the rowname
-      raw(fill_na_row_annotation(annotated_se))
-
-      organism(input$AddGeneSymbols_organism)
+      # other data than the Datasets of the Upload have: a new key
+      change_upload(list(
+        raw = fill_na_row_annotation(annotated_se),
+        organism = input$AddGeneSymbols_organism,
+        key = paste0("upload_", next_n())
+      ))
       count_up(annotated)
       removeModal()
     })
@@ -653,11 +682,6 @@ upload_server <- function(id){
         ),
         changed_during_vi = vi$changed
       )
-      if(source == "testdata"){
-        fun_LogIt(session,
-          message = paste0("<font color=\"#FF0000\"><b>**Attention** - Test Data set used</b></font>")
-        )
-      }
       # only the last status message is shown
       if(length(upload$messages) > 0){
         upload_status <- tail(upload$messages, 1)
@@ -679,14 +703,18 @@ upload_server <- function(id){
 
       # edit annotation columns such that if na is present in the row annotation,
       # the na gets replaced by the rowname
-      raw(fill_na_row_annotation(upload$se))
-      organism(NULL)
-      omic_type(type)
-      uploaded_from(source)
+      uploaded(list(
+        key = paste0("upload_", commit()$n), source = source,
+        raw = fill_na_row_annotation(upload$se), omic_type = type,
+        organism = NULL, report = NULL
+      ))
       done(commit()$n)
 
       report <- upload_report(source, type, upload_files(), dim(raw()))
-      for(line in report$log) fun_LogIt(session, message = line)
+      report_upload(c(
+        if (source == "testdata") "<font color=\"#FF0000\"><b>**Attention** - Test Data set used</b></font>",
+        report$log
+      ))
       show_toast(
         title = report$toast$title,
         text = report$toast$text,
@@ -697,14 +725,22 @@ upload_server <- function(id){
       output$debug <- renderText(report$status)
     })
 
+    restore <- function(upload, name){
+      uploaded(upload)
+      # "Inspect data" checks the File Input again
+      data_changed_since_VI(TRUE)
+      done(next_n())
+      output$debug <- renderText(paste0(
+        "<font color=\"#00851d\"><b>Back to the Upload of ", name, "</b></font>"
+      ))
+    }
+
     list(
       done = reactive(done()),
-      raw = reactive(raw()),
+      current = reactive(if (!is.null(done())) uploaded()),
+      restore = restore,
       annotated = reactive(annotated()),
-      cleared = reactive(cleared()),
-      source = reactive(uploaded_from()),
-      omic_type = reactive(omic_type()),
-      organism = reactive(organism())
+      cleared = reactive(cleared())
     )
   })
 }

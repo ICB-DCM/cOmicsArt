@@ -1,15 +1,11 @@
 # tests for the Pre-processing module in R/preprocessing/server.R
 lipids <- test_data("Lipidomics")
 
-# The module's arguments for all of `data` after an Upload
+# The module's arguments: the origin of an "Add as Dataset" of all of `data`
 module_args <- function(data, omic_type){
   list(
-    upload = reactive(data),
-    omic_type = reactive(omic_type),
-    selected = reactive(resolve_selection(data, list())),
-    selection_confirmed = reactive(NULL),
-    upload_done = reactive(1),
-    organism = reactive(NULL)
+    origin = new_dataset_origin(resolve_selection(data, list()), test_upload(data, omic_type)),
+    downloads = dataset_downloads(dataset_name(omic_type, 1))
   )
 }
 # testServer on the module after a log10 run of all Lipidomics data, the
@@ -160,12 +156,10 @@ test_that("a failed batch correction counts as a failed run", {
   })
 })
 
-test_that("the result area shows only while there is a run: not after a failed one, a new Upload or Selection", {
+test_that("the result area shows only while there is a run: not after a failed one", {
   shown <- local_shown()
   test_env <- environment()
-  args <- modifyList(module_args(lipids, "Lipidomics"), list(
-    selection_confirmed = reactiveVal(NULL), upload_done = reactiveVal(1)
-  ))
+  args <- module_args(lipids, "Lipidomics")
   testServer(preprocessing_server, args = args, {
     local_session_report(session, test_env)
     session$flushReact()
@@ -187,13 +181,7 @@ test_that("the result area shows only while there is a run: not after a failed o
     expect_null(session$returned$result())
     session$setInputs(filter_threshold = 0)
     session$setInputs(get_preprocessing = 4)
-    args$selection_confirmed(1)
-    session$flushReact()
-    expect_false(shown("data_summary"))
-    session$setInputs(get_preprocessing = 5)
-    args$upload_done(2)
-    session$flushReact()
-    expect_false(shown("data_summary"))
+    expect_true(shown("data_summary"))
   })
 })
 
@@ -267,9 +255,15 @@ test_that("the violin R code draws the colouring the control shows", {
   })
 })
 
-test_that("the R code carries the Upload's organism after a gene annotation", {
+test_that("the downloads are named after the Dataset", {
+  test_log10_run({
+    expect_match(basename(output$rcode_violin), "^cOmicsArt_Lipidomics_1_Preprocessing_ViolinPlot_RCode_")
+  })
+})
+
+test_that("the R code carries the Dataset's organism after a gene annotation", {
   test_env <- environment()
-  args <- modifyList(module_args(lipids, "Lipidomics"), list(organism = reactive("Mouse genes (GRCm39)")))
+  args <- list(origin = test_origin(organism = "Mouse genes (GRCm39)"), downloads = dataset_downloads("Lipidomics_1"))
   testServer(preprocessing_server, args = args, {
     local_session_report(session, test_env)
     session$setInputs(
@@ -290,4 +284,74 @@ test_that("the R code of a run without a batch column keeps the batch_column ent
     expect_null(preprocessing$batch_column)
     expect_rcode_figure(zip, "mean and SD plot")
   })
+})
+
+test_that("the controls start from inherited settings without a run; settings() are the controls", {
+  inherited <- list(
+    processing_type = "Log-Based", preprocessing_procedure = "log2",
+    preprocessing_filtering = "filterPerSample", filter_threshold_samplewise = 7,
+    filter_samplesize = 3, batch_column = "diet", violin_color = "ID"
+  )
+  origin <- modifyList(module_args(lipids, "Lipidomics")$origin, list(preprocessing = inherited))
+  testServer(preprocessing_server, args = list(origin = origin, downloads = dataset_downloads("Lipidomics_1")), {
+    expect_match(output$processing_type_ui$html, '<option value="Log-Based" selected>', fixed = TRUE)
+    session$setInputs(processing_type = "Log-Based")
+    expect_match(output$dynamic_options_ui$html, '<option value="log2" selected>', fixed = TRUE)
+    expect_match(output$dynamic_options_ui$html, '<option value="filterPerSample" selected>', fixed = TRUE)
+    session$setInputs(preprocessing_procedure = "log2", preprocessing_filtering = "filterPerSample")
+    expect_match(output$additional_inputs_filter_ui$html, 'value="7"', fixed = TRUE)
+    expect_match(output$additional_inputs_filter_ui$html, 'value="3"', fixed = TRUE)
+    expect_match(output$batch_effect_ui$html, '<option value="diet" selected>', fixed = TRUE)
+    expect_match(output$violin_color_ui$html, '<option value="ID" selected>', fixed = TRUE)
+    # nothing is run
+    expect_null(session$returned$result())
+
+    session$setInputs(batch_column = "NULL")
+    settings <- session$returned$settings()
+    expect_named(settings, PREPROCESSING_SETTINGS)
+    expect_equal(settings$preprocessing_procedure, "log2")
+    expect_equal(settings$batch_column, "NULL")
+  })
+})
+
+test_that("without inherited settings the controls keep their defaults", {
+  testServer(preprocessing_server, args = module_args(lipids, "Lipidomics"), {
+    expect_match(output$processing_type_ui$html, '<option value="No pre-processing" selected>', fixed = TRUE)
+    session$setInputs(processing_type = "Log-Based")
+    expect_match(output$dynamic_options_ui$html, '<option value="log10" selected>', fixed = TRUE)
+    expect_match(output$batch_effect_ui$html, '<option value="NULL" selected>', fixed = TRUE)
+  })
+})
+
+test_that("PREPROCESSING_SETTINGS are exactly the module's controls", {
+  # the input ids in `html` (selects, number inputs, radio buttons) without
+  # the namespace `prefix`
+  control_ids <- function(html, prefix){
+    ids <- c(
+      regmatches(html, gregexpr('<(select|input)[^>]* id="[^"]+"', html))[[1]],
+      regmatches(html, gregexpr('id="[^"]+" class="form-group shiny-input-radiogroup', html))[[1]]
+    )
+    sub(prefix, "", sub('.*id="([^"]+)".*', "\\1", ids), fixed = TRUE)
+  }
+  ids <- control_ids(as.character(preprocessing_sidebar_ui("p")), "p-")
+  testServer(preprocessing_server, args = module_args(lipids, "Lipidomics"), {
+    prefix <- session$ns("")
+    rendered <- function() unlist(lapply(
+      c("processing_type_ui", "dynamic_options_ui", "additional_inputs_filter_ui",
+        "formula_sub_ui", "batch_effect_ui", "violin_color_ui"),
+      function(output_id) control_ids(as.character(output[[output_id]]$html %||% ""), prefix)
+    ))
+    # every control shows in one of these
+    configs <- list(
+      list(processing_type = "Log-Based", preprocessing_procedure = "log10", preprocessing_filtering = "filterOnly"),
+      list(preprocessing_filtering = "filterPerSample"),
+      list(processing_type = "Omic-Specific", preprocessing_procedure = "vst_DESeq"),
+      list(preprocessing_procedure = "limma_voom")
+    )
+    for (config in configs) {
+      do.call(session$setInputs, config)
+      ids <<- c(ids, tryCatch(rendered(), error = function(e) character()))
+    }
+  })
+  expect_setequal(unique(ids), PREPROCESSING_SETTINGS)
 })

@@ -10,21 +10,10 @@ run_all <- preprocessing_run(all_lipids, "Lipidomics", LOG10)
 # a run on a Selection of the whole Upload, after a gene annotation
 run_two_diets <- preprocessing_run(two_diets, "Lipidomics", LOG10, run = 2, raw = lipids, organism = "Mouse")
 
-# reactiveVals in place of the returns of the Upload and Selection modules,
-# after an Upload of all Lipidomics data. Unless `real_preprocessing`, the
-# Dataset's Pre-processing is a fake whose run the test sets with
-# preprocessing$result() (local_fake_preprocessing()), until `env` ends.
-module_args <- function(real_preprocessing = FALSE, env = parent.frame()){
-  if (!real_preprocessing) local_fake_preprocessing(env)
-  list(
-    upload = list(
-      done = reactiveVal(1), raw = reactiveVal(lipids),
-      omic_type = reactiveVal("Lipidomics"), organism = reactiveVal("Mouse"),
-      annotated = reactiveVal(NULL), cleared = reactiveVal(NULL)
-    ),
-    selection = list(selected = reactiveVal(all_lipids), confirmed = reactiveVal(NULL))
-  )
-}
+# "Add as Dataset" (dataset_args()); `origin(...)` is an "Add as Dataset" of
+# the Lipidomics test data (test_origin())
+module_args <- dataset_args
+origin <- function(...) test_origin("Lipidomics", ...)
 # counts an event reactiveVal up, like count_up() and the buttons do
 fire <- function(event) event((event() %||% 0) + 1)
 
@@ -33,66 +22,64 @@ accessors <- function(handle){
     raw = handle$data("raw"), processed = handle$processed(), deseq = handle$deseq(),
     selection = handle$selection(), preprocessing = handle$preprocessing(),
     omic_type = handle$omic_type(), organism = handle$organism(),
-    name = handle$name(), code_context = handle$code_context()
+    code_context = handle$code_context()
   )
 }
+# Dataset 1's folder in the testServer() session
+folder <- function(session) dataset_dir(session, "dataset_1")
 
 test_that("before a run the Dataset is empty", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
     session$flushReact()
-    handle <- session$returned
-    # the module's id ("1" in the app)
+    handle <- session$returned$handle
+    # the module's id (dataset_<k> in the app) and the registry's name
     expect_equal(handle$id, id)
+    expect_equal(handle$name(), "Lipidomics_1")
     for (value in accessors(handle)) expect_null(value)
     expect_equal(handle$results(), list())
   })
 })
 
-test_that("the Dataset's own Pre-processing run reaches processed()", {
-  test_env <- environment()
-  testServer(dataset_server, args = c(module_args(real_preprocessing = TRUE), id = "dataset_1"), {
-    local_session_report(session, test_env)
-    create_dataset_dir(session, "dataset_1")
-    handle <- session$returned
+# testServer() on Dataset 1 of the origin `added`, with its folder as the
+# registry makes it; `expr` runs in the calling test with `handle` and, unless
+# `fake = FALSE`, the fake Pre-processing (preprocessing$result(run))
+test_added <- function(added, expr, fake = TRUE){
+  expr <- substitute(expr)
+  test_env <- parent.frame()
+  if (fake) local_fake_preprocessing(test_env)
+  eval(bquote(testServer(dataset_server, args = list(id = "dataset_1", name = "Lipidomics_1", origin = .(added)), {
+    local_session_report(session, .(test_env))
+    create_dataset_dir(session, "dataset_1", dataset_report_lines(.(added)))
+    session$flushReact()
+    handle <- session$returned$handle
+    .(expr)
+  })), test_env)
+}
+
+test_that("the Dataset's own Pre-processing runs on its origin and reaches processed()", {
+  test_added(origin(two_diets, organism = "Mouse"), fake = FALSE, {
     session$setInputs(
       `preprocessing-processing_type` = "Log-Based", `preprocessing-preprocessing_procedure` = "log10",
       `preprocessing-preprocessing_filtering` = "filterOnly", `preprocessing-filter_threshold` = 0,
       `preprocessing-batch_column` = "NULL"
     )
     session$setInputs(`preprocessing-get_preprocessing` = 1)
-    expect_equal(assay(handle$processed()), assay(run_data(run_all)))
+    expect_equal(assay(handle$processed()), assay(run_data(run_two_diets)))
     expect_equal(handle$preprocessing()$preprocessing_procedure, "log10")
+    expect_equal(handle$selection(), two_diets$params)
+    expect_equal(handle$organism(), "Mouse")
+    # the whole Upload, so that the R code starts from it
+    expect_equal(handle$code_context()$raw, lipids)
     # its report lines go into the Dataset's report
-    report <- readLines(file.path(report_dir(session), "Report.md"))
+    report <- readLines(file.path(folder(session), "Report.md"))
     expect_true(any(grepl("**Pre-processing** - Procedure: log10", report, fixed = TRUE)))
   })
 })
 
-test_that("a confirmed Selection empties the Dataset; editing the Selection alone doesn't change it", {
-  testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
-    preprocessing$result(run_all)
-    session$flushReact()
-    run_version <- handle$version()
-    fire(selection$confirmed)
-    session$flushReact()
-    for (value in accessors(handle)) expect_null(value)
-    expect_gt(handle$version(), run_version)
-
-    confirmed_version <- handle$version()
-    selection$selected(two_diets)
-    upload$omic_type("Metabolomics")
-    session$flushReact()
-    expect_equal(handle$version(), confirmed_version)
-  })
-})
-
 test_that("a successful run pre-processes the Dataset, a failed one takes it back", {
-  testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
-    fire(selection$confirmed)
-    session$flushReact()
-    confirmed_version <- handle$version()
+  test_added(origin(all_lipids), {
+    added_version <- handle$version()
     preprocessing$result(run_all)
     session$flushReact()
     expect_equal(assay(handle$processed()), assay(run_data(run_all)))
@@ -102,7 +89,7 @@ test_that("a successful run pre-processes the Dataset, a failed one takes it bac
     expect_equal(handle$preprocessing()$preprocessing_procedure, "log10")
     expect_true("batch_column" %in% names(handle$preprocessing()))
     expect_null(handle$preprocessing()$batch_column)
-    expect_gt(handle$version(), confirmed_version)
+    expect_gt(handle$version(), added_version)
     run_version <- handle$version()
 
     fire(preprocessing$failed)
@@ -115,10 +102,8 @@ test_that("a successful run pre-processes the Dataset, a failed one takes it bac
   })
 })
 
-test_that("a run on another Selection replaces the Dataset's run in one step", {
-  testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
-    fire(selection$confirmed)
+test_that("a new run replaces the Dataset's run in one step", {
+  test_added(origin(all_lipids), {
     preprocessing$result(run_all)
     session$flushReact()
     run_version <- handle$version()
@@ -132,54 +117,32 @@ test_that("a run on another Selection replaces the Dataset's run in one step", {
 })
 
 test_that("the Dataset's Upload context is its run's", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
-    # run with another organism than the Upload's now
+    handle <- session$returned$handle
     preprocessing$result(preprocessing_run(all_lipids, "Lipidomics", LOG10, organism = "Human"))
     session$flushReact()
     expect_equal(handle$organism(), "Human")
     expect_equal(handle$omic_type(), "Lipidomics")
-    expect_equal(handle$name(), "Lipidomics")
     expect_equal(handle$selection(), all_lipids$params)
     expect_equal(handle$code_context()$parameters$organism, "Human")
   })
 })
 
-test_that("a new Upload, Clear or gene annotation clears the Dataset", {
-  for (event in c("done", "cleared", "annotated")) {
-    testServer(dataset_server, args = module_args(), {
-      handle <- session$returned
-      fire(selection$confirmed)
-      preprocessing$result(run_all)
-      session$flushReact()
-      run_version <- handle$version()
-      fire(upload[[event]])
-      session$flushReact()
-      for (value in accessors(handle)) expect_null(value)
-      expect_equal(handle$results(), list())
-      expect_gt(handle$version(), run_version)
-    })
-  }
-})
-
 test_that("code_context() is the context of the Dataset's run, none before a run", {
-  testServer(dataset_server, args = module_args(), {
-    handle <- session$returned
-    selection$selected(two_diets)
-    fire(selection$confirmed)
-    session$flushReact()
+  test_added(origin(two_diets), {
     expect_null(handle$code_context())
     preprocessing$result(run_two_diets)
     session$flushReact()
     expect_equal(handle$code_context(), code_context(run_two_diets))
-    # the whole Upload, so that the R code starts from it
     expect_equal(handle$code_context()$raw, lipids)
   })
 })
 
 test_that("fake_dataset() has the accessors of the real handle", {
+  local_fake_preprocessing()
   testServer(dataset_server, args = module_args(), {
-    expect_named(fake_dataset(), names(session$returned))
+    expect_named(fake_dataset(), names(session$returned$handle))
   })
   fake <- fake_dataset()
   expect_equal(fake$omic_type(), "Lipidomics")

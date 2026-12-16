@@ -3,7 +3,7 @@
 # Arguments:
 #   result: reactive, the enrichResult/gseaResult of this gene set or NULL
 #   params: function, the Enrichment's run parameters (parameters$enrichment)
-#   dataset: the Dataset handle, for the R-code download
+#   dataset: the Dataset handle, for the R-code download and the download names
 enrichment_geneset_server <- function(id, result, params, dataset){
   moduleServer(
     id,
@@ -40,7 +40,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # result table, every row in the exports
       output$EnrichmentTable <- DT::renderDataTable({
         res <- req(result())
-        results_datatable(res@result, download_name("enrichment", NULL, item))
+        results_datatable(res@result, dataset$download_name("enrichment", NULL, item))
       }, server = FALSE)
 
       # download R Code for further plotting
@@ -57,7 +57,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       # Saving Plot
       output$SavePlot <- downloadHandler(
         filename = function() {
-          download_name("enrichment", input$file_ext, item)
+          dataset$download_name("enrichment", input$file_ext, item)
         },
         content = function(file){
           ggsave(
@@ -72,7 +72,7 @@ enrichment_geneset_server <- function(id, result, params, dataset){
       observeEvent(input$only2Report,{
         res <- req(result())
         notificationID <- showNotification(ui = "Saving to Report...",duration = 0)
-        tmp_filename <- file.path(getwd(), report_dir(session), paste(id,Sys.time(),".png",sep="_"))
+        tmp_filename <- report_file(session, paste(id,Sys.time(),".png",sep="_"))
         ggsave(
           filename = tmp_filename,
           plot = figure(),
@@ -264,7 +264,7 @@ enrichment_server <- function(id, dataset){
         if (params$ora_or_gse == "OverRepresentation_Analysis") {
           params$UniverseOfGene <- input$UniverseOfGene %||% "default"
           # Ensembl IDs of the background; "before pre-processing" is the
-          # Selection (see .scratch/discussion_necessary)
+          # Selection
           params["universe"] <- list(switch(
             params$UniverseOfGene,
             after_pre_process = rownames(data),

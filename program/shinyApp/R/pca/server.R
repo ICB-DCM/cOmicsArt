@@ -248,7 +248,7 @@ pca_server <- function(id, dataset){
         "pca", plot$item, plot$pipeline,
         params = function() result$get()$params
       )
-      output[[plot$save]] <- plot_download(
+      output[[plot$save]] <- dataset$plot_download(
         "pca", plot$item,
         ext = reactive(input[[plot$ext]]),
         save = function(file, device) ggsave(filename = file, plot = plot$plot(), device = device),
