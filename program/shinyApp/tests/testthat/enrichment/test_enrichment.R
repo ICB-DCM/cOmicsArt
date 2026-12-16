@@ -2,7 +2,7 @@
 test_that("translation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
-    "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
+    "the old translate_genes_enrichment() signature"
   ))
   # create test data
   data <- list(
@@ -55,7 +55,7 @@ test_that("translation works", {
 test_that("check annotation works", {
   skip(paste(
     "Stale: written for the pre-SummarizedExperiment list data model and",
-    "the old translate_genes_enrichment() signature. Found by Phase 0a, see coupling-inventory"
+    "the old translate_genes_enrichment() signature"
   ))
   # create test data
   data <- list(
