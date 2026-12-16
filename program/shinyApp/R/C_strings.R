@@ -53,6 +53,6 @@ ERROR_NO_HEATMAP_GENES <- "No heatmap genes provided for enrichment analysis"
 ERROR_HEATMAP_IN_APP <- "Change to 'Heatmap' tab, produce a heatmap and save the genes to use for enrichment analysis via button below the plot."
 
 # --- Report Strings ---
-SAVE_EDITED_HTML <- paste(readLines("R/report_generation/download_updated_report.html"), collapse = "\n")
-NOTES_BASE_HTML <- paste(readLines("R/report_generation/notes_per_plot.html"), collapse = "\n")
+SAVE_EDITED_HTML <- paste(readLines("R/report/download_updated_report.html"), collapse = "\n")
+NOTES_BASE_HTML <- paste(readLines("R/report/notes_per_plot.html"), collapse = "\n")
 

@@ -68,24 +68,24 @@ test_that("every script ends by showing its plot", {
     last <- PIPELINES[[name]][[length(PIPELINES[[name]])]]
     expect(!is.null(last$plot_name), paste0(name, ": ", last$name, " has no plot_name"))
   }
-  par <- list(SigAna = list(
+  par <- list(differential = list(
     comparisons_to_visualize = "a:b", visualization_method = "UpSet",
     significance_level = 0.05, sig_to_look_at = "Significant"
   ))
   script <- create_function_script(
-    plot_significant_results_info, par = par, section = "SigAna",
+    plot_significant_results_info, par = par, section = "differential",
     path_to_util = withr::local_tempfile()
   )
   expect_match(script, "\nsig_ana_plot\\s*$")
 })
 
 test_that("Differential tests the stage's data and DESeq2 object the script left behind", {
-  par <- list(SigAna = list(
+  par <- list(differential = list(
     comparisons = "a:b", compare_within = "condition",
     test_method = "T-Test", padjust_method = "BH"
   ))
   script <- create_function_script(
-    performSigAnalysis_info, par = par, section = "SigAna",
+    perform_differential_analysis_info, par = par, section = "differential",
     path_to_util = withr::local_tempfile()
   )
   expect_match(script, "data = data,", fixed = TRUE)
@@ -98,9 +98,9 @@ test_that("Differential tests the stage's data and DESeq2 object the script left
 })
 
 test_that("a function without input mapping is called with its parameters (ORA's ora_genes())", {
-  par <- list(Enrichment = list(ora_gene_set_type = "heatmap_genes", uploaded_gene_set = NULL, heatmap_genes = "ENSG1"))
+  par <- list(enrichment = list(ora_gene_set_type = "heatmap_genes", uploaded_gene_set = NULL, heatmap_genes = "ENSG1"))
   script <- create_function_script(
-    ora_genes_info, par = par, section = "Enrichment", path_to_util = withr::local_tempfile()
+    ora_genes_info, par = par, section = "enrichment", path_to_util = withr::local_tempfile()
   )
   expect_match(
     script,

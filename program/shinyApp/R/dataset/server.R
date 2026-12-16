@@ -6,7 +6,7 @@
 # Arguments: the returns of upload_server(), selection_server() and
 #   preprocessing_server()
 # Runs the analysis modules that are already on the handle (so far ML,
-# Sample Correlation, Single Gene, PCA, Heatmap, Enrichment and Differential Analysis) in
+# Sample Correlation, Single Entity, PCA, Heatmap, Enrichment and Differential Analysis) in
 # the Dataset's namespace; what they return is in results(), by module.
 # Returns the Dataset handle (dataset_handle())
 dataset_server <- function(id, upload, selection, preprocessing){
@@ -40,14 +40,14 @@ dataset_server <- function(id, upload, selection, preprocessing){
         ds$results <- results
       }, ignoreNULL = FALSE)
     }
-    collect("ml", ml_classification_Server("ml_classification", handle))
+    collect("ml", ml_server("ml", handle))
     collect("sample_correlation", sample_correlation_server("sample_correlation", handle))
-    collect("single_gene", single_gene_visualisation_server("single_gene_visualisation", handle))
-    collect("pca", pca_Server("pca", handle))
+    collect("single_entity", single_entity_server("single_entity", handle))
+    collect("pca", pca_server("pca", handle))
     collect("heatmap", heatmap_server("heatmap", handle))
-    collect("differential", significance_analysis_server("differential", handle))
+    collect("differential", differential_server("differential", handle))
     # reads the genes the Heatmap saved from results()$heatmap
-    collect("enrichment", enrichment_analysis_Server("enrichment_analysis", handle))
+    collect("enrichment", enrichment_server("enrichment", handle))
 
     handle
   })

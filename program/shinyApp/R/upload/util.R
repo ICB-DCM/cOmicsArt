@@ -410,13 +410,13 @@ correct_upload_names <- function(Matrix, sample_table, annotation_rows){
 
     allIdx_changes <- sort(unique(c(idxTochange_space,idxTochange)))
 
-    oldnames_entitie <- rownames(old_annotation_rows)[allIdx_changes]
-    newNames_entitie <- rownames(annotation_rows)[allIdx_changes]
-    info_snippet_entitie <- paste0("Changes: <br> Entitie Table: Number of rownames changed: ",length(oldnames_entitie),"<br>",
-             " e.g. oldnames " ,paste0(head(oldnames_entitie,3), collapse = ","),"<br>",
-             " changed to ",paste0(head(newNames_entitie,3), collapse = ","),"<br>")
+    oldnames_entity <- rownames(old_annotation_rows)[allIdx_changes]
+    newnames_entity <- rownames(annotation_rows)[allIdx_changes]
+    info_snippet_entity <- paste0("Changes: <br> Entity Table: Number of rownames changed: ",length(oldnames_entity),"<br>",
+             " e.g. oldnames " ,paste0(head(oldnames_entity,3), collapse = ","),"<br>",
+             " changed to ",paste0(head(newnames_entity,3), collapse = ","),"<br>")
   }else{
-    info_snippet_entitie <- ""
+    info_snippet_entity <- ""
   }
   list(
     matrix = Matrix,
@@ -426,7 +426,7 @@ correct_upload_names <- function(Matrix, sample_table, annotation_rows){
       matrix_rows = info_snippet_matrix_row,
       matrix_columns = info_snippet_matrix_column,
       sample_table = info_snippet_sample,
-      annotation_rows = info_snippet_entitie
+      annotation_rows = info_snippet_entity
     )
   )
 }
@@ -438,9 +438,9 @@ correct_upload_names <- function(Matrix, sample_table, annotation_rows){
 # dims: dim() of the raw data
 upload_report <- function(source, omic_type, files, dims){
   log <- c(
-    "## Data Selection {.tabset .tabset-fade}",
+    report_heading("Data Selection"),
     "### Info",
-    paste0("**DataInput** - Uploaded Omic Type: ", omic_type)
+    module_report_line("upload", "Uploaded Omic Type: ", omic_type)
   )
   if(source == "testdata"){
     return(list(
@@ -456,12 +456,12 @@ upload_report <- function(source, omic_type, files, dims){
     file_input = list(
       "Data Matrix" = files$matrix,
       "Sample Annotation" = files$sample_table,
-      "Entitie Annotation" = files$row_annotation
+      "Entity Annotation" = files$row_annotation
     ),
     metadata = list(
       "Data Matrix" = files$metadata_matrix,
       "Sample Annotation" = files$metadata_sheet,
-      "Entitie Annotation" = files$metadata_row_annotation
+      "Entity Annotation" = files$metadata_row_annotation
     ),
     precompiled = list("Precompiled Data" = files$precompiled),
     VI_data = list()
@@ -477,13 +477,13 @@ upload_report <- function(source, omic_type, files, dims){
   }
   log <- c(log, switch(source,
     precompiled = paste0(
-      "**DataInput** - The used data was precompiled. Filename: \n\t",
+      module_report_line("upload", "The used data was precompiled. Filename: \n\t"),
       files$precompiled$name
     ),
-    VI_data = "**DataInput** - The used data was uploaded for visual inspection and changed within.",
+    VI_data = module_report_line("upload", "The used data was uploaded for visual inspection and changed within."),
     c(
       paste0("The following data was used: \n\t", paste(used_names, collapse = "\n\t")),
-      paste0("**DataInput** - The raw data dimensions are: ", paste0(dims, collapse = ", "))
+      module_report_line("upload", "The raw data dimensions are: ", paste0(dims, collapse = ", "))
     )
   ))
   list(

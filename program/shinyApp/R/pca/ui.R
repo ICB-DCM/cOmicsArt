@@ -1,12 +1,12 @@
-pca_sidebar_panel <- function(ns){
+pca_sidebar_ui <- function(ns){
   sidebarPanel(
     id = ns("sidebar"),
-    class = "sidebar-pca",
+    class = module_sidebar_class("pca"),
     #########################################
     # explorative analysis
     # PCA
     #########################################
-    h4("Explorative Analysis") %>% helper(type = "markdown", content = "PCA_Choices"),
+    h4("Explorative Analysis") %>% helper(type = "markdown", content = module_help("pca", "choices")),
     uiOutput(outputId = ns("UseBatch_ui")),
     ### data selection
     switchInput(
@@ -59,13 +59,13 @@ pca_sidebar_panel <- function(ns){
       choices = c("Yes" = TRUE, "No" = FALSE),
       selected = TRUE
     ),
-    uiOutput(outputId = ns("entitie_anno_ui")),
+    uiOutput(outputId = ns("entity_anno_ui")),
     hr(style = "border-top: 1px dashed #000000;")
   )
 }
 
 
-pca_main_panel <- function(ns){
+pca_main_ui <- function(ns){
   mainPanel(
     id = ns("main_panel"),
     textOutput(outputId = ns("PCA_Info"), container = pre),
@@ -85,7 +85,7 @@ pca_main_panel <- function(ns){
               inputId = ns("only2Report_pca"),
               label = "Send only to Report"
             )
-          ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+          ) %>% helper(type = "markdown", content = shared_help("downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -132,7 +132,7 @@ pca_main_panel <- function(ns){
               label = "Notes:",
               placeholder = NOTES_PlACEHOLDER,
               width = "1000px"
-            ) %>% helper(type = "markdown", content = "TakingNotesMD_help"),
+            ) %>% helper(type = "markdown", content = shared_help("notes")),
             helpText(NOTES_HELP)),
             NULL
           ),
@@ -170,7 +170,7 @@ pca_main_panel <- function(ns){
               label = "Send only to Report",
               class = "btn-info"
             )
-          ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+          ) %>% helper(type = "markdown", content = shared_help("downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -237,7 +237,7 @@ pca_main_panel <- function(ns){
               label = "Send only to Report",
               class = "btn-info"
             )
-          ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+          ) %>% helper(type = "markdown", content = shared_help("downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -294,7 +294,7 @@ pca_main_panel <- function(ns){
               label = "Send only to Report",
               class = "btn-info"
             )
-          ) %>% helper(type = "markdown", content = "SampleCorr_Downloads"),
+          ) %>% helper(type = "markdown", content = shared_help("downloads")),
           splitLayout(
             style = "border: 1px solid silver:",
             cellWidths = c("70%", "30%"),
@@ -340,16 +340,16 @@ pca_main_panel <- function(ns){
 }
 
 
-pca_UI <- function(id){
+pca_ui <- function(id){
   ns <- NS(id)
 
   tabPanel(
-    title = tagList(tags$span("4. PCA")),
-    value = "PCA",
+    title = tagList(tags$span(module_tab_title("pca"))),
+    value = module_tab_value("pca"),
     id = ns("tab"),
     fluid = T,
-    h4("PCA"),
-    pca_sidebar_panel(ns),
-    pca_main_panel(ns),
+    h4(module_title("pca")),
+    pca_sidebar_ui(ns),
+    pca_main_ui(ns),
   )
 }

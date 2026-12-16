@@ -23,7 +23,7 @@ code_context <- function(run){
 # the Upload (`context$raw`, see code_context()) as csv files, Code.R running
 # `pipeline` from `data_stage` (see DATA_STAGES), util.R and Data.rds with
 # the context's parameters and the module's own `params` under its
-# `section`, e.g. "PCA" (none for a NULL `section`). `extra_files` are
+# `section`, e.g. "pca" (none for a NULL `section`). `extra_files` are
 # copied in, named as in the zip.
 rcode_zip <- function(
   file, context, pipeline, section = NULL, params = NULL,
@@ -49,12 +49,12 @@ rcode_zip <- function(
   zip::zip(zipfile = file, files = dir(dir), root = dir)
 }
 
-# The downloadHandler of an R-code zip, named download_name(`tab`, "rcode",
-# `item`); `write_zip(file)` writes it (rcode_zip()) behind the loading
-# screen.
-rcode_download <- function(tab, item = NULL, write_zip){
+# The downloadHandler of an R-code zip of the module `module` (an id of
+# MODULES), named download_name(`module`, "rcode", `item`); `write_zip(file)`
+# writes it (rcode_zip()) behind the loading screen.
+rcode_download <- function(module, item = NULL, write_zip){
   downloadHandler(
-    filename = function() download_name(tab, "rcode", item),
+    filename = function() download_name(module, "rcode", item),
     content = function(file) with_loading(write_zip(file)),
     contentType = "application/zip"
   )

@@ -76,7 +76,7 @@ prepare_coloring_pca <- function(pcaData, coloring_option) {
 }
 
 pca_loadings <- function(
-  pca, x_axis, y_axis, show_loadings = TRUE, entitie_anno = NULL, data = NULL
+  pca, x_axis, y_axis, show_loadings = TRUE, entity_anno = NULL, data = NULL
 ) {
   # Calculate the loadings of the PCA and add annotation
   # Parameters:
@@ -84,7 +84,7 @@ pca_loadings <- function(
   #   x_axis: str, Name of the x-axis
   #   y_axis: str, Name of the y-axis
   #   show_loadings: bool, whether to show the loadings
-  #   entitie_anno: str, name of the column in the data to take annotation from
+  #   entity_anno: str, name of the column in the data to take annotation from
   #   data: data.frame, data to take annotation from
   # Returns:
   #   loadings: a ggplot geom_segment object to add to the plot | NULL
@@ -120,10 +120,10 @@ pca_loadings <- function(
   loadings$global_ID <- rownames(loadings)
   loadings$chosenAnno <- rownames(loadings)
 
-  if (!is.null(entitie_anno) && !is.null(data)) {
+  if (!is.null(entity_anno) && !is.null(data)) {
     loadings$chosenAnno <- factor(
-      make.unique(as.character(rowData(data)[rownames(loadings), entitie_anno])),
-      levels = make.unique(as.character(rowData(data)[rownames(loadings), entitie_anno]))
+      make.unique(as.character(rowData(data)[rownames(loadings), entity_anno])),
+      levels = make.unique(as.character(rowData(data)[rownames(loadings), entity_anno]))
     )
   }
   # Return geom_segment layer for adding to plots
