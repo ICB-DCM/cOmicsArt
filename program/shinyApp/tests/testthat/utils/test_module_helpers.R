@@ -120,41 +120,86 @@ test_that("try_run() returns the value, or NULL with an error modal after the pr
   expect_equal(waiter$calls$hide, 1)
 })
 
-# a module with nothing but a report button
-report_module <- function(id, save, info, notes = NULL, snippet = NULL){
+test_that("a report section's title is the module's title and the item's label", {
+  expect_equal(report_section_title("pca"), "PCA")
+  expect_equal(report_section_title("pca", "Scree"), "PCA - Scree")
+  expect_equal(report_section_title("pca", "LoadingsMatrix"), "PCA - Loadings Matrix")
+  expect_equal(report_section_title("ml", "SVM"), "ML Classification - SVM")
+  # a label where the item reads badly
+  expect_equal(report_section_title("ml", "KMeans", "k-means Clustering"), "ML Classification - k-means Clustering")
+})
+
+# a module with nothing but a report button: plot_report() of the PCA's
+# `item`
+report_module <- function(id, item, save, info, details = NULL, notes = NULL, snippet = NULL){
   moduleServer(id, function(input, output, session){
-    observeEvent(input$report, plot_report(session, "My Plot", "my_plot_", save, info, notes, snippet))
+    observeEvent(input$report, plot_report(
+      session, "pca", item, save, info, details = details, notes = notes, snippet = snippet
+    ))
   })
 }
 
-test_that("plot_report() writes the image and the section: Info, image, notes, snippet", {
+test_that("plot_report() writes the image and the section: Info, details, image, notes, snippet", {
   test_env <- environment()
   saved <- NULL
   testServer(report_module, args = list(
-    save = function(file) saved <<- file, info = c("line 1", "line 2"),
-    notes = "my notes", snippet = "the snippet"
+    item = "Scree", save = function(file) saved <<- file, info = c("line 1", "line 2"),
+    details = c("#### a table", "<table></table>"), notes = "my notes", snippet = "the snippet"
   ), {
     report <- local_session_report(session, test_env)
     session$setInputs(report = 1)
-    expect_match(saved, paste0("/www/", session$token, "/my_plot_.*\\.png$"))
+    # named like the plot's download
+    expect_match(basename(saved), "^cOmicsArt_PCA_Scree_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.png$")
+    expect_equal(dirname(saved), file.path(app_dir, "www", session$token))
     lines <- strsplit(report(), "\n")[[1]]
     lines <- lines[lines != ""]
-    expect_equal(lines[1:5], c(
-      "## My Plot {.tabset .tabset-fade}", "### Info", "line 1", "line 2",
-      paste0("![My Plot](", saved, ")")
+    expect_equal(lines[1:7], c(
+      "## PCA - Scree {.tabset .tabset-fade}", "### Info",
+      "**PCA** - line 1", "**PCA** - line 2",
+      "#### a table", "<table></table>",
+      paste0("![PCA - Scree](", saved, ")")
     ))
     expect_match(report(), "my notes", fixed = TRUE)
     expect_equal(tail(lines, 2), c("### Publication Snippet", "the snippet"))
   })
 })
 
-test_that("plot_report() leaves out the notes and the snippet without them", {
+test_that("plot_report() of the module's main plot: the module's title; no notes or snippet without them", {
   test_env <- environment()
-  testServer(report_module, args = list(save = function(file) NULL, info = "line"), {
+  testServer(report_module, args = list(item = NULL, save = function(file) NULL, info = "line"), {
     report <- local_session_report(session, test_env)
     session$setInputs(report = 1)
     expect_false(grepl("Publication Snippet", report(), fixed = TRUE))
-    expect_match(report(), "^## My Plot")
+    expect_match(report(), "^## PCA \\{")
+    expect_match(report(), "![PCA](", fixed = TRUE)
+  })
+})
+
+test_that("a second report image of the same second gets its own file", {
+  test_env <- environment()
+  testServer(function(id) moduleServer(id, function(input, output, session) NULL), {
+    local_session_report(session, test_env)
+    rlang::local_bindings(download_name = function(...) "cOmicsArt_PCA_Scree_time.png", .env = environment(report_image_file))
+    first <- report_image_file(session, "pca", "Scree")
+    expect_equal(basename(first), "cOmicsArt_PCA_Scree_time.png")
+    file.create(first)
+    second <- report_image_file(session, "pca", "Scree")
+    expect_equal(basename(second), "cOmicsArt_PCA_Scree_time_2.png")
+    file.create(second)
+    expect_equal(basename(report_image_file(session, "pca", "Scree")), "cOmicsArt_PCA_Scree_time_3.png")
+  })
+})
+
+test_that("report_section() without an image or info writes the heading, Info and snippet only", {
+  test_env <- environment()
+  testServer(function(id) moduleServer(id, function(input, output, session) NULL), {
+    report <- local_session_report(session, test_env)
+    report_section(session, "enrichment", info = character(), snippet = "the snippet")
+    lines <- strsplit(report(), "\n")[[1]]
+    expect_equal(lines[lines != ""], c(
+      "## Enrichment Analysis {.tabset .tabset-fade}", "### Info",
+      "### Publication Snippet", "the snippet"
+    ))
   })
 })
 
