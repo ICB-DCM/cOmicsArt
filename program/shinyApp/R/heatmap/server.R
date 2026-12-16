@@ -185,7 +185,6 @@ heatmap_server <- function(id, dataset){moduleServer(
         return()
       }
       selection <- list(selected = selected, data = data, params = params)
-      # entity_selection() gives NULL without annotation or groups
       if (is.null(selected) || nrow(selected) < 2){
         info_text(paste0("The selection results in fewer than two rows. Please revise to have at least two. For a single entity check out the tab ", module_title("single_entity"), "."))
       } else if (nrow(selected) > 100) {
