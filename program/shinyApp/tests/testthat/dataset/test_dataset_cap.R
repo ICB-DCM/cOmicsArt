@@ -101,3 +101,18 @@ test_that("the Datasets a request replaces don't count", {
     expect_equal(seen$modals, 1)
   })
 })
+
+test_that("Cancel lets go of the waiting origin, and so does the stream once it passed one on", {
+  test_cap({
+    request("a")
+    session$setInputs(cancel = 1)
+    # a late "Add anyway" finds no waiting origin
+    session$setInputs(add_anyway = 1)
+    expect_length(added, 0)
+    request("b")
+    session$setInputs(add_anyway = 2)
+    expect_equal(added, list("b"))
+    session$flushReact()
+    expect_null(session$returned())
+  })
+})

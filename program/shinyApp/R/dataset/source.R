@@ -28,7 +28,7 @@ dataset_source_modal <- function(ns, others){
     )),
     dont_show_input(ns, skipped = " (Keep both)"),
     footer = tagList(
-      modalButton("Cancel"),
+      actionButton(ns("cancel"), "Cancel"),
       actionButton(ns("keep"), "Keep both"),
       actionButton(ns("replace_ticked"), "Replace", class = "btn-danger")
     )
@@ -76,6 +76,10 @@ dataset_source_server <- function(id, datasets, requested){
     }
     observeEvent(input$replace_ticked, answer(input$replace %||% character(0)))
     observeEvent(input$keep, answer(character(0)))
+    observeEvent(input$cancel, {
+      removeModal()
+      pending <<- NULL
+    })
 
     passed$event
   })
