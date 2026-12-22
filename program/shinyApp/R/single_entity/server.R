@@ -221,18 +221,18 @@ single_entity_server <- function(id, dataset){
         res <- req(result$get())
         params <- res$params
         plot_report(
-          session, module_title("single_entity"), "Single_Entity_Boxplots_",
+          session, "single_entity",
           save = function(file) ggsave(filename = file, plot = drawing()$plot, device = "png"),
           info = c(
-            module_report_line("single_entity", "The following single entity was plotted: ", params$selected_gene),
-            module_report_line("single_entity", "Values shown are: ", data_stage_label(params$data_stage)),
-            module_report_line(
-              "single_entity", "Values are grouped for all levels within: ", params$group_by,
+            paste0("The following single entity was plotted: ", params$selected_gene),
+            paste0("Values shown are: ", data_stage_label(params$data_stage)),
+            paste0(
+              "Values are grouped for all levels within: ", params$group_by,
               " (", paste0(levels(res$gene_data$annotation), collapse = ";"), ")"
             ),
             if (isTRUE(params$add_testing)) c(
-              module_report_line("single_entity", "Test for differences: Welch t-test, unadjusted p-values"),
-              module_report_line("single_entity", "pairwise tested")
+              "Test for differences: Welch t-test, unadjusted p-values",
+              "pairwise tested"
             )
           ),
           notes = input$NotesSingleEntity,

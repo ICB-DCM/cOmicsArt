@@ -191,14 +191,14 @@ ml_server <- function(id, dataset){
     observeEvent(input$only2Report_cluster, {
       params <- req(kmeans_result$get())$params
       plot_report(
-        session, paste(module_title("ml"), "- k-means Clustering"), "KMeans_Clustering_",
+        session, "ml", "KMeans", label = "k-means Clustering",
         save = function(file) save_report_plot(file, cluster_plot()),
         info = c(
-          module_report_line("ml", "k-means Clustering - Number of clusters: k=", params$k_clusters),
-          if (params$filter_genes_unsupervised) module_report_line("ml",
+          paste0("k-means Clustering - Number of clusters: k=", params$k_clusters),
+          if (params$filter_genes_unsupervised) paste0(
             "k-means - Filtered to top ", params$n_genes_unsupervised, " variable genes"
           ),
-          if (!is.null(run_overlay())) module_report_line("ml", "k-means - Overlay condition: ", run_overlay())
+          if (!is.null(run_overlay())) paste0("k-means - Overlay condition: ", run_overlay())
         )
       )
     })
@@ -220,13 +220,13 @@ ml_server <- function(id, dataset){
       svm <- req(svm_result$get())
       params <- svm$params
       plot_report(
-        session, paste(module_title("ml"), "- SVM"), "SVM_Classification_",
+        session, "ml", "SVM",
         save = function(file) save_report_plot(file, svm_plot()),
         info = c(
-          module_report_line("ml", "SVM Classification - Predicting: ", params$condition_column_supervised),
-          module_report_line("ml", "SVM - Training accuracy: ", round(svm$accuracy * 100, 1), "%"),
-          module_report_line("ml", "SVM - Note: This is training accuracy only (no validation). Results are exploratory."),
-          if (params$filter_genes_supervised) module_report_line("ml",
+          paste0("SVM Classification - Predicting: ", params$condition_column_supervised),
+          paste0("SVM - Training accuracy: ", round(svm$accuracy * 100, 1), "%"),
+          "SVM - Note: This is training accuracy only (no validation). Results are exploratory.",
+          if (params$filter_genes_supervised) paste0(
             "SVM - Filtered to top ", params$n_genes_supervised, " variable genes"
           )
         )

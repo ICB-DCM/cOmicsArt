@@ -559,11 +559,11 @@ preprocessing_log_lines <- function(params, data_dim){
   if (procedure == "vst_DESeq") {
     procedure <- paste0(procedure, " ~ ", paste(params$deseq_factors, collapse = " + "))
   }
-  module_report_line("preprocessing", c(
+  c(
     "Always done: removal of all entities which are constant over all samples",
     paste0("Filtering: ", filtering),
     paste0("Procedure: ", procedure),
     if (!is.null(params$batch_column)) paste0("Batch Effect Correction: ", params$batch_column),
     paste0("The resulting dimensions are: ", paste0(data_dim, collapse = ", "))
-  ))
+  )
 }
