@@ -20,12 +20,12 @@ clean_citation <- function(citation) {
 # The Upload and the Selection: `raw` is the uploaded data, `selection` is
 # the Selection's params (resolve_selection()), `organism` the organism of the gene
 # annotation (NULL if none was added)
-snippet_dataInput <- function(raw, selection, omic_type, organism = NULL){
+snippet_selection <- function(raw, selection, omic_type, organism = NULL){
   snippet <- 
     paste0("The data was uploaded to cOmicsART (v. ", VERSION,") a webapp to perform explorative and statistical analysis with seamless integration to R (Seep et. al. 2024). ",
            "The webapp is majorly built with the shiny package (v. ",packageVersion("shiny"),") (",print(clean_citation(citation('shiny')), style = "text"),"). ",
            "It is currently running on R (v. ", R.version$major, ".", R.version$minor, ") (", print(clean_citation(citation('base')), style = "text"),"). ",
-           "Unless otherwise stated, all visulaizations were created using the ggplot2 package (v. ",packageVersion("ggplot2"),") (",print(clean_citation(citation('ggplot2')), style = "text"),"). ",
+           "Unless otherwise stated, all visualisations were created using the ggplot2 package (v. ",packageVersion("ggplot2"),") (",print(clean_citation(citation('ggplot2')), style = "text"),"). ",
            "The ", omic_type ," data was uploaded with the original dimensions of ", dim(raw)[1], " features and ", dim(raw)[2], " samples. ",
            if(!is.null(organism)){
              paste0("Gene annotation was added using the ",organism ," mart from Ensembl implemented within the biomaRt package 
@@ -99,31 +99,31 @@ snippet_preprocessing <- function(
   return(snippet)
 }
   
-snippet_sampleCorr <- function(
+snippet_sample_correlation <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The correlation between samples was calculated using the ", params$SampleCorr$correlation_method, " method. ")
+  snippet <- paste0(snippet, "The correlation between samples was calculated using the ", params$sample_correlation$correlation_method, " method. ")
   snippet <- paste0(snippet, "The resulting correlation matrix was visualized using the pheatmap package", "(v. ",packageVersion("pheatmap"),") (",print(clean_citation(citation('pheatmap')), style = "text"),"). ")
   snippet <- paste0(snippet, "The correlation matrix was clustered with the complete linkage method using correlation distance. ")
   return(snippet)
 }
   
   
-snippet_PCA <- function(
+snippet_pca <- function(
     data,
     params
 ){
   #ifelse(input$Show_loadings == "Yes",fun_LogIt(message = paste0("PCA - Number of top Loadings added: ", length(TopK))),print(""))
   snippet <- c()
-  centering <- if (isTRUE(params$PCA$scale_data)) "centered and scaled" else "centered"
+  centering <- if (isTRUE(params$pca$scale_data)) "centered and scaled" else "centered"
   snippet <- paste0(snippet, "Principal component analysis (PCA) was performed on the ", centering, " data, implemented within the stats package (v.",packageVersion("stats"),") (",print(clean_citation(citation('stats')), style = "text"),"). ")
-  snippet <- paste0(snippet,  if(isTRUE(params$PCA$show_loadings)){"The top 5 loadings were identified based on the largest Euclidean distances spanned by any two loading vectors. "})
+  snippet <- paste0(snippet,  if(isTRUE(params$pca$show_loadings)){"The top 5 loadings were identified based on the largest Euclidean distances spanned by any two loading vectors. "})
   return(snippet)
 }
 
-snippet_PCAscree <- function(
+snippet_pca_scree <- function(
     data,
     params
 ){
@@ -132,30 +132,30 @@ snippet_PCAscree <- function(
   return(snippet)
 }
 
-snippet_PCAloadings <- function(
+snippet_pca_loadings <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The top ",params$PCA$n_top," positive loadings and the top ",params$PCA$n_bottom," negative loadings were seleceted to assess an entities' impact on the principal components. ")
+  snippet <- paste0(snippet, "The top ",params$pca$n_top," positive loadings and the top ",params$pca$n_bottom," negative loadings were selected to assess an entities' impact on the principal components. ")
   return(snippet)
 }
 
-snippet_PCAloadingsMatrix <- function(
+snippet_pca_loadings_matrix <- function(
     data,
     params
 ){
   snippet <- c()
-  snippet <- paste0(snippet, "The loadings matrix was created by taking all absolute loading values higher than ",params$PCA$cutoff ," into account for the first ",params$PCA$n_pcs," PCs. ")
-  snippet <- paste0(snippet, "The resulting matrix allows a visual assessment of the impact of each entity accross multiple principal components. ")
+  snippet <- paste0(snippet, "The loadings matrix was created by taking all absolute loading values higher than ",params$pca$cutoff ," into account for the first ",params$pca$n_pcs," PCs. ")
+  snippet <- paste0(snippet, "The resulting matrix allows a visual assessment of the impact of each entity across multiple principal components. ")
   return(snippet)
 }
   
-snippet_SigAna <- function(
+snippet_differential <- function(
     data,
     params
 ){
-  par <- params$SigAna
+  par <- params$differential
   snippet <- c()
   if (identical(par$method, "DESeq2")) {
     snippet <- paste0(snippet, "Differential expression analysis was performed using the DESeq2 package (v. ", packageVersion("DESeq2"), ") (", print(clean_citation(citation('DESeq2')), style = "text"), "). ")
@@ -188,48 +188,48 @@ snippet_heatmap <- function(
 ){
   snippet <- c()
   # General heatmap construction details
-  if(params$Heatmap$selection_type == "all"){
+  if(params$heatmap$selection_type == "all"){
     snippet <- paste0(snippet, "All entities were used for the heatmap. ")
-  } else if (params$Heatmap$selection_type == "Select based on Annotation") {
+  } else if (params$heatmap$selection_type == "Select based on Annotation") {
     snippet <- paste0(snippet, "The heatmap shows all entities which ",
-                      params$Heatmap$select_by,
+                      params$heatmap$select_by,
                       " is part of the set of ",
-                      paste0(params$Heatmap$selection,
+                      paste0(params$heatmap$selection,
                              collapse = ","),
                       ". ")
-  } else if (!is.null(params$Heatmap$n_top_k)) {
+  } else if (!is.null(params$heatmap$n_top_k)) {
     snippet <- paste0(snippet, "The heatmap was constructed based on the top ", 
-                      params$Heatmap$n_top_k, " entities. ")
+                      params$heatmap$n_top_k, " entities. ")
     snippet <- paste0(snippet, "The order of the entities was determined by ", 
-                      params$Heatmap$top_k_type, ". ")
-    if (!is.null(params$Heatmap$comparison_method)) {
+                      params$heatmap$top_k_type, ". ")
+    if (!is.null(params$heatmap$comparison_method)) {
       snippet <- paste0(snippet, "Fold changes and p-values were computed with the ",
-                        params$Heatmap$comparison_method, ". ")
+                        params$heatmap$comparison_method, ". ")
     }
-    if(grepl("Significant",params$Heatmap$top_k_type)){
+    if(grepl("Significant",params$heatmap$top_k_type)){
       snippet <- paste0(snippet, 
                         "An entities was deemed significant with a significance level of",
-                        params$Heatmap$significance_level,
+                        params$heatmap$significance_level,
                         ". ")
     }
   }
   
   # Sample and entity coloring
-  if(any(params$Heatmap$col_annotations != "None")){
-    snippet <- paste0(snippet, "The heatmap samples were colored after ", paste0(params$Heatmap$col_annotations, collapse = ", "), ". ")
+  if(any(params$heatmap$col_annotations != "None")){
+    snippet <- paste0(snippet, "The heatmap samples were colored after ", paste0(params$heatmap$col_annotations, collapse = ", "), ". ")
   }
-  if(any(params$Heatmap$row_annotations != "None")){
-    snippet <- paste0(snippet, "The heatmap entities were colored after ", paste0(params$Heatmap$row_annotations, collapse = ", "), ". ")
+  if(any(params$heatmap$row_annotations != "None")){
+    snippet <- paste0(snippet, "The heatmap entities were colored after ", paste0(params$heatmap$row_annotations, collapse = ", "), ". ")
   }
   
   # Clustering details
-  if (params$Heatmap$cluster_cols == TRUE) {
+  if (params$heatmap$cluster_cols == TRUE) {
     snippet <- paste0(snippet, "The columns were clustered based on euclidean-distance with complete-linkage. ")
   }
-  if (params$Heatmap$cluster_rows == TRUE) {
+  if (params$heatmap$cluster_rows == TRUE) {
     snippet <- paste0(snippet, "The rows were clustered based on euclidean-distance with complete-linkage.  ")
   }
-  if(params$Heatmap$scale_rows ==TRUE ){
+  if(params$heatmap$scale_rows ==TRUE ){
     snippet <- paste0(snippet, "The rows were scaled to visualise relative difference. ")
   }
   snippet <- paste0(snippet, "The heatmap was created using the pheatmap package", "(v. ",packageVersion("pheatmap"),") (",print(clean_citation(citation('pheatmap')), style = "text"),"). ")
@@ -238,12 +238,12 @@ snippet_heatmap <- function(
   return(snippet)
 }
 
-snippet_SingleGene <- function(
+snippet_single_entity <- function(
     data,
     params
 ){
-  # the parameters the Single Gene module passes
-  par <- params$SingleGeneVis
+  # the parameters the Single Entity module passes
+  par <- params$single_entity
   snippet <- c()
   # Single Entity Plotting
   snippet <- paste0(snippet, "The expression of ", par$selected_gene, " was plotted. ")
@@ -261,7 +261,7 @@ snippet_SingleGene <- function(
   return(snippet)
 }
 
-snippet_Enrichment <- function(
+snippet_enrichment <- function(
     data,
     params
     ){
@@ -269,20 +269,20 @@ snippet_Enrichment <- function(
   snippet <- c()
   
   # General Enrichment Information
-  snippet <- paste0(snippet, "The analysis included a gene set size of ", length(params$Enrichment$tmp_genes), ". ")
+  snippet <- paste0(snippet, "The analysis included a gene set size of ", length(params$enrichment$tmp_genes), ". ")
   snippet <- paste0(snippet, "When necassary the provided IDs were translated to entrezID for ", 
-                    params$Enrichment$organism, ",
+                    params$enrichment$organism, ",
                     utilizing the R package biomaRt (v. ", packageVersion("biomaRt"), ") (", 
                     print(clean_citation(citation('biomaRt')), style = "text"), "). ")
   snippet <- paste0(snippet, "The predefined sets to test enrichment for were: ", 
                     paste0(
-                      names(unlist(params$Enrichment$enrichments2do))[unlist(params$Enrichment$enrichments2do)], 
+                      names(unlist(params$enrichment$enrichments2do))[unlist(params$enrichment$enrichments2do)],
                       collapse = ", "
                       ), ". "
                     )
   
   # Observe Event for Enrichment Analysis
-  if (params$Enrichment$ora_or_gse == "GeneSetEnrichment") {
+  if (params$enrichment$ora_or_gse == "GeneSetEnrichment") {
     snippet <- paste0(snippet, "\nGene Set Enrichment Analysis (GSEA) was performed 
                       as implemented in the R package clusterProfilfer 
                       (v. ", packageVersion("clusterProfiler"), ") (", 
@@ -293,18 +293,18 @@ snippet_Enrichment <- function(
                       It considers the entire ranked list of genes, 
                       thus providing insights into pathways that might be enriched 
                       even if individual genes do not reach significance. ")
-    snippet <- paste0(snippet, "The genes were sorted by ", params$Enrichment$gse_gene_set_type,
+    snippet <- paste0(snippet, "The genes were sorted by ", params$enrichment$gse_gene_set_type,
                       ", whereby the calculation was done for ", 
-                      params$Enrichment$compare_within, " for ",
-                      params$Enrichment$treatment, " vs. ",
-                      params$Enrichment$reference, ". ")
+                      params$enrichment$compare_within, " for ",
+                      params$enrichment$treatment, " vs. ",
+                      params$enrichment$reference, ". ")
     snippet <- paste0(snippet, "Fold changes and statistics were computed with the ",
-                      params$Enrichment$comparison_method, " on the ",
-                      data_stage_label(params$Enrichment$data_stage), ". ")
+                      params$enrichment$comparison_method, " on the ",
+                      data_stage_label(params$enrichment$data_stage), ". ")
     snippet <- paste0(snippet, 
                       "The adjusted p-value threshold was set to 0.05, 
                       with multiple testing correction applied using ", 
-                      params$Enrichment$test_correction, ". ")
+                      params$enrichment$test_correction, ". ")
     
   } else {
     snippet <- paste0(snippet, "Over-Representation Analysis (ORA) was performed 
@@ -316,22 +316,22 @@ snippet_Enrichment <- function(
                       It compares the proportion of genes of interest within 
                       the dataset to what would be expected by chance within a so-called universe. ")
     snippet <- paste0(snippet, "Here the universe was chosen as the set of genes present in")
-    if(params$Enrichment$UniverseOfGene == "default"){
+    if(params$enrichment$UniverseOfGene == "default"){
       snippet <- paste0(snippet, " the respectives set universe ")
-    } else if(params$Enrichment$UniverseOfGene == "after_pre_process") {
+    } else if(params$enrichment$UniverseOfGene == "after_pre_process") {
       snippet <- paste0(snippet, " the genes that were present after pre-processing. ")
       snippet <- paste0(snippet, " Resulting in a total of ", dim(data$data)[1], " genes. ")
     }else{
       snippet <- paste0(snippet, " the genes that were present before pre-processing. ")
       snippet <- paste0(snippet, " Resulting in a total of ", dim(data$data_original)[1], " genes. ")
     }
-    if (params$Enrichment$ora_gene_set_type == "ProvidedGeneSet") {
+    if (params$enrichment$ora_gene_set_type == "ProvidedGeneSet") {
       snippet <- paste0(snippet, "The gene set was provided via the file ", 
-                        params$Enrichment$uploaded_gene_set$name, ". ")
+                        params$enrichment$uploaded_gene_set$name, ". ")
     }
     snippet <- paste0(snippet, "The adjusted p-value threshold was set to 0.05, 
                       with multiple testing correction applied using ", 
-                      params$Enrichment$test_correction, ". ")
+                      params$enrichment$test_correction, ". ")
     
   }
 

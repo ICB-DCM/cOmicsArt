@@ -112,7 +112,7 @@ plot_report <- function(session, title, stem, save, info, notes = NULL, snippet 
   file <- paste0(getwd(), "/www/", session$token, "/", stem, Sys.time(), ".png")
   save(file)
   lines <- c(
-    paste0("## ", title, " {.tabset .tabset-fade}"),
+    report_heading(title),
     "### Info",
     info,
     paste0("![", title, "](", file, ")")

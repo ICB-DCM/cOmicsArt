@@ -81,7 +81,7 @@ upload_server <- function(id){
 
     output$SaveInputAsList <- downloadHandler(
      filename = function() {
-       download_name("Upload", ".RDS", omic_type()) },
+       download_name("upload", ".RDS", omic_type()) },
       content = function(file){
         # TODO Q: What to save here? only original enough?
         saveRDS(
@@ -190,10 +190,10 @@ upload_server <- function(id){
           return()
         }
         fun_LogIt(session,
-          message = "**DataInput** - Gene Annotation (SYMBOL and gene type) was added"
+          message = module_report_line("upload", "Gene Annotation (SYMBOL and gene type) was added")
         )
         fun_LogIt(session,
-          message = paste0("**DataInput** - chosen Organism: ", input$AddGeneSymbols_organism)
+          message = module_report_line("upload", "chosen Organism: ", input$AddGeneSymbols_organism)
         )
 
         output$debug <- renderText({"<font color=\"#00851d\"><b>Added gene annotation</b></font>"})
@@ -257,10 +257,10 @@ upload_server <- function(id){
       if(data_changed_since_VI()) {
         output$DataMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
         output$SampleMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
-        output$EntitieMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
+        output$EntityMatrix_VI <- DT::renderDataTable({DT::datatable(data = data.frame())})
         output$DataMatrix_VI_Info <- renderText({""})
         output$SampleMatrix_VI_Info <- renderText({""})
-        output$EntitieMatrix_VI_Info <- renderText({""})
+        output$EntityMatrix_VI_Info <- renderText({""})
         output$OverallChecks <- renderText({""})
       }
 
@@ -284,10 +284,10 @@ upload_server <- function(id){
         ),
         splitLayout(
           style = "border: 1px solid silver:", cellWidths = c("70%", "30%"),
-          DT::dataTableOutput(ns("EntitieMatrix_VI")),
-          htmlOutput(outputId = ns("EntitieMatrix_VI_Info"), container = pre)
+          DT::dataTableOutput(ns("EntityMatrix_VI")),
+          htmlOutput(outputId = ns("EntityMatrix_VI_Info"), container = pre)
         ),
-        includeMarkdown("helpfiles/VI_checks.md"),
+        includeMarkdown("helpfiles/upload_inspection_checks.md"),
         htmlOutput(outputId = ns("OverallChecks"), container = pre),
         easyClose = T,
         footer = tagList(
@@ -359,10 +359,10 @@ upload_server <- function(id){
         }
         if(!is.null(inspection$annotation_rows)){
           annotation_rows <- inspection$annotation_rows
-          output$EntitieMatrix_VI <- DT::renderDataTable({
+          output$EntityMatrix_VI <- DT::renderDataTable({
             DT::datatable(data = annotation_rows)
           })
-          output$EntitieMatrix_VI_Info <- renderText({"Entitie table:"})
+          output$EntityMatrix_VI_Info <- renderText({"Entity table:"})
         }
         if(!is.null(inspection$error)){
           stop(inspection$error)
@@ -481,7 +481,7 @@ upload_server <- function(id){
       # Write the matrices to csv's to allow reupload for later
       write.csv(corrected$matrix, file = paste0("www/",session$token,"/updatedMatrix.csv"), row.names = T)
       write.csv(corrected$sample_table, file = paste0("www/",session$token,"/updatedSampleTable.csv"), row.names = T)
-      write.csv(corrected$annotation_rows, file = paste0("www/",session$token,"/updatedEntitieAnnotation.csv"), row.names = T)
+      write.csv(corrected$annotation_rows, file = paste0("www/",session$token,"/updatedEntityAnnotation.csv"), row.names = T)
       vi$changed <- TRUE
 
       # TODO also set flag to update matrixes upon 'upload new data' within app for this round
@@ -505,8 +505,8 @@ upload_server <- function(id){
             label = "Updated Sample Table"
           ),
           downloadButton(
-            outputId = ns("DownloadUpdatedEntitieAnnotation"),
-            label = "Updated Entitie Annotation"
+            outputId = ns("DownloadUpdatedEntityAnnotation"),
+            label = "Updated Entity Annotation"
           ),
           actionButton(ns("close_modal_VI"), "Close") # Custom close button
         )
@@ -516,7 +516,7 @@ upload_server <- function(id){
     # Handle data download
     output$DownloadUpdatedMatrix <- downloadHandler(
       filename = function() {
-        download_name("Upload", ".csv", "DataMatrix")
+        download_name("upload", ".csv", "DataMatrix")
       },
       content = function(file) {
         write.csv(vi$tables$matrix, file, row.names = TRUE) # Save the reactive data with row names
@@ -524,15 +524,15 @@ upload_server <- function(id){
     )
     output$DownloadUpdatedSampleTable <- downloadHandler(
       filename = function() {
-        download_name("Upload", ".csv", "SampleTable")
+        download_name("upload", ".csv", "SampleTable")
       },
       content = function(file) {
         write.csv(vi$tables$sample_table, file, row.names = TRUE) # Save the reactive data with row names
       }
     )
-    output$DownloadUpdatedEntitieAnnotation <- downloadHandler(
+    output$DownloadUpdatedEntityAnnotation <- downloadHandler(
       filename = function() {
-        download_name("Upload", ".csv", "EntityAnnotation")
+        download_name("upload", ".csv", "EntityAnnotation")
       },
       content = function(file) {
         write.csv(vi$tables$annotation_rows, file, row.names = TRUE) # Save the reactive data with row names
@@ -552,7 +552,7 @@ upload_server <- function(id){
       shinyjs::click(id = "inspect_data")
       output$DataMatrix_VI <- DT::renderDataTable({DT::datatable(data = Matrix)})
       output$SampleMatrix_VI <- DT::renderDataTable({DT::datatable(data = sample_table)})
-      output$EntitieMatrix_VI <- DT::renderDataTable({
+      output$EntityMatrix_VI <- DT::renderDataTable({
         DT::datatable(data = annotation_rows)
       })
       showNotification("Check if now you pass all tests")
@@ -648,7 +648,7 @@ upload_server <- function(id){
           corrected = list(
             matrix = paste0("www/",session$token,"/updatedMatrix.csv"),
             sample_table = paste0("www/",session$token,"/updatedSampleTable.csv"),
-            row_annotation = paste0("www/",session$token,"/updatedEntitieAnnotation.csv")
+            row_annotation = paste0("www/",session$token,"/updatedEntityAnnotation.csv")
           )
         ),
         changed_during_vi = vi$changed
