@@ -1,9 +1,11 @@
-# Every module's id and title (issue 62). The id names the module in the
+# Every module's id and title. The id names the module in the
 # code: its folder R/<id>/, its functions (<id>_ui, <id>_server, ...), its
-# namespace, its entry in a Dataset's results() and its section in the R code
-# (parameters$<id>). The title is what users see: the tab, the report and,
-# without spaces, the download names. Changing a title or an id is one line
-# here; the strings below are derived from it.
+# namespace, its entry in a Dataset's results(), its section in the R code
+# (parameters$<id>) and its tab's value (tabsetPanel's showTab()/hideTab()
+# target and the CSS a[data-value=...] in www/styles.css). The title is what
+# users see: the tab, the report and, without spaces, the download names.
+# Changing a title or an id is one line here; the strings below are derived
+# from it.
 MODULES <- c(
   upload = "Upload",
   selection = "Selection",
@@ -15,15 +17,14 @@ MODULES <- c(
   heatmap = "Heatmap",
   single_entity = "Single Entity",
   enrichment = "Enrichment Analysis",
-  # no tab of their own (dataset, report) or a tab outside the numbering
+  # no tab in a Dataset: the Dataset itself, the welcome tab, the report link
   dataset = "Dataset",
   help = "Welcome to cOmicsArt",
   report = "Report"
 )
 
-# The modules with a numbered tab of their own, in tab order; their numbers
-# start at 2, after the "Data selection" tab of Upload and Selection
-MODULE_TABS <- c(
+# The modules with a tab in a Dataset, in tab order
+DATASET_TABS <- c(
   "preprocessing", "sample_correlation", "pca", "ml", "differential",
   "heatmap", "single_entity", "enrichment"
 )
@@ -33,13 +34,24 @@ module_title <- function(id){
   MODULES[[id]]
 }
 
-# The tab's value (tabsetPanel's showTab()/hideTab() target and the CSS
-# a[data-value=...] in www/styles.css) and its label, e.g. "4. PCA"
-module_tab_value <- function(id) module_title(id)
+# The label of the module's tab in a Dataset, e.g. "III. PCA"
 module_tab_title <- function(id){
-  number <- match(id, MODULE_TABS)
-  if (is.na(number)) stop("Module '", id, "' has no numbered tab", call. = FALSE)
-  paste0(number + 1, ". ", module_title(id))
+  title <- module_title(id)
+  number <- match(id, DATASET_TABS)
+  if (is.na(number)) stop("Module '", id, "' has no tab in a Dataset", call. = FALSE)
+  paste0(as.character(utils::as.roman(number)), ". ", title)
+}
+
+# The module's tab in a Dataset: its value is the id, its label the
+# numbered title; the module's title as heading over its `sidebar` and `main`
+module_tab_panel <- function(id, sidebar, main){
+  tabPanel(
+    title = tagList(tags$span(module_tab_title(id))),
+    value = id,
+    h4(module_title(id)),
+    sidebar,
+    main
+  )
 }
 
 # The CSS class of the module's sidebar (www/styles.css), e.g. "sidebar-sample-correlation"

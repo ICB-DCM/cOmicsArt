@@ -6,6 +6,7 @@
 # Precise behaviour belongs in unit tests.
 
 HEATMAP <- list(
+  tab = "heatmap",
   go = "dataset_1-heatmap-Do_Heatmap",
   out = "#dataset_1-heatmap-HeatmapPlot",
   rcode = "#dataset_1-heatmap-getR_Code_Heatmap",
@@ -22,10 +23,24 @@ AIRWAY <- list(
   precompiled = "../../www/Transcriptomics_only_precompiled-LS.RDS"
 )
 
+# The IDs are Dataset 1's (dataset_1); dataset_ids(k) gives those of
+# dataset_<k>.
 IDS <- list(
+  # the top-level tabs: Welcome, Upload, a tab per Dataset; a Dataset's own
+  # tabs have the module ids as values
   tabs = "tabsetPanel1",
-  data_tab = "Data selection",
-  pre_tab = "Pre-processing",
+  upload_tab = "upload",
+  dataset_tab = "dataset_1",
+  dataset_tabs = "dataset_1-tabs",
+  pre_tab = "preprocessing",
+  # a Dataset's header (its text: the path to the open tab) and its
+  # "Remove Dataset", as selectors; the confirmation and the Upload tab's
+  # removed Datasets
+  header = "#dataset_1-tab_title",
+  remove = "#dataset_1-remove",
+  remove_note = "dataset_remove-note",
+  remove_confirm = "dataset_remove-confirm",
+  removed = "dataset_remove-removed",
   upload_sidebar = "upload-sidebar",
   status = "upload-debug",
   # One entry per Upload source: sidebar `tab`, omic-type input, `files`
@@ -67,17 +82,18 @@ IDS <- list(
     checks = "upload-OverallChecks",
     use = "upload-usingVIdata"
   ),
-  to_pre = "selection-use_full_data",
-  # Selection: `open` the controls, pick by annotation `column` and `values`
-  # for samples and entities, then `go` to Pre-processing
+  # "[optional] Add Annotation": opens the gene annotation (Transcriptomics)
+  annotation = "upload-geneAnno_toggle_button",
+  # "Add as Dataset": Dataset 1 of the Selection, opens its Pre-processing
+  add_dataset = "selection-add_dataset",
+  # Selection: pick by annotation `column` and `values` for samples and
+  # entities
   selection = list(
     block = "selection-mainPanel_other",
-    open = "selection-select_data",
     sample_column = "selection-providedSampleAnnotationTypes",
     samples = "selection-sample_selection",
     row_column = "selection-providedRowAnnotationTypes",
-    rows = "selection-row_selection",
-    go = "selection-NextPanel"
+    rows = "selection-row_selection"
   ),
   processing_type = "dataset_1-preprocessing-processing_type",
   procedure = "dataset_1-preprocessing-preprocessing_procedure",
@@ -101,25 +117,29 @@ IDS <- list(
                  ".modal-title font[color='red']"),  # error_modal() title
   # One entry per analysis tab: `go` button; CSS selectors for an `out` that
   # must show content and the R-code download `rcode`; optional `set` inputs
-  # and `after` selectors clicked after `go` (if present); `tab` if the name
-  # is not the tab value.
+  # and `after` selectors clicked after `go` (if present); `tab` is the
+  # module's tab in Dataset 1 (its id).
   modules = list(
     "Sample Correlation" = list(
+      tab = "sample_correlation",
       go = "dataset_1-sample_correlation-Do_SampleCorrelation",
       out = "#dataset_1-sample_correlation-SampleCorrelationPlot",
       rcode = "#dataset_1-sample_correlation-getR_SampleCorrelation"
     ),
     "PCA" = list(
+      tab = "pca",
       go = "dataset_1-pca-Do_PCA",
       out = "#dataset_1-pca-PCA_plot",
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "ML Classification" = list(
+      tab = "ml",
       go = "dataset_1-ml-run_clustering",
       out = "#dataset_1-ml-cluster_plot",
       rcode = "#dataset_1-ml-getR_Code_cluster"
     ),
     "Differential Analysis" = list(
+      tab = "differential",
       go = "dataset_1-differential-significanceGo",
       # one results tab per comparison, IDs derived from the group names
       after = "#dataset_1-differential-Significance_div a[data-value='Volcano']",
@@ -127,7 +147,7 @@ IDS <- list(
       rcode = "#dataset_1-differential-Significance_div [id$='-getR_Code_Volcano']"
     ),
     "ML Classification (supervised)" = list(
-      tab = "ML Classification",
+      tab = "ml",
       set = list("dataset_1-ml-ml_method_type" = "supervised"),
       go = "dataset_1-ml-run_classification",
       out = "#dataset_1-ml-svm_plot",
@@ -136,7 +156,7 @@ IDS <- list(
     # the overview of several comparisons is only shown for more than one;
     # the comparisons are Lipidomics diet groups
     "Differential Analysis (2 comparisons)" = list(
-      tab = "Differential Analysis",
+      tab = "differential",
       # Student's t-test: with the default Welch, the raw Lipidomics data have no
       # adjusted hit in HFD_CD_CD:CD_CD_CD, so the overview would have nothing to draw
       set = list(
@@ -150,14 +170,14 @@ IDS <- list(
     "Heatmap" = HEATMAP,
     # after a pre-processing with a batch column
     "PCA (batch corrected)" = list(
-      tab = "PCA",
+      tab = "pca",
       set = list("dataset_1-pca-UseBatch" = "batch_corrected"),
       go = "dataset_1-pca-Do_PCA",
       out = "#dataset_1-pca-PCA_plot",
       rcode = "#dataset_1-pca-getR_Code_PCA"
     ),
     "Differential Analysis (batch corrected)" = list(
-      tab = "Differential Analysis",
+      tab = "differential",
       set = list("dataset_1-differential-UseBatch" = "batch_corrected"),
       go = "dataset_1-differential-significanceGo",
       after = "#dataset_1-differential-Significance_div a[data-value='Volcano']",
@@ -166,7 +186,7 @@ IDS <- list(
     ),
     # Transcriptomics: 'all' rows is too slow; the gene list feeds Enrichment
     "Heatmap (top K)" = modifyList(HEATMAP, list(
-      tab = "Heatmap",
+      tab = "heatmap",
       set = list(
         "dataset_1-heatmap-row_selection_options" = "Top K",
         # significant genes: by DESeq2's fold change alone (issue 58) the top
@@ -177,7 +197,7 @@ IDS <- list(
       after = c(HEATMAP$after, "#dataset_1-heatmap-SaveGeneList_Heatmap")
     )),
     "Heatmap (top K, significant)" = modifyList(HEATMAP, list(
-      tab = "Heatmap",
+      tab = "heatmap",
       set = list(
         "dataset_1-heatmap-row_selection_options" = "Top K",
         "dataset_1-heatmap-TopK_order" = "LogFoldChange and Significant",
@@ -185,11 +205,13 @@ IDS <- list(
       )
     )),
     "Single Entity" = list(
+      tab = "single_entity",
       go = "dataset_1-single_entity-singleEntityGo",
       out = "#dataset_1-single_entity-SingleEntityPlot",
       rcode = "#dataset_1-single_entity-getR_Code_SingleEntity"
     ),
     "Enrichment Analysis" = list(
+      tab = "enrichment",
       set = list(
         "dataset_1-enrichment-organism_choice_ea" = "Human genes (GRCh38.p14)",
         "dataset_1-enrichment-ORA_or_GSE" = "OverRepresentation_Analysis",
@@ -206,13 +228,28 @@ IDS <- list(
 # Long default: app start loads ~45 packages, DESeq2 and enrichment are slow.
 TIMEOUT <- as.numeric(Sys.getenv("SHINYTEST2_TIMEOUT", 120000))
 
+# The tests allow 5 Datasets before the soft-cap warning (max_datasets())
 start_app <- function(name) {
   shinytest2::AppDriver$new(
     app_dir = "../..", name = name,
     load_timeout = as.numeric(Sys.getenv("SHINYTEST2_LOAD_TIMEOUT", 300000)),
     timeout = TIMEOUT, height = 1000, width = 1400,
-    check_names = FALSE  # known duplicate output IDs, not this test's concern
+    check_names = FALSE,  # known duplicate output IDs, not this test's concern
+    options = list(cOmicsArt.max_datasets = 5)
   )
+}
+
+# IDS for the Dataset `dataset` (its k, dataset_<k>) instead of Dataset 1
+dataset_ids <- function(dataset = 1) {
+  swap <- function(x) gsub("dataset_1", paste0("dataset_", dataset), x, fixed = TRUE)
+  rec <- function(x) {
+    if (is.list(x)) {
+      x <- lapply(x, rec)
+      if (!is.null(names(x))) names(x) <- swap(names(x))
+      x
+    } else if (is.character(x)) swap(x) else x
+  }
+  rec(IDS)
 }
 
 set_and_wait <- function(app, ...) {
@@ -225,11 +262,11 @@ click_and_wait <- function(app, id) {
   app$wait_for_idle(duration = 1000, timeout = TIMEOUT)
 }
 
-# Open one Upload source in the Data selection sidebar, choose the omic type
+# Open one Upload source in the Upload tab's sidebar, choose the omic type
 # and fill its file inputs (no upload yet).
 fill_source <- function(app, source, omic) {
   s <- IDS$sources[[source]]
-  set_and_wait(app, !!IDS$tabs := IDS$data_tab)
+  set_and_wait(app, !!IDS$tabs := IDS$upload_tab)
   app$run_js(sprintf(
     "document.querySelector(\"#%s a[data-value='%s']\").click()",
     IDS$upload_sidebar, s$tab
@@ -238,16 +275,31 @@ fill_source <- function(app, source, omic) {
   for (id in names(s$files)) app$upload_file(!!id := s$files[[id]])
 }
 
-# Click "Go to Pre-processing" after a successful Upload. Waits for the tab
+# Open the tab of the module `module` (its id) in the Dataset `dataset`.
+open_tab <- function(app, module, dataset = 1) {
+  ids <- dataset_ids(dataset)
+  set_and_wait(app, !!ids$tabs := ids$dataset_tab)
+  set_and_wait(app, !!ids$dataset_tabs := module)
+}
+
+# The open tab: a Dataset's tab of the module, or the top-level tab if it
+# isn't a Dataset
+open_tab_value <- function(app) {
+  tab <- app$get_value(input = IDS$tabs)
+  if (isTRUE(grepl("^dataset_[0-9]+$", tab))) app$get_value(input = paste0(tab, "-tabs")) else tab
+}
+
+# Click "Add as Dataset" after a successful Upload. Waits for the tab
 # to change (the switch can outlast the idle wait); without a change, the
 # failure shows the app's log lines since the click.
-go_to_preprocessing <- function(app) {
+add_dataset <- function(app) {
   n_logs <- nrow(as.data.frame(app$get_logs()))
-  click_and_wait(app, IDS$to_pre)
-  tab <- tryCatch(
-    app$wait_for_value(input = IDS$tabs, ignore = list(NULL, "", IDS$data_tab), timeout = TIMEOUT),
-    error = function(e) app$get_value(input = IDS$tabs)
+  click_and_wait(app, IDS$add_dataset)
+  tryCatch(
+    app$wait_for_value(input = IDS$tabs, ignore = list(NULL, "", IDS$upload_tab), timeout = TIMEOUT),
+    error = function(e) NULL
   )
+  tab <- open_tab_value(app)
   logs <- as.data.frame(app$get_logs())
   expect(identical(tab, IDS$pre_tab), paste0(
     "Pre-processing tab selected, not ", deparse(tab), "; app log since the click:\n",
@@ -255,17 +307,22 @@ go_to_preprocessing <- function(app) {
   ))
 }
 
-# Upload through one source and go to Pre-processing.
+# Upload through one source and "Add as Dataset".
 load_data <- function(app, source, omic) {
   fill_source(app, source, omic)
   click_and_wait(app, IDS$sources[[source]]$upload)
   if (source != "testdata") expect_status(app, "Upload successful")
   expect_no_app_errors(app, paste("Upload", source))
-  go_to_preprocessing(app)
+  add_dataset(app)
 }
 
-# Upload the bundled test data of one omic type and go to Pre-processing.
+# Upload the bundled test data of one omic type and "Add as Dataset".
 load_test_data <- function(app, omic) load_data(app, "testdata", omic)
+
+# The element `id` is shown (not hidden by the app or a parent element).
+element_shown <- function(app, id) {
+  app$get_js(sprintf("document.getElementById('%s')?.offsetParent != null", id))
+}
 
 # The Upload status box shows `text`.
 expect_status <- function(app, text) {
@@ -275,18 +332,16 @@ expect_status <- function(app, text) {
   expect_match(status, text, fixed = TRUE, label = "Upload status box")
 }
 
-# Open "Select data", choose samples and entities by annotation and go to
-# Pre-processing. `samples`/`rows` are list(column = ..., values = ...).
+# Choose samples and entities by annotation and
+# "Add as Dataset". `samples`/`rows` are list(column = ..., values = ...).
 select_subset <- function(app, samples, rows) {
   s <- IDS$selection
-  click_and_wait(app, s$open)
   set_and_wait(app, !!s$sample_column := samples$column)
   set_and_wait(app, !!s$samples := samples$values)
   set_and_wait(app, !!s$row_column := rows$column)
   set_and_wait(app, !!s$rows := rows$values)
   expect_no_app_errors(app, "Selection")
-  click_and_wait(app, s$go)
-  expect_equal(app$get_value(input = IDS$tabs), IDS$pre_tab)
+  add_dataset(app)
 }
 
 # The Pre-processing summary reports these dimensions of the processed data.
@@ -303,24 +358,25 @@ expect_processed_dim <- function(app, n_rows, n_samples) {
 # `type`/`procedure` are the two pre-processing dropdowns; NULL = defaults.
 # Returns the violin R-code zip (invisibly).
 # `options`: further inputs by IDS$pre name, set in order after the procedure,
-# e.g. list(threshold = 100, batch = "batch_factor").
-preprocess <- function(app, type = NULL, procedure = NULL, options = list()) {
+# e.g. list(threshold = 100, batch = "batch_factor"). `dataset`: its k.
+preprocess <- function(app, type = NULL, procedure = NULL, options = list(), dataset = 1) {
+  ids <- dataset_ids(dataset)
   # also when coming back from an analysis tab: hidden outputs don't update
-  set_and_wait(app, !!IDS$tabs := IDS$pre_tab)
-  if (!is.null(type)) set_and_wait(app, !!IDS$processing_type := type)
-  if (!is.null(procedure)) set_and_wait(app, !!IDS$procedure := procedure)
-  for (name in names(options)) set_and_wait(app, !!IDS$pre[[name]] := options[[name]])
-  click_and_wait(app, IDS$preprocess)
-  expect_output_shown(app, paste0("#", IDS$pre_out))
+  open_tab(app, ids$pre_tab, dataset)
+  if (!is.null(type)) set_and_wait(app, !!ids$processing_type := type)
+  if (!is.null(procedure)) set_and_wait(app, !!ids$procedure := procedure)
+  for (name in names(options)) set_and_wait(app, !!ids$pre[[name]] := options[[name]])
+  click_and_wait(app, ids$preprocess)
+  expect_output_shown(app, paste0("#", ids$pre_out))
   expect_no_app_errors(app, "Pre-processing")
-  expect_download(app, IDS$pre_rcode)  # returns the R-code zip
+  expect_download(app, ids$pre_rcode)  # returns the R-code zip
 }
 
-# Open an analysis tab, run it with defaults and apply the generic checks.
-# Returns the tab's R-code zip (invisibly).
-visit_tab <- function(app, tab) {
-  m <- IDS$modules[[tab]]
-  set_and_wait(app, !!IDS$tabs := if (is.null(m$tab)) tab else m$tab)
+# Open an analysis tab of the Dataset `dataset` (its k), run it with defaults
+# and apply the generic checks. Returns the tab's R-code zip (invisibly).
+visit_tab <- function(app, tab, dataset = 1) {
+  m <- dataset_ids(dataset)$modules[[tab]]
+  open_tab(app, m$tab, dataset)
   for (id in names(m$set)) set_and_wait(app, !!id := m$set[[id]])
   click_and_wait(app, m$go)
   for (sel in m$after) {
@@ -364,7 +420,8 @@ expect_no_app_errors <- function(app, label) {
   )
 }
 
-# The download behind `selector` is a non-empty file named by download_name().
+# The download behind `selector` is a non-empty file named by download_name()
+# after its Dataset (<omic type>_<k>, dataset_name()).
 # Waits until the link is usable first: Shiny sets its href once the output
 # is bound, and some links are enabled only after a run (shinyjs), which can
 # arrive after the output the test checked. Returns the file's path (NA if it
@@ -389,7 +446,7 @@ expect_download <- function(app, selector) {
   )
   if (!is.na(file)) expect_match(
     basename(file),
-    "^cOmicsArt_[A-Za-z0-9_]+_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.[A-Za-z]+$",
+    "^cOmicsArt_[A-Za-z]+_\\d+_[A-Za-z0-9_]+_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.[A-Za-z]+$",
     label = paste0("download ", selector, " name")
   )
   invisible(file)
@@ -411,6 +468,10 @@ expect_report <- function(app) {
     paste(utils::tail(logs$message[seq_len(nrow(logs)) > n_logs], 60), collapse = "\n")
   ))
   href <- app$get_js(link)
+  expect_match(
+    app$get_js("document.querySelector('.modal a[download]').getAttribute('download')"),
+    "^cOmicsArt_[A-Za-z]+_\\d+_Report_.*\\.html$"
+  )
   res <- httr::GET(paste0(sub("/?(\\?.*)?$", "/", app$get_url()), href))
   expect_equal(httr::status_code(res), 200L)
   expect_gt(length(httr::content(res, as = "raw")), 0)

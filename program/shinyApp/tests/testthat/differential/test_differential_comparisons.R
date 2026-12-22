@@ -30,7 +30,7 @@ comparison_args <- function(){
   list(
     contrast = strsplit(COMPARISONS[1], ":")[[1]], result = results[[COMPARISONS[1]]],
     alpha = 0.05, deseq = FALSE, data = data, run_params = run_params,
-    code_context = fake_dataset("Lipidomics", "log10")$code_context
+    dataset = fake_dataset("Lipidomics", "log10")
   )
 }
 VOLCANO <- function(psig = 0.05) list(
@@ -156,6 +156,6 @@ test_that("the comparison table is rendered client side, so its exports have eve
     widget <- jsonlite::fromJSON(output$table)
     expect_true(nrow(data) %in% dim(widget$x$data))
     buttons <- widget$x$options$buttons
-    expect_match(paste(unlist(buttons), collapse = " "), "cOmicsArt_DifferentialAnalysis_Table", fixed = TRUE)
+    expect_match(paste(unlist(buttons), collapse = " "), "cOmicsArt_Lipidomics_1_DifferentialAnalysis_Table", fixed = TRUE)
   })
 })

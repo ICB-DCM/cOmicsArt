@@ -1,23 +1,21 @@
 ### Pre-processing module server
-# Runs the Pre-processing on the Selection and shows, saves and reports it.
+# Runs the Pre-processing on the Dataset's Selection and shows, saves and
+# reports it.
 # Arguments:
-#   upload: reactive, the Upload's SummarizedExperiment
-#   omic_type: reactive, the Upload's omic type
-#   selected: reactive, the Selection (resolve_selection()): its data is
-#     what a run pre-processes, the controls and the R code read
-#   selection_confirmed: reactive, changes when the Selection is confirmed;
-#     clears the result
-#   upload_done: reactive, set after each successful Upload; clears the
-#     result
-#   organism: reactive, the Upload's organism (NULL without a gene
-#     annotation); a run keeps the one it ran with
+#   origin: the Dataset's origin (new_dataset_origin()), fixed for its
+#     lifetime: a run pre-processes its Selection's data with its omic type
+#     and keeps its raw data and organism; the controls offer choices for it
+#     and start from its `preprocessing` settings (PREPROCESSING_SETTINGS),
+#     without running them.
+#   downloads: the Dataset's downloads (dataset_downloads()); the
+#     module starts before the Dataset handle
 # Returns reactives:
 #   result: the current run (new_preprocessing_run()): NULL before a run and
-#     after a failed run, a new Upload or a confirmed Selection; set once at
-#     the end of a successful run, so a new run is the done event
+#     after a failed run; set once at the end of a successful run, so a new
+#     run is the done event
 #   failed: counts up after each run that failed
-#   start_discovering: the "Start Discovering" button
-preprocessing_server <- function(id, upload, omic_type, selected, selection_confirmed, upload_done, organism){
+#   settings: the controls as they are, by input id (PREPROCESSING_SETTINGS)
+preprocessing_server <- function(id, origin, downloads){
   moduleServer(id, function(input, output, session){
     ns <- session$ns
 
@@ -31,18 +29,28 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
 
     react_mean_sd_plot <- reactiveVal(NULL)
 
-    # the Selection's data the controls offer choices for: as of the last
-    # Upload or confirmed Selection, not while it is being changed
-    confirmed_data <- reactive({
-      upload_done()
-      selection_confirmed()
-      isolate(selected()$data)
-    })
-    # a new Upload or Selection: the run is not theirs
-    observeEvent(selection_confirmed(), result(NULL))
-    observeEvent(upload_done(), result(NULL))
+    # the Selection's data the controls offer choices for
+    selection_data <- origin$selection$data
+    omic_type <- origin$upload$omic_type
+    raw <- origin$upload$raw
+    # the start value of the control `id`: its inherited value
+    # (origin$preprocessing) if it is one of `choices` (any with `choices`
+    # NULL), else `default`
+    inherited <- function(id, default = NULL, choices = NULL){
+      value <- origin$preprocessing[[id]]
+      if (is.null(choices)) value %||% default else one_of(value, choices, default)
+    }
 
 ## UI section ----
+    output$processing_type_ui <- renderUI({
+      selectInput(
+        inputId = ns("processing_type"),
+        label = "Choose Processing Type",
+        choices = PROCESSING_TYPES,
+        selected = inherited("processing_type", choices = PROCESSING_TYPES),
+        multiple = FALSE
+      ) %>% helper(type = "markdown", content = module_help("preprocessing", "procedures"))
+    })
     # Dynamically update second dropdown based on Processing Type
     output$dynamic_options_ui <- renderUI({
       req(input$processing_type)  # Ensure input exists
@@ -55,7 +63,9 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
               label = "Choose Filtering",
               choices = c("global Filtering" = "filterOnly",
                           "sample-wise Filtering" = "filterPerSample"),
-              selected = NULL,
+              selected = inherited(
+                "preprocessing_filtering", choices = c("filterOnly", "filterPerSample")
+              ),
               multiple = FALSE
             )
         )
@@ -65,7 +75,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
           inputId = ns("preprocessing_procedure"),
           label = "Choose Processing Option",
           choices = choices$procedures,
-          selected = NULL,
+          selected = inherited("preprocessing_procedure", choices = choices$procedures),
           multiple = FALSE
         )
       )
@@ -76,7 +86,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       req(input$preprocessing_procedure)
       filter <- filter_inputs(
         input$preprocessing_procedure, input$preprocessing_filtering,
-        omic_type(), ncol(confirmed_data())
+        omic_type, ncol(selection_data)
       )
       if (is.null(filter)) return(NULL)
       if (filter$kind == "global") {
@@ -85,7 +95,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
             numericInput(
               inputId = ns("filter_threshold"),
               label = "Specifcy the minimum sum of counts/concentration across all samples for an entity to be kept in the analysis.",
-              value = filter$threshold,
+              value = inherited("filter_threshold", filter$threshold),
               min = 0
             )
           )
@@ -96,12 +106,12 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
           numericInput(
               inputId = ns("filter_threshold_samplewise"),
               label = "Specifcy theFiltering threshold of counts/concentration for an entity",
-              value = filter$threshold
+              value = inherited("filter_threshold_samplewise", filter$threshold)
             ),
           numericInput(
               inputId = ns("filter_samplesize"),
               label = "Number of Samples that need to pass the Filtering threshold",
-              value = filter$samplesize,
+              value = min(inherited("filter_samplesize", filter$samplesize), filter$max_samplesize),
               min = 1,
               max = filter$max_samplesize,
               step = 1
@@ -115,20 +125,19 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
 
     # Update the batch effect UI based on the available columns
     output$batch_effect_ui <- renderUI({
-      req(upload_done())
+      choices <- batch_column_choices(
+        raw, input$preprocessing_procedure, input$deseq_factors
+      )
       selectInput(
         inputId = ns("batch_column"),
         label = "[optional] Select Batch Effect Column",
-        choices = batch_column_choices(
-          upload(), input$preprocessing_procedure, input$deseq_factors
-        ),
-        selected = "NULL"
+        choices = choices,
+        selected = inherited("batch_column", "NULL", unlist(choices))
       )
     })
     output$formula_sub_ui <- renderUI({
-      req(upload_done())
       req(input$preprocessing_procedure)
-      design <- design_inputs(confirmed_data(), input$preprocessing_procedure)
+      design <- design_inputs(selection_data, input$preprocessing_procedure)
       if (is.null(design)) return(NULL)
       if(design$kind == "deseq"){
         div(style = "margin-left: 30px;",
@@ -140,7 +149,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
             ),
             choices = design$choices,
             multiple = T,
-            selected = design$selected
+            selected = inherited("deseq_factors", design$selected, unlist(design$choices))
           )) %>% helper(type = "markdown", content = module_help("preprocessing", "deseq"))
       }else{
         div(style = "margin-left: 30px;",
@@ -150,7 +159,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
               inputId = ns("limma_intercept"),
               label = "Include Intercept?",
               choices = c("Yes" = "TRUE", "No" = "FALSE"),
-              selected = "TRUE"
+              selected = inherited("limma_intercept", "TRUE", c("TRUE", "FALSE"))
             ),
           selectInput(
             inputId = ns("limma_formula"),
@@ -159,7 +168,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
             ),
             choices = design$choices,
             multiple = T,
-            selected = design$selected
+            selected = inherited("limma_formula", design$selected, unlist(design$choices))
           ) %>% helper(type = "markdown", content = module_help("preprocessing", "voom"))
           )
         )
@@ -167,12 +176,11 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
     })
 
     output$violin_color_ui <- renderUI({
-      req(selected())
       selectInput(
         inputId = ns("violin_color"),
         label = "Color the violin plot by:",
-        choices = c(colnames(colData(upload()))),
-        selected = c(colnames(colData(upload())))[1],
+        choices = c(colnames(colData(raw))),
+        selected = inherited("violin_color", colnames(colData(raw))[1], colnames(colData(raw))),
         multiple = F
       )
     })
@@ -266,7 +274,8 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       )
       # the input's "NULL" choice is none
       batch_column <- if (!identical(input$batch_column, "NULL")) input$batch_column
-      selection <- selected()
+      upload <- origin$upload
+      selection <- origin$selection
       selected_data <- selection$data
 
       # returns NULL for `res`
@@ -280,7 +289,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       res <- tryCatch(
         run_preprocessing(
           data = selected_data,
-          omic_type = omic_type(),
+          omic_type = upload$omic_type,
           options = options,
           batch_column = batch_column
         ),
@@ -294,14 +303,14 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       if (is.null(res)) return()
       run <- new_preprocessing_run(
         res, options, batch_column, selection,
-        raw = upload(), omic_type = omic_type(), organism = organism(),
+        raw = upload$raw, omic_type = upload$omic_type, organism = upload$organism,
         run = input$get_preprocessing
       )
       data <- run_data(run)
 
       # everything that can fail before anything is shown or returned
       summary <- preprocessing_summary(
-        dim(upload()), data, options$preprocessing_procedure, res$warnings
+        dim(upload$raw), data, options$preprocessing_procedure, res$warnings
       )
       mean_and_obj <- vsn::meanSdPlot(as.matrix(assay(data)), plot=FALSE)
       mean_sd <- mean_and_obj$gg + CUSTOM_THEME + ggtitle("Mean and SD per entity")
@@ -359,7 +368,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       )
     }
     # "Save plot" (`save_id`) and "Send only to Report" (`report_id`) for
-    # `plot()`: downloaded as download_name("preprocessing", <ext>, `item`)
+    # `plot()`: downloaded as downloads$name("preprocessing", <ext>, `item`)
     # with the extension chosen in `ext_id`; saving also sends it to the
     # Report, stored there as `file_stem`_<time>. The Report gets `heading`,
     # the line `info()` and the plot, titled `title`.
@@ -376,7 +385,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       }
       output[[save_id]] <- downloadHandler(
         filename = function() {
-          download_name("preprocessing", input[[ext_id]], item)
+          downloads$name("preprocessing", input[[ext_id]], item)
         },
         content = function(file) {
           save_plot(file)
@@ -385,8 +394,8 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       )
       observeEvent(input[[report_id]],{
         notificationID <- showNotification("Saving to Report...",duration = 0)
-        tmp_filename <- file.path(
-          getwd(), report_dir(session),
+        tmp_filename <- report_file(
+          session,
           paste0(file_stem, "_", format(Sys.time(), "%Y_%m_%d_%H_%M_%S"), input[[ext_id]])
         )
         save_plot(tmp_filename)
@@ -416,7 +425,7 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       info = function() module_report_line("preprocessing", "The Samples were plotted after: ", violin_color()),
       title = "Violin Plot"
     )
-    output$rcode_violin <- rcode_download("preprocessing", "ViolinPlot", function(file) {
+    output$rcode_violin <- downloads$rcode("preprocessing", "ViolinPlot", function(file) {
       rcode_zip(
         file, code_context(result()), PREPROCESSING_VIOLIN_PIPELINE,
         "ViolinPlot", list(violin_color = violin_color())
@@ -434,14 +443,16 @@ preprocessing_server <- function(id, upload, omic_type, selected, selection_conf
       info = function() "The means of the preprocessed data are plotted against their standard deviation to check for heteroskedasticity.",
       title = "Mean and SD Plot"
     )
-    output$rcode_mean_sd <- rcode_download("preprocessing", "MeanSD", function(file) {
+    output$rcode_mean_sd <- downloads$rcode("preprocessing", "MeanSD", function(file) {
       rcode_zip(file, code_context(result()), PREPROCESSING_MEAN_SD_PIPELINE)
     })
 
     list(
       result = reactive(result()),
       failed = reactive(failed()),
-      start_discovering = reactive(input$start_discovering)
+      settings = reactive(
+        setNames(lapply(PREPROCESSING_SETTINGS, function(id) input[[id]]), PREPROCESSING_SETTINGS)
+      )
     )
   })
 }

@@ -27,6 +27,14 @@ sample_choices <- function(data, column){
   c("all", unique(colData(data)[, column]))
 }
 
+# What a value control on the annotation column `column` starts with: the
+# restored Selection's values (`restored_values`, chosen on the column
+# `restored_column`; NULL for none) when they were chosen on this column and
+# are all among `choices`, else "all"
+restored_values <- function(column, restored_column, restored_values, choices){
+  if (identical(column, restored_column)) one_of(restored_values, choices, "all") else "all"
+}
+
 # The Selection for the given inputs (any of them may be missing):
 # row_selection, sample_selection, row_type, sample_type.
 # Returns list(data, params): the selected object, and the Selection as the
@@ -57,5 +65,31 @@ resolve_selection <- function(data, inputs){
       row_type = row_type,
       sample_type = sample_type
     )
+  )
+}
+
+# A Selection's (resolve_selection()'s params) samples and entities in words,
+# each "<annotation column>: <values>", e.g.
+# c(samples = "diet: CD_CD_HFD, HFD_HFD_CD", entities = "class: all")
+selection_summary <- function(params){
+  c(
+    samples = paste0(params$sample_type, ": ", paste(params$sample_values, collapse = ", ")),
+    entities = paste0(params$row_type, ": ", paste(params$row_values, collapse = ", "))
+  )
+}
+
+# The report lines of the Selection `selection` (resolve_selection()) of the
+# Upload `raw` (its omic type and organism): the chosen columns and values,
+# then the publication snippet
+selection_report_lines <- function(selection, raw, omic_type, organism = NULL){
+  params <- selection$params
+  summary <- selection_summary(params)
+  c(
+    module_report_line("selection", "The following selection was conducted:"),
+    module_report_line("selection", "Samples:\n\t based on: ", summary[["samples"]]),
+    module_report_line("selection", "Entities:\n\t based on: ", summary[["entities"]]),
+    "### Publication Snippet",
+    snippet_selection(raw = raw, selection = params, omic_type = omic_type, organism = organism),
+    "<br>"
   )
 }

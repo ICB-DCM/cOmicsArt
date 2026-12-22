@@ -168,6 +168,7 @@ test_that("each R-code zip carries the PCA parameters under the templates' names
       expect_equal(par$pca$color_by, "diet")
       expect_equal(par$preprocessing$preprocessing_procedure, "log10")
     }
+    expect_match(basename(output$getR_Code_Scree_Plot), "^cOmicsArt_Lipidomics_1_PCA_Scree_RCode_")
   })
 })
 
