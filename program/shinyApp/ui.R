@@ -100,10 +100,10 @@ ui <- shiny::fluidPage(
     ################################################################################
     help_ui(),
     data_selection_panel,
-    preprocessing_ui("preprocessing"),
+    # inside Dataset 1 (dataset_server("dataset_1"))
+    preprocessing_ui(NS("dataset_1", "preprocessing")),
     sample_correlation_ui(NS("dataset_1", "sample_correlation")),
     pca_ui(NS("dataset_1", "pca")),
-    # inside Dataset 1 (dataset_server("dataset_1"))
     ml_ui(NS("dataset_1", "ml")),
     differential_ui(NS("dataset_1", "differential")),
     heatmap_ui(NS("dataset_1", "heatmap")),

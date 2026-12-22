@@ -1,4 +1,5 @@
-# The session folder www/<token>/ that server.R creates at session start
+# The session folder www/<token>/ that server.R creates at session start,
+# with the folder of Dataset 1 in it
 
 test_that("the session folder is deleted when the session ends", {
   withr::local_dir(app_dir)
@@ -7,6 +8,8 @@ test_that("the session folder is deleted when the session ends", {
   testServer(shinyAppDir("."), {
     session_dir <<- file.path("www", session$token)
     expect_true(file.exists(file.path(session_dir, "Report.md")))
+    # Dataset 1's folder, with its own report
+    expect_true(file.exists(file.path(session_dir, "dataset_1", "Report.md")))
   })
   expect_false(dir.exists(session_dir))
 })

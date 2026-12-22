@@ -1,45 +1,14 @@
 ## log function
-# Phase 2: Requires session as explicit parameter for global sourcing
-fun_LogIt <- function(
-  session,
-  message = "",
-  addPlot = F,
-  tableSaved = F,
-  Filename = NULL
-){
-  # sophisticated "Where to place log file"
-  file_path <- paste0("www/", session$token)
-  LogfileName <- paste0(file_path, "/Report.md")  # DO NOT CHANGE THE NAME!
-  line <- message
-  workingDir <- getwd()
-  if(!is.null(Filename) & !(file.exists(paste0(workingDir,"/",Filename)))){
-    warning("The file does not exist!")
-    addPlot <- F
-    tableSaved <- F
+# Appends `message` to the report of the module `session`, in its
+# report_dir(). Lines of modules outside a Dataset (Upload, Selection) go into
+# the session's report and into every Dataset's report, so that a Dataset's
+# report holds them in click order, too.
+fun_LogIt <- function(session, message = ""){
+  dir <- report_dir(session)
+  reports <- file.path(dir, "Report.md")
+  if (dir == session_dir(session)) {
+    reports <- c(reports, Sys.glob(file.path(session_dir(session), "dataset_*", "Report.md")))
   }
-  if(addPlot == T){
-    line <- paste0(message, "\n", "![](", workingDir, "/", Filename)
-  }
-
-  if(tableSaved == T){
-    # TODO: would have to check file extension..
-    knitr::kable(line, "markdown") %>% cat(., file = LogfileName,append = T)
-  }else{
-    line <- paste0(line,"\n")
-    if(file.exists(LogfileName)){
-      write(line, file = LogfileName, append = TRUE)
-      return(NULL)
-    } else {
-      ### Überschrift mit links zu versionen und textbausteinen (eventuell rein linken)
-      write(
-        paste0(
-          "# ShinyOmics Report (",format(Sys.Date(),'%d/%m/%Y'),")",
-          "\n **AppVersion: ",getCurrentVersion(updateDESCRIPTION = F),"** \n"
-        ),
-        file=LogfileName
-      )
-      write(line, file = LogfileName, append = TRUE)
-      return(NULL)
-    }
-  }
+  # a blank line after each, so that markdown keeps the lines apart
+  for (report in reports) write(paste0(message, "\n"), file = report, append = TRUE)
 }
