@@ -15,7 +15,7 @@ dataset_cap_modal <- function(ns, n, max){
       "each Dataset keeps its data and results in memory."
     ), n, if (n == 1) "" else "s", max),
     dont_show_input(ns, again = "Show this warning again"),
-    footer = tagList(modalButton("Cancel"), actionButton(ns("add_anyway"), "Add anyway"))
+    footer = tagList(actionButton(ns("cancel"), "Cancel"), actionButton(ns("add_anyway"), "Add anyway"))
   )
 }
 
@@ -53,6 +53,10 @@ dataset_cap_server <- function(id, n, requested){
       req(pending)
       prompt$remember()
       confirmed$emit(pending)
+      pending <<- NULL
+    })
+    observeEvent(input$cancel, {
+      removeModal()
       pending <<- NULL
     })
 
