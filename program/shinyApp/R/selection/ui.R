@@ -26,7 +26,7 @@ selection_ui <- function(id){
     actionButton(
       ns("add_dataset"), "Add as Dataset",
       width = "100%",
-      icon = icon("plus"),
+      icon = icon("rocket"),
       style = STYLE_STEP_BUTTON
     )
   ))

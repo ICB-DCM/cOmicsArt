@@ -1,4 +1,3 @@
-# tests for the single gene boxplot in R/single_entity/util.R
 gene_data <- data.frame(
   value = c(1.0, 1.2, 0.9, 1.1, 5.0, 5.3, 4.8, 5.1, 1.3, 0.8, 1.0, 1.2),
   annotation = factor(rep(c("A", "B", "C"), each = 4))

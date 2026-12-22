@@ -1,4 +1,3 @@
-# Heatmap Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(entities, gene_list, params, version) with
@@ -186,7 +185,6 @@ heatmap_server <- function(id, dataset){moduleServer(
         return()
       }
       selection <- list(selected = selected, data = data, params = params)
-      # entity_selection() gives NULL without annotation or groups
       if (is.null(selected) || nrow(selected) < 2){
         info_text(paste0("The selection results in fewer than two rows. Please revise to have at least two. For a single entity check out the tab ", module_title("single_entity"), "."))
       } else if (nrow(selected) > 100) {
@@ -263,7 +261,6 @@ heatmap_server <- function(id, dataset){moduleServer(
     })
 
     observeEvent(input$SaveGeneList_Heatmap, {
-      # Save the gene list for Enrichment when asked
       genes2send <- req(result$get())$params$row_labels
       if(!length(which(grepl("ENS.*",genes2send) == TRUE)) == length(genes2send)){
         error_modal(

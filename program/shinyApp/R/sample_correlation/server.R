@@ -1,4 +1,3 @@
-# Sample Correlation Server Module
 # Reads its Dataset through the handle (`dataset`, see dataset_handle()).
 # Returns a reactive: NULL before a run and after a new Dataset version,
 # otherwise list(cormat, params, version) with
@@ -44,7 +43,6 @@ sample_correlation_server <- function(id, dataset){
         result$set_params(list(sample_annotations = input$SampleAnnotationChoice))
       })
 
-      # Do sample correlation plot
       observeEvent(input$Do_SampleCorrelation,{
         req(dataset$processed(), input$SampleAnnotationChoice)
         # a run that fails leaves no result

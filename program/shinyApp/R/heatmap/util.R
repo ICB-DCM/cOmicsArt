@@ -1,14 +1,4 @@
-# Utility functions for heatmap generation
-
 generate_title_heatmap <- function(selection_type, top_k_type = NULL, n_top_k = NULL, comparison = NULL){
-  # Generate title for heatmap
-  # Parameters:
-  #   selection_type: character, type of selection
-  #   top_k_type: character, if selection_type is "Top K", type of top k selection
-  #   n_top_k: numeric, if selection_type is "Top K", number of top k entities
-  #   comparison: character, if selection_type is "Top K", comparison type
-  # Returns:
-  #   character, title for heatmap
   title <- "Heatmap "
   if (selection_type == "all") return(paste0(title, "of all entities"))
   if (selection_type == "Select based on Annotation") return(paste0(title, "of selected entities"))

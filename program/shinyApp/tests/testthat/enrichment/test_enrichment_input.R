@@ -1,4 +1,4 @@
-# tests for the ORA and GSEA preparers of Enrichment (issue 54)
+# tests for the ORA and GSEA preparers of Enrichment
 HUMAN <- "Human genes (GRCh38.p14)"
 # replaces the app function `name` by `fn` until the test ends; returns a
 # function giving the arguments of every call

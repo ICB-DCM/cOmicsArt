@@ -1,4 +1,3 @@
-# tests for the Pre-processing module in R/preprocessing/server.R
 lipids <- test_data("Lipidomics")
 
 # The module's arguments: the origin of an "Add as Dataset" of all of `data`
