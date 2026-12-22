@@ -234,7 +234,7 @@ save_pheatmap <- function(x, filename, type = "pdf") {
 
 
 getCurrentVersion <- function(updateDESCRIPTION = T){
-  # Write function to insert current release absed on CHANGE log to DESCRIPTIOn
+  # Write function to insert current release based on CHANGE log into DESCRIPTION
   ChangeLog <- readLines("../../CHANGELOG.md")
   # take the first hit as it is the most recent
   recentSeries <- which(grepl("series$",ChangeLog))[1]

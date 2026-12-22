@@ -1,27 +1,27 @@
 # Color Palette ----------------------------------------------------------------
 
-# Primary background color (light green with transparency)
+# Primary background color
 COMICSART_PRIMARY_BG <- "#70BF4F47"
 
-# Primary text color (white)
+# Primary text color
 COMICSART_PRIMARY_TEXT <- "#ffffff"
 
-# Secondary background color (white)
+# Secondary background color
 COMICSART_SECONDARY_BG <- "white"
 
-# Secondary text color (black)
+# Secondary text color
 COMICSART_SECONDARY_TEXT <- "black"
 
-# Border color (black)
+# Border color
 COMICSART_BORDER_COLOR <- "#000000"
 
-# Link color (black)
+# Link color
 COMICSART_LINK_COLOR <- "black"
 
 # Transparent background
 COMICSART_TRANSPARENT_BG <- "transparent"
 
-# Loading/waiter overlay color (blue with transparency)
+# Loading/waiter overlay color
 COMICSART_WAITER_COLOR <- "#3897F147"
 
 # Button Styles ----------------------------------------------------------------
